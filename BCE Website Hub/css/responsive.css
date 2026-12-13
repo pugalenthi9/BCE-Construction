@@ -30,7 +30,7 @@
   .connect__grid { grid-template-columns: minmax(0, 400fr) minmax(0, 658fr); column-gap: var(--sp-16); }
   /* Sized to its column (64px per 446px in the design), so "Our Journey"
      always holds one line. */
-  .connect__title { font-size: min(var(--fs-headline), calc((100vw - 192px) * .052)); line-height: 1.25; }
+  .connect__title { font-size: min(var(--fs-headline), calc((100vw - 192px) * .054)); }
 
   /* Banner keeps the design ratio but scales with the container. */
   .cta-banner__inner { height: 380px; padding: 64px 44px; }
@@ -42,7 +42,7 @@
   /* Before & After: a narrower lead keeps the title on one line. */
   .ba__head { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); }
   .service-hero__inner { padding-block: 80px var(--sp-16); }
-  .service-hero__title { font-size: var(--fs-hero); letter-spacing: 1px; }
+  .service-hero__title { font-size: var(--fs-hero); }
 
   /* Service page: the name column narrows with the container; the timeline
      and work stage tighten their gutters. */
@@ -53,10 +53,9 @@
   .subsvc__row { grid-template-columns: 41px minmax(0, 480px) minmax(0, 1fr) 32px; }
   /* About hero: the indented 64px title no longer fits beside the CTA, so the
      bizSAFE line moves above the title and the CTA follows it. */
-  .about-hero__head { grid-template-columns: 1fr; }
   .about-hero__badge { position: static; margin-bottom: var(--sp-4); }
-  .about-hero__title { text-indent: 0; font-size: var(--fs-headline); }
-  .about-hero__cta { justify-self: start; margin: var(--sp-6) 0 0; }
+  .about-hero__title { text-indent: 0; font-size: min(var(--fs-headline), calc((100vw - 2 * var(--page-margin)) / 17.8)); }
+  .about-hero__cta { position: static; justify-self: start; margin: var(--sp-6) 0 0; }
   .steps__body { column-gap: 72px; }
   .work__stage { grid-template-columns: 300px minmax(0, 1fr); }
   /* Words only: the review steps down a size so lines stay a readable length. */
@@ -179,7 +178,7 @@
     grid-template-rows: none;
     row-gap: var(--sp-8);
   }
-  .connect__title { font-size: var(--fs-headline); line-height: 60px; }
+  .connect__title { font-size: var(--fs-headline); }
   .connect__photo { aspect-ratio: auto; height: 380px; }
   .visit__title { line-height: 44px; }
   .visit__head { grid-template-columns: 1fr; row-gap: var(--sp-3); }
@@ -208,7 +207,7 @@
   .service-hero { min-height: 440px; }
   .service-hero__inner { padding-block: 64px var(--sp-12); }
   .service-hero__lead { text-align: left; }
-  .service-hero__title { font-size: var(--fs-hero); letter-spacing: .8px; }
+  .service-hero__title { font-size: var(--fs-hero); }
 
   /* Sub-services: number, then name over description, arrow on the right. */
   .subsvc__head { grid-template-columns: 1fr; row-gap: var(--sp-4); }
@@ -356,7 +355,7 @@
   .about-intro__title { line-height: 38px; letter-spacing: .5px; }
   .about-intro__lead { font-size: var(--fs-body); line-height: 26px; }
   .about-hero__badge img { width: 78px; }
-  .about-hero__title { letter-spacing: .5px; }
+  .about-hero__title { font-size: min(var(--fs-headline), calc((100vw - 2 * var(--page-margin)) / 9.2)); }
   .about-hero__photos { grid-template-columns: 1fr; gap: var(--sp-4); }
   .about-hero__photo { height: 240px; }
   .md-words { padding-block: var(--sp-12) var(--sp-10); }
@@ -474,7 +473,7 @@
   .other-svc__title { font-size: var(--fs-title); line-height: 38px; }
   .cta-banner__inner { --cta-round: var(--r-md); padding: var(--sp-6); }
   .connect__photo { height: 320px; }
-  .connect__title { font-size: var(--fs-headline); line-height: 44px; letter-spacing: .6px; }
+  .connect__title { font-size: var(--fs-headline); }
   .connect__quote { padding: var(--sp-6); font-size: var(--fs-body); line-height: 24px; }
   .visit__title { line-height: 36px; }
   /* The card leaves the map and follows it. */
@@ -490,7 +489,8 @@
 
   .service-hero { min-height: 0; }
   .service-hero__inner { padding-block: 48px; }
-  .service-hero__title { font-size: var(--fs-headline); line-height: 44px; padding-left: 16px; border-left-width: 3px; }
+  /* "SERVICES & SOLUTIONS" (12.2em) keeps to one line on a phone. */
+  .service-hero__title { font-size: min(var(--fs-headline), calc((100vw - 2 * var(--page-margin) - 19px) / 12.4)); padding-left: 16px; border-left-width: 3px; }
   .service-hero__lead { font-size: var(--fs-body); line-height: 26px; }
   .service-hero__actions { margin-top: var(--sp-8); }
 

@@ -85,7 +85,7 @@
      breakpoint. Weights follow the styles: Hero bold; Headline 2 and Section
      Title semibold; Sub-Headline medium; Body Title semibold. */
   --fs-hero:       72px;   /* Headings / Hero Headline 1  - home hero, big figures */
-  --fs-display:    80px;   /* Service page hero title (not yet a Figma style) */
+  --fs-display:    80px;   /* Service page hero titles (not yet a Figma style) */
   --fs-headline:   64px;   /* Headings / Headline 2       - inner page heroes */
   --fs-title:      48px;   /* Headings / Section Title */
   --fs-subhead:    32px;   /* Sub-Heading / Sub-Headline  - card titles, step names, quotes */

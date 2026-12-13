@@ -754,11 +754,17 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
   row-gap: 49px;
   align-items: start;
 }
+/* Capitals on two lines, "OUR JOURNEY" (grey) over "BEGINS HERE". The first
+   line runs a little past its 446px column, as the title does in the frame,
+   so neither line wraps; the size eases down where the column narrows. */
 .connect__title {
   grid-area: title;
-  font-size: var(--fs-headline); line-height: 1.26;
-  font-weight: 700;
-  letter-spacing: 1.28px;
+  font-size: min(var(--fs-headline), calc((min(var(--content-max), 100vw - 2 * var(--page-margin)) - 128px) * .058));
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--text-1);
 }
 .connect__photo {
@@ -1152,8 +1158,9 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
 .service-hero__title {
   padding-left: 20px;
   border-left: 4px solid var(--white);
-  font-size: var(--fs-display); line-height: 1.15; font-weight: 700;
-  letter-spacing: 1.6px;
+  font-size: var(--fs-display); line-height: 1.15; font-weight: 500;
+  letter-spacing: .02em;
+  text-transform: uppercase;
   color: var(--white);
 }
 /* "Services & Solutions" moves to the second line as one piece, so a
@@ -1971,42 +1978,33 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
 
 /* --------------------------------------------------------------------------
    About page: hero (Figma 665:1421, 1440 x 734)
-   The bizSAFE line takes the indent of the title's first line; the CTA lines
-   up with the second line; the photos follow 72px below.
+   bizSAFE STAR sits in the indent of the title's first line and the CTA at
+   the right of that line; the second line takes the full width. The photos
+   follow 44px below.
    -------------------------------------------------------------------------- */
 .about-hero { padding-block: var(--sp-12); background: var(--bg-1); }
-.about-hero__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--sp-6);
-  align-items: end;
-}
+.about-hero__head { position: relative; display: grid; }
 .about-hero__heading { position: relative; }
-.about-hero__badge {
-  position: absolute; left: 0; top: 8px;
-  display: flex; align-items: flex-end; gap: 17px;
-}
+.about-hero__badge { position: absolute; left: 0; top: 8px; display: flex; }
 .about-hero__badge img { width: 99px; max-width: none; height: auto; flex: none; }
-.about-hero__tagline { display: flex; flex-direction: column; line-height: 27px; font-weight: 500; }
-.about-hero__team { font-size: var(--fs-sm); color: var(--text-2); }
-.about-hero__solutions { font-size: var(--fs-body); color: #000; white-space: nowrap; }
 .about-hero__title {
-  /* Two lines, as in the frame; this face sets a touch wider than Figma's 885. */
-  max-width: 960px;
-  text-indent: 388px;
-  /* 64px at the design width; between 1280 and ~1400 it eases down so the
-     two lines still fit beside the CTA (the longer second line sets it). */
-  font-size: min(var(--fs-headline), calc((100vw - 500px) / 14.6)); line-height: normal; font-weight: 700;
-  letter-spacing: 1.28px;
+  text-indent: 123px;
+  /* 64px capitals at the design width. The longer second line (17.6em) sets
+     the size where the page is narrower, so the title stays on two lines. */
+  font-size: min(var(--fs-headline), calc(min(var(--content-max), 100vw - 2 * var(--page-margin)) / 17.8));
+  line-height: 1.15; font-weight: 500;
+  letter-spacing: .02em;
+  text-transform: uppercase;
   color: var(--text-1);
 }
-.about-hero__cta { margin-bottom: 19px; }
+/* Centred on the capitals of the first line. */
+.about-hero__cta { position: absolute; right: 0; top: 11px; }
 
 .about-hero__photos {
   display: grid;
   grid-template-columns: minmax(0, 276fr) minmax(0, 932fr);
   gap: var(--sp-6);
-  margin-top: 72px;
+  margin-top: 44px;
 }
 .about-hero__photo {
   height: 392px;
