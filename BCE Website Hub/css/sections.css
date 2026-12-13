@@ -1172,7 +1172,7 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
   font-size: var(--fs-lead); line-height: 32px;
   letter-spacing: .36px;
   text-align: justify;
-  color: var(--white);
+  color: rgba(255, 255, 255, .75);   /* white at 75% */
 }
 .service-hero__actions { display: flex; gap: var(--sp-4); margin-top: var(--sp-12); }
 
