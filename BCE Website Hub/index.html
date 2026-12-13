@@ -10,13 +10,15 @@
 <link rel="apple-touch-icon" sizes="180x180" href="images/brand/favicon-180.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/sections.css">
 <link rel="stylesheet" href="css/responsive.css">
 <script>try{var f='bce-intro',s=sessionStorage.getItem(f)==='1',x=/[?&]intro=1/.test(location.href);if(s&&!x){document.documentElement.classList.add('intro-seen')}else{sessionStorage.setItem(f,'1')}}catch(e){}</script>
+<!-- The hero's zoom (window / 1440, from 1440 up to 1920) before first paint; main.js keeps it current. -->
+<script>try{var d=document.documentElement,w=d.clientWidth;d.style.setProperty('--hz',w>1440?Math.min(w/1440,4/3).toFixed(4):'1')}catch(e){}</script>
 </head>
 <body data-active-nav="Home">
 
@@ -37,56 +39,117 @@
 
 <main id="main">
 
-  <!-- ===== Hero ========================================================= -->
-  <section class="hero">
-    <div class="container">
-      <!-- The squares mark the frame's corners like selection handles on a
-           ruler, so they live in a wrapper that hugs the banner exactly. -->
-      <div class="hero__frame" data-reveal="scale">
-        <span class="hero__tick hero__tick--tl" aria-hidden="true"></span>
-        <span class="hero__tick hero__tick--br" aria-hidden="true"></span>
-        <div class="hero__banner">
-          <img class="hero__skyline hero__skyline--left"  src="images/hero/skyline-left.webp"  alt="" aria-hidden="true">
-          <img class="hero__skyline hero__skyline--right" src="images/hero/skyline-right.webp" alt="" aria-hidden="true">
-
-          <span class="hero__glyph" style="left:34px;  top:59px; width:24px; height:24px"><img src="images/icons/helmet-safety-alt.svg" alt=""></span>
-          <span class="hero__glyph" style="left:197px; top:59px; width:24px; height:24px"><img src="images/icons/helmet-safety-alt.svg" alt=""></span>
-          <span class="hero__glyph" style="left:342px; top:62px; width:24px; height:24px"><img src="images/icons/helmet-safety.svg" alt=""></span>
-          <span class="hero__glyph" style="left:694px; top:59px; width:24px; height:24px"><img src="images/icons/helmet-safety.svg" alt=""></span>
-          <span class="hero__glyph" style="left:401px; top:148px; width:21px; height:21px"><img src="images/icons/tools.svg" alt=""></span>
-
-          <div class="hero__certified">
-            <img src="images/brand/bizsafe-star.webp" alt="bizSAFE STAR certified" width="76" height="48">
+  <!-- ===== Hero (Figma 892:2709) ========================================
+       The company name inside drafting guide lines, the quote and two
+       actions, then a photo beside a small "step 1" card, so an enquiry can start right here. Its Next carries the
+       chosen services into the contact page's form at step 2 (initQuickForm
+       in main.js); the corner icon opens that form as it is.
+       The skyline drawings either side are Figma's own exports of those
+       layers, drawn at the frame's coordinates. The scene is zoomed with the
+       window from 1440 to 1920, as the prototype scales. On desktop the hero
+       holds still for a short scroll from the first pixel: drawings, bizSAFE
+       and title stay while the photo and card rise to the quote's place; the
+       quote and the actions they cover fade (initHeroScene). The drawings sit
+       low enough that their ground lines never show.
+       The photo swipes through each service's hero photo (initHeroReel) and
+       links to the service on screen; a click grows it into that page's hero
+       (initHeroZoom). -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__scene">
+      <div class="hero__canvas">
+        <div class="hero__sky" aria-hidden="true">
+          <img class="hero__city hero__city--left"  src="images/hero/city-left.webp"  alt="" width="316" height="408">
+          <img class="hero__city hero__city--right" src="images/hero/city-right.webp" alt="" width="190" height="448">
+        </div>
+        <div class="container hero__inner">
+          <!-- Each word sits in a mask (.hw) and rises into it: once as the page
+               opens, then with the scroll (initHeroTitle). -->
+          <div class="hero__brand" data-hero-title>
+            <span class="hero__guide" aria-hidden="true">
+              <span class="hero__rule hero__rule--t"></span><span class="hero__rule hero__rule--r"></span><span class="hero__rule hero__rule--b"></span><span class="hero__rule hero__rule--l"></span>
+              <span class="hero__node hero__node--tl"></span><span class="hero__node hero__node--tr"></span><span class="hero__node hero__node--br"></span><span class="hero__node hero__node--bl"></span>
+            </span>
+            <img class="hero__bizsafe hero-in" style="--in:3" src="images/brand/bizsafe-star.webp" alt="bizSAFE STAR certified" width="59" height="38">
+            <h1 class="hero__title" id="hero-title">
+              <span class="hero__name">
+                <span class="hw" style="--i:0"><span>Bala</span></span>
+                <span class="hw" style="--i:1"><span>Construction</span></span>
+                <span class="hw" style="--i:2"><span>&amp;</span></span>
+                <span class="hw" style="--i:3"><span>Engineering</span></span>
+              </span>
+              <span class="hero__suffix hw" style="--i:4"><span>Pte Ltd</span></span>
+            </h1>
           </div>
 
-          <p class="hero__tagline">Quality - Innovation - Team Work - Passion</p>
+          <p class="hero__lead hero-in" style="--in:2">
+            &ldquo;&nbsp;From homes to businesses, we provide construction and renovation solutions
+            designed for your needs, with a commitment to quality&rdquo;.
+          </p>
 
-          <div class="hero__titles">
-            <h1 class="hero__title">Bala Construction &amp; Engineering</h1>
-            <span class="hero__suffix">Pte Ltd</span>
+          <div class="hero__actions hero-in" style="--in:3">
+            <button class="btn btn--outline" type="button" data-open-modal="get-in-touch-modal">
+              <span class="btn__label" data-label="Get in Touch">Get in Touch</span>
+              <span class="btn__pulse" aria-hidden="true"></span>
+            </button>
+            <a class="btn btn--primary" href="contact.html#enquiry">
+              <span class="btn__label" data-label="Book Your Service Now">Book Your Service Now</span>
+              <span class="btn__icon btn__icon--arrow" data-icon="arrow" aria-hidden="true"></span>
+            </a>
+          </div>
+
+          <div class="hero__stage">
+            <a class="hero__photo hero-in" style="--in:4" href="service.html?s=aircon" data-hero-reel aria-label="Aircon services">
+              <span class="hero__reel" aria-hidden="true">
+                <span class="hero__zoom" data-render="hero-reel"></span>
+              </span>
+            </a>
+            <form class="quick hero-in" style="--in:5" action="contact.html" data-quick-form aria-labelledby="quick-title">
+              <span class="quick__bar" aria-hidden="true"><span class="quick__fill"></span></span>
+              <p class="quick__head">
+                <span class="quick__count"><span class="sr-only">Step </span><span class="quick__now">1</span><span class="sr-only"> of </span><span aria-hidden="true">/</span>3</span>
+                <span class="quick__title" id="quick-title">Select the services you need</span>
+              </p>
+              <a class="quick__expand" href="contact.html#enquiry" data-quick-expand aria-label="Open the full enquiry form" title="Open the full form">
+                <img src="images/icons/expand.svg" alt="" width="14" height="14">
+              </a>
+              <div class="quick__chips" role="group" aria-labelledby="quick-title" data-render="quick-services"></div>
+              <button class="btn btn--md btn--blue quick__next" type="submit" disabled>
+                <span class="btn__label" data-label="Next">Next</span>
+                <span class="btn__icon btn__icon--next" data-icon="next" aria-hidden="true"></span>
+              </button>
+            </form>
           </div>
         </div>
       </div>
-
-      <p class="hero__lead" data-reveal>
-        &ldquo;&nbsp;From homes to businesses, we provide construction and renovation solutions
-        designed for your needs, with a commitment to quality&rdquo;.
-      </p>
-
-      <div class="hero__actions" data-reveal>
-        <a class="btn btn--primary" href="contact.html">
-          <span class="btn__icon" data-icon="star-fall"></span>
-          <span>Book Your Service Now</span>
-        </a>
-        <button class="btn btn--outline" type="button" data-open-modal="get-in-touch-modal">
-          <span class="btn__icon" data-icon="handshake"></span>
-          <span>Get in Touch</span>
-        </button>
-      </div>
     </div>
+  </section>
 
-    <div class="hero__gallery" aria-label="Recent BCE projects">
-      <div class="hero__track" data-render="hero-gallery"></div>
+  <!-- ===== About (Figma 792:1807) =======================================
+       Opens with the builders BCE subcontracts for (names as text, on a
+       slow loop), a rule, then the intro and the facts row. -->
+  <section class="about-intro" id="about" aria-labelledby="about-title">
+    <div class="container">
+      <div class="trusted" data-render="trusted-builders" data-reveal></div>
+
+      <div class="about-intro__head">
+        <div>
+          <span class="eyebrow" data-reveal>About Us</span>
+          <h2 class="about-intro__title" id="about-title" data-reveal>
+            <span class="title-lead">Your trusted</span> construction service partner
+          </h2>
+          <p class="about-intro__lead" data-reveal style="--reveal-delay:90ms">
+            Bala Construction &amp; Engineering provides practical construction, renovation and
+            maintenance solutions for residential and commercial needs in Singapore.
+          </p>
+        </div>
+        <div class="about-intro__cta" data-reveal style="--reveal-delay:140ms">
+          <a class="btn btn--md btn--outline" href="about.html">
+            <span class="btn__label" data-label="Discover Our Story">Discover Our Story</span>
+            <span class="btn__icon btn__icon--next" data-icon="next" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+      <ul class="facts" data-render="facts" data-reveal></ul>
     </div>
   </section>
 
@@ -123,10 +186,10 @@
 
   <!-- ===== Before & After (Figma 136:2120) ==============================
        Chip and the one-line title on the left, the lead on the right, then
-       the 1232 x 582 slider. The two photos are registered to each other -
+       the 1232 x 520 slider. The two photos are registered to each other -
        after.webp was shifted 23.5px down and 2.5px right onto the before
        photo's window - and both are drawn in one full-size frame, so the
-       window meets itself exactly at the handle at any width. -->
+       window meets itself exactly at the line at any width. -->
   <section class="ba" id="our-work">
     <div class="container">
       <div class="ba__head" data-reveal>
@@ -140,19 +203,22 @@
         </p>
       </div>
 
-      <div class="compare" data-compare data-reveal="scale">
-        <div class="compare__layer compare__layer--before">
-          <img src="images/before-after/before.webp" alt="A room mid-repaint, walls patched and unfinished" width="1672" height="941">
+      <!-- The service pages' slider (BCE.initBaSliders): before on the left
+           of the line, after on the right; it sweeps on its own while on
+           screen, and hover, drag or the arrow keys take it over. -->
+      <figure class="ba-slider ba__slider" data-ba-slider data-reveal="scale">
+        <div class="ba__zoom">
+          <img class="ba__img" src="images/before-after/after.webp" alt="After: the same room after the repaint, finished" width="1672" height="941" loading="lazy" decoding="async" draggable="false">
+          <div class="ba__before">
+            <img class="ba__img" src="images/before-after/before.webp" alt="Before: a room mid-repaint, walls patched and unfinished" width="1672" height="941" loading="lazy" decoding="async" draggable="false">
+            <span class="ba__chip" aria-hidden="true">Before</span>
+          </div>
+          <span class="ba__line" aria-hidden="true"><span class="ba__glow"></span></span>
+          <span class="ba__chip ba__chip--after" aria-hidden="true">After</span>
         </div>
-        <div class="compare__layer compare__layer--after">
-          <img src="images/before-after/after.webp" alt="The same room after the repaint, finished" width="1672" height="941">
-        </div>
-        <span class="compare__badge compare__badge--after">AFTER</span>
-        <span class="compare__badge compare__badge--before">BEFORE</span>
-        <div class="compare__handle">
-          <span class="compare__grip"><img src="images/icons/ba-handle-arrows.svg" alt=""></span>
-        </div>
-      </div>
+        <label class="sr-only" for="ba-home-range">Compare before and after: a room repaint</label>
+        <input class="ba__range" id="ba-home-range" type="range" min="0" max="100" step="5" value="51">
+      </figure>
     </div>
   </section>
 
@@ -179,33 +245,13 @@
             assistance from a team you can trust.
           </p>
           <div class="other-buildings__cta">
-            <a class="btn btn--brand" href="contact.html?type=Other">Other Buildings</a>
+            <a class="btn btn--md btn--pill btn--brand" href="contact.html?type=Other">
+              <span class="btn__label" data-label="Other Buildings">Other Buildings</span>
+              <span class="btn__icon btn__icon--next" data-icon="next" aria-hidden="true"></span>
+            </a>
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- ===== About (Figma 697:2998) ======================================= -->
-  <section class="about-intro" id="about" aria-labelledby="about-title">
-    <div class="container">
-      <div class="about-intro__head">
-        <div>
-          <span class="eyebrow" data-reveal>About Us</span>
-          <h2 class="about-intro__title" id="about-title" data-reveal>
-            <span class="title-lead">Your trusted</span> construction service partner
-          </h2>
-          <p class="about-intro__lead" data-reveal style="--reveal-delay:90ms">
-            Bala Construction &amp; Engineering provides practical construction, renovation and
-            maintenance solutions for residential and commercial needs in Singapore.
-          </p>
-        </div>
-        <a class="story-link" href="about.html" data-reveal style="--reveal-delay:140ms">
-          <span>Discover Our Story</span>
-          <img src="images/icons/chevron-down-24.svg" alt="" width="24" height="24">
-        </a>
-      </div>
-      <ul class="facts" data-render="facts" data-reveal></ul>
     </div>
   </section>
 
@@ -241,11 +287,9 @@
           <p class="faq-cta__text">
             Can&rsquo;t find the answer you&rsquo;re looking for? Share your requirements with us, and our team will be happy to help.
           </p>
-          <a class="faq-cta__ask" href="#enquiry">
-            <span>Ask Your Doubt</span>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-              <path d="M9.5 6.5L15 12l-5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+          <a class="btn btn--md btn--pill btn--light faq-cta__ask" href="#enquiry">
+            <span class="btn__label" data-label="Ask Your Doubt">Ask Your Doubt</span>
+            <span class="btn__icon btn__icon--arrow" data-icon="arrow" aria-hidden="true"></span>
           </a>
         </div>
       </div>
@@ -279,21 +323,39 @@
   </section>
 
   <!-- ===== Contact ====================================================== -->
-  <!-- Figma 750:1234 - home only. Two stacks on the tinted panel: the title,
-       contact lines and QR on the left; the lead and the enquiry form on the
-       right. The form is the same inline-label one contact.html uses.
+  <!-- Figma 750:1234 - home only, relaid: the title and a one-line lead read
+       as one group; the form card starts level with the title beside them;
+       the contact lines and QR sit under the lead. On narrow screens the
+       order is title, form, then the details (DOM order), so the form comes
+       straight after the heading. The form is the same three-step one
+       contact.html uses.
        The track is the panel's scroll runway: on desktop the panel pins under
-       the navbar and the right stack (lead + form) scrolls inside it while the
-       details hold still (js/main.js). The columns are wrappers so the scroll
+       the navbar and the form column scrolls inside it while both details
+       columns hold still (js/main.js). The columns are wrappers so the scroll
        offset never fights data-reveal. -->
   <section class="reach" id="contact" aria-labelledby="reach-title">
     <div class="container reach__track">
       <div class="reach__panel">
         <div class="reach__grid">
-          <div class="reach__col reach__col--info">
-            <div class="reach__info" data-reveal="left">
+          <div class="reach__col reach__col--info reach__col--head">
+            <div class="reach__head" data-reveal="left">
               <h2 class="reach__title" id="reach-title"><span class="title-lead">Let&rsquo;s Get</span> Connected</h2>
+              <p class="reach__lead">From site visit to handover, we&rsquo;re with you.</p>
+            </div>
+          </div>
 
+          <div class="reach__col reach__col--form">
+            <div class="reach__form" id="enquiry" data-reveal="right">
+              <div class="form-card form-card--steps">
+                <form data-enquiry-form novalidate>
+                  <div data-render="enquiry-steps" data-form-scope="home"></div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="reach__col reach__col--info reach__col--details">
+            <div class="reach__info" data-reveal="left">
               <ul class="reach__list">
                 <li>
                   <a class="reach-line" href="tel:+6598945223">
@@ -328,19 +390,6 @@
 
               <p class="reach__qr-note">(Scan me for office location)</p>
               <img class="reach__qr" src="images/misc/qr-location.svg" alt="QR code linking to the BCE office location" width="152" height="152" loading="lazy">
-            </div>
-          </div>
-
-          <div class="reach__col reach__col--form">
-            <div class="reach__form" id="enquiry" data-reveal="right">
-              <p class="reach__lead">
-                Tell us about the work you need. From the first site visit to the final handover, the BCE team is with you at every step.
-              </p>
-              <div class="form-card form-card--inline">
-                <form data-enquiry-form novalidate>
-                  <div data-render="enquiry-fields" data-form-scope="home" data-form-style="inline"></div>
-                </form>
-              </div>
             </div>
           </div>
         </div>

@@ -104,6 +104,10 @@ BCE.nav = [
 ];
 
 /* Order matches the Figma home grid (row 1: aircon, demolition, electrical).
+   heroImage is the service page's hero photo, at full resolution. The home
+   hero's small photo cycles through the same files, so a click can grow the
+   picture into the page it opens. heroPos is how far across that small
+   frame crops it (Figma 792:1752 holds the aircon one at 26%).
    A service may add `thumb` to point the mega-menu at a smaller image; when
    absent the card image is reused. */
 BCE.services = [
@@ -111,7 +115,8 @@ BCE.services = [
     slug: 'aircon',
     title: 'Aircon',
     image: 'images/services/aircon.webp',
-    heroImage: 'images/misc/service-hero.webp',
+    heroPos: '26%',
+    heroImage: 'images/services/hero/aircon.webp',
     menuDesc: 'Servicing, installation and repairs for home and office units.',
     heroTitle: 'Aircon - Services & Solutions',
     heroLead: "In Singapore\u2019s hot and humid climate, regular servicing is essential to maintain " +
@@ -123,34 +128,25 @@ BCE.services = [
     listTitle: '[We Handle] All Your Aircon Work',
     listLead:  'From a single wall unit to a building-wide ACMV system, we install it properly and keep it running.',
     homes: [
-      ['Aircon Installation',      'Split and multi-split units fitted and tested, or old ones replaced or removed.'],
-      ['General Servicing',        'Filters, coils, drains and the outdoor unit cleaned, one-off or on a yearly plan.'],
-      ['Chemical Wash & Overhaul', 'A deep chemical clean, done in place or with the unit fully dismantled.'],
-      ['Aircon Repair',            "Fixes for units that won\u2019t cool, leak water, make noise or show error codes."],
-      ['Gas Top-Up & Leak Check',  'Refrigerant leaks found and sealed, then gas topped up to the correct level.']
+      ['Aircon Installation',      'Split and multi-split units installed by BCA-registered trained installers and test-run at handover.'],
+      ['General Servicing',        'Filters, coils, drain pipes and condensing units cleaned and checked, one-off or on a quarterly plan.'],
+      ['Chemical Wash & Overhaul', 'Fan coil units chemically washed in place, or dismantled and overhauled when heavily soiled.'],
+      ['Aircon Repair',            'Diagnosis and repair of units that do not cool, leak water, trip the breaker or show error codes.'],
+      ['Gas Top-Up & Leak Check',  "Refrigerant leaks traced and repaired before R32 or R410A is topped up to the manufacturer\u2019s charge."]
     ],
     commercial: [
-      ['ACMV Installation',     'Ducted and central systems with mechanical ventilation, installed and commissioned.'],
-      ['VRF System Servicing',  'Servicing and repair for VRF systems that cool many rooms from one outdoor unit.'],
-      ['AHU & FCU Maintenance', 'Filter changes, coil cleaning and checks for air handling and fan coil units.'],
-      ['Maintenance Contracts', 'Monthly or quarterly servicing for whole buildings, with a record of every visit.']
+      ['ACMV Installation',     'Ducted, VRF and mechanical ventilation systems installed, tested and commissioned to SS 553.'],
+      ['VRF System Servicing',  'Servicing, refrigerant checks and fault diagnosis for VRF systems serving multiple indoor units.'],
+      ['AHU & FCU Maintenance', 'Filter replacement, coil cleaning, and belt, motor and drain checks for AHUs and FCUs.'],
+      ['Maintenance Contracts', 'Monthly or quarterly ACMV maintenance for MCSTs and businesses, with a service report for each visit.']
     ],
-
-    /* Recent work (Figma 599:1511) - SAMPLE, see BCE.worksAreSamples below. */
-    work: {
-      tag: 'Residential', date: 'Nov, 2026', place: 'HDB Flat, Woodlands',
-      title: 'Aircon Chemical Wash', desc: 'System 3 fan coils chemical-washed, drain pipes flushed',
-      image: 'images/works/aircon.webp',
-      /* Figma 599:1511 draws this photo 1.394x a cover fit, from its top-left. */
-      zoom: 1.394,
-      alt: 'Two BCE technicians servicing an outdoor aircon unit on an HDB service ledge'
-    }
   },
   {
     slug: 'demolition',
     title: 'Demolition',
     image: 'images/services/demolition.webp',
-    heroImage: 'images/services/demolition.webp',
+    heroPos: '72%',
+    heroImage: 'images/services/hero/demolition.webp',
     menuDesc: 'Controlled strip-out and structural demolition with full disposal.',
     heroTitle: 'Demolition - Services & Solutions',
     heroLead: 'Safe, controlled demolition carried out to Singapore site standards, with hoarding, ' +
@@ -159,30 +155,24 @@ BCE.services = [
     listTitle: '[We Handle] All Your Demolition Work',
     listLead:  'From hacking a single wall to stripping out a whole unit, we protect what stays and clear what goes.',
     homes: [
-      ['Wall Hacking',          'Non-structural walls removed, with HDB approval obtained where required.'],
-      ['Floor & Tile Hacking',  'Old tiles, screed and floor finishes broken out, including kitchens and toilets.'],
-      ['Carpentry Dismantling', 'Built-in wardrobes, cabinets and feature walls taken down and removed.'],
-      ['False Ceiling Removal', 'Plasterboard ceilings and cove lighting taken down, with wiring made safe.'],
-      ['Haulage & Disposal',    'Debris and old fittings carted away and disposed of at licensed sites.']
+      ['Wall Hacking',          'Non-structural walls hacked under an HDB renovation permit or MCST approval; RC walls stay intact.'],
+      ['Floor & Tile Hacking',  'Existing tiles and screed hacked down to the slab, with the HDB permit and wet-area rules observed.'],
+      ['Carpentry Dismantling', 'Built-in wardrobes, kitchen cabinets and feature walls dismantled without damage to adjoining finishes.'],
+      ['False Ceiling Removal', 'Plasterboard ceilings and cove lighting removed, with electrical points isolated and capped by an LEW.'],
+      ['Haulage & Disposal',    'Debris removed by an NEA-licensed general waste collector and disposed of at approved facilities.']
     ],
     commercial: [
-      ['Interior Strip-Out',    'A whole unit cleared of workstations, carpets, ceilings and partitions.'],
-      ['Reinstatement Works',   'Leased units restored to original or bare-shell condition and made good for handover.'],
-      ['Structural Demolition', 'Slabs, beams and walls removed under a BCA permit and QP supervision.']
+      ['Interior Strip-Out',    'Partitions, ceilings, flooring and M&E services stripped out, with hoarding, dust and noise control.'],
+      ['Reinstatement Works',   'Leased units reinstated to bare or original condition, as the tenancy agreement requires.'],
+      ['Structural Demolition', 'Structural elements removed under BCA-approved plans and permit, to SS 557 and with PE supervision.']
     ],
-
-    work: {
-      tag: 'Commercial', date: 'Oct, 2026', place: 'Office Unit, Jurong East',
-      title: 'Interior Strip-Out', desc: 'Partition walls hacked out ahead of the new fit-out',
-      image: 'images/services/demolition.webp',
-      alt: 'A worker in ear defenders hacking out a brick partition wall'
-    }
   },
   {
     slug: 'electrical',
     title: 'Electrical',
     image: 'images/services/electrical.webp',
-    heroImage: 'images/services/electrical.webp',
+    heroPos: '31%',
+    heroImage: 'images/services/hero/electrical.webp',
     menuDesc: 'Licensed wiring, DB upgrades, lighting and fault finding.',
     heroTitle: 'Electrical - Services & Solutions',
     heroLead: 'Licensed electrical work for homes, offices and industrial units, from new circuits ' +
@@ -191,32 +181,26 @@ BCE.services = [
     listTitle: '[We Handle] All Your Electrical Work',
     listLead:  'From a new power point to a full rewire or switchboard upgrade, every circuit we install is tested before handover.',
     homes: [
-      ['Wiring & Rewiring',        'Full or partial rewiring to replace old, damaged or overloaded wiring.'],
-      ['DB Box & RCCB Upgrade',    'A new distribution board with modern breakers and RCCB protection.'],
-      ['Power & Appliance Points', 'New sockets and points for aircon, water heater, oven and hob.'],
-      ['Lighting Installation',    'Ceiling lights, fans, cove and feature lighting fitted and wired.'],
-      ['Fault Finding & Repair',   'Tripping, short circuits and power loss traced to the cause and fixed.']
+      ['Wiring & Rewiring',        'Full or partial rewiring to SS 638, carried out and certified by a Licensed Electrical Worker (LEW).'],
+      ['DB Box & RCCB Upgrade',    'Distribution boards replaced with new MCBs and a 30mA RCCB, as EMA requires for all homes.'],
+      ['Power & Appliance Points', 'New 13A socket outlets and isolators for aircon, water heater, oven and induction hob.'],
+      ['Lighting Installation',    'Ceiling lights, fans, cove and track lighting wired, installed and tested by an LEW.'],
+      ['Fault Finding & Repair',   'Tripping, short circuits and power loss traced with insulation resistance tests, then repaired.']
     ],
     commercial: [
-      ['Electrical Installation', 'New circuits, cable trays and trunking for office, retail and factory fit-outs.'],
-      ['Power Supply Upgrade',    'Approved-load increases and three-phase supply, with switchboard upgrades to match.'],
-      ['Emergency Lighting',      'Emergency and exit lights installed and tested to keep premises compliant.'],
-      ['Testing & Turn-On',       'LEW testing, Certificate of Compliance and SP inspection to get power on.'],
-      ['Preventive Maintenance',  'Scheduled checks of switchboards and DBs to catch faults before they trip.']
+      ['Electrical Installation', 'Circuits, cable trays and trunking for office, retail and factory fit-outs, installed to SS 638.'],
+      ['Power Supply Upgrade',    'Approved-load increases and three-phase upgrades, with switchboard works and the SP Group application.'],
+      ['Emergency Lighting',      'Emergency lights and exit signs installed, tested and maintained to SS 563 and the SCDF Fire Code.'],
+      ['Testing & Turn-On',       'LEW inspection and testing, SP Group turn-on, and EMA licensing for non-domestic loads above 45 kVA.'],
+      ['Preventive Maintenance',  'Scheduled switchboard inspections and thermal scans, with LEW-in-charge services for licensed premises.']
     ],
-
-    work: {
-      tag: 'Commercial', date: 'Oct, 2026', place: 'Cafe, Tiong Bahru',
-      title: 'DB Board Upgrade', desc: 'A tripping DB rewired after closing and every circuit labelled',
-      image: 'images/services/electrical.webp',
-      alt: 'An electrician wiring a distribution board'
-    }
   },
   {
     slug: 'painting',
     title: 'Painting',
     image: 'images/services/painting.webp',
-    heroImage: 'images/services/painting.webp',
+    heroPos: '76%',
+    heroImage: 'images/services/hero/painting.webp',
     menuDesc: 'Interior and exterior painting with proper surface prep.',
     heroTitle: 'Painting - Services & Solutions',
     heroLead: 'Interior and exterior painting done the way it lasts: proper preparation, quality ' +
@@ -225,29 +209,23 @@ BCE.services = [
     listTitle: '[We Handle] All Your Painting Work',
     listLead:  'From a single room to a full building fa\u00e7ade, we prepare every surface properly before the first coat goes on.',
     homes: [
-      ['Interior Painting',       'Walls, ceilings and doors patched, primed and painted in the sheen you choose.'],
-      ['Exterior Painting',       'Weather-resistant repainting of house exteriors, gates and boundary walls.'],
-      ['Anti-Mould Treatment',    'Mould treated at the source, then sealed with anti-mould or anti-algae paint.'],
-      ['Feature & Texture Walls', 'Limewash, sand-texture and accent walls for a decorative finish.'],
-      ['Metal & Wood Finishes',   'Gates and railings rust-proofed and painted; doors and timber varnished.']
+      ['Interior Painting',       'Walls and ceilings patched, sealed and finished with two coats of low-VOC paint, furniture covered.'],
+      ['Exterior Painting',       'Weather-resistant coatings for landed homes, with scaffolding erected to MOM work-at-height rules.'],
+      ['Anti-Mould Treatment',    'Mould and algae treated with a fungicidal wash, then sealed with anti-fungal, anti-algae paint.'],
+      ['Feature & Texture Walls', 'Limewash, sand-texture, stucco and accent colour walls applied for a decorative finish.'],
+      ['Metal & Wood Finishes',   'Gates and grilles de-rusted and coated with anti-corrosive primer; timber sanded and varnished.']
     ],
     commercial: [
-      ['Repairs & Redecoration', 'Planned fa\u00e7ade repainting and minor repairs (R&R) for MCSTs and town councils.'],
-      ['Epoxy Flooring',         'Hard-wearing floor coatings and line marking for factories, kitchens and car parks.']
+      ['Repairs & Redecoration', 'Cyclical fa\u00e7ade repairs and redecoration (R&R) for MCSTs and town councils, from certified gondolas.'],
+      ['Epoxy Flooring',         'Self-levelling or roller-coat epoxy with an anti-slip finish and line marking for factories and car parks.']
     ],
-
-    work: {
-      tag: 'Residential', date: 'Sep, 2026', place: '4-Room HDB Flat, Tampines',
-      title: 'Interior Repaint', desc: 'Furniture covered, walls primed and spray-finished',
-      image: 'images/services/painting.webp',
-      alt: 'Painters in protective suits repainting a living room with the furniture covered'
-    }
   },
   {
     slug: 'renovation',
     title: 'Renovation',
     image: 'images/services/renovation.webp',
-    heroImage: 'images/services/renovation.webp',
+    heroPos: '50%',
+    heroImage: 'images/services/hero/renovation.webp',
     menuDesc: 'Full renovation managed from design through to handover.',
     heroTitle: 'Renovation - Services & Solutions',
     heroLead: 'Complete renovation for homes and workplaces, managed by one team from first ' +
@@ -256,30 +234,24 @@ BCE.services = [
     listTitle: '[We Handle] All Your Renovation Work',
     listLead:  'From a kitchen refit to a full office fit-out, we plan the work, coordinate every trade and see it through to handover.',
     homes: [
-      ['HDB & Condo Renovation', 'Whole-home renovation, with HDB permits and MCST approvals handled.'],
-      ['Kitchen Renovation',     'Cabinets, worktops, tiling, plumbing and electrical points in one job.'],
-      ['Bathroom Renovation',    'Waterproofing, re-tiling and new sanitary fittings, with a ponding test.'],
-      ['Carpentry & Built-Ins',  'Wardrobes, TV consoles, study tables and feature walls made to measure.'],
-      ['Ceilings & Partitions',  'Plasterboard ceilings, cove lighting and drywall partitions.'],
-      ['Tiling & Flooring',      'Floor tiles, vinyl and screeding for living areas, laid level and true.']
+      ['HDB & Condo Renovation', 'Whole-home renovation, with HDB renovation permits or MCST approvals and deposits handled.'],
+      ['Kitchen Renovation',     'Cabinets, quartz or solid-surface tops, tiling, plumbing and electrical points delivered as one job.'],
+      ['Bathroom Renovation',    'Waterproofing membrane and ponding test before re-tiling, then new sanitary fittings installed.'],
+      ['Carpentry & Built-Ins',  'Wardrobes, kitchen cabinets, TV consoles and study tables built to measure and installed on site.'],
+      ['Ceilings & Partitions',  'Plasterboard false ceilings, L-box and cove lighting details, and drywall partitions.'],
+      ['Tiling & Flooring',      'Floor and wall tiles, vinyl and screeding, laid with correct falls to floor traps in wet areas.']
     ],
     commercial: [
-      ['Office & Retail Fit-Out', 'Offices, shops and F&B units fitted out with ceilings, partitions, flooring and M&E.'],
-      ['Addition & Alteration',   'Layout changes and mezzanines in existing buildings, with QP submissions if needed.']
+      ['Office & Retail Fit-Out', 'Offices, shops and F&B units fitted out, with landlord approvals and SCDF fire safety plans via a QP.'],
+      ['Addition & Alteration',   'A&A works with BCA structural plans and permit submitted by a QP, plus URA or SCDF approval if needed.']
     ],
-
-    work: {
-      tag: 'Residential', date: 'Aug, 2026', place: 'Resale HDB Flat, Punggol',
-      title: 'Whole-Home Renovation', desc: 'Ceilings, partitions and wiring redone in one programme',
-      image: 'images/services/renovation.webp',
-      alt: 'A unit mid-renovation with new ceiling and partition boards in place'
-    }
   },
   {
     slug: 'waterproofing',
     title: 'Waterproofing',
     image: 'images/services/waterproofing.webp',
-    heroImage: 'images/services/waterproofing.webp',
+    heroPos: '66%',
+    heroImage: 'images/services/hero/waterproofing.webp',
     menuDesc: 'Leak tracing and membrane systems for wet areas and roofs.',
     heroTitle: 'Waterproofing - Services & Solutions',
     heroLead: 'Leak investigation and waterproofing for bathrooms, balconies, roofs and planters: ' +
@@ -288,36 +260,116 @@ BCE.services = [
     listTitle: '[We Handle] All Your Waterproofing Work',
     listLead:  'From a leaking toilet to a basement or roof, we trace the source first, then seal it and test the repair.',
     homes: [
-      ['Leak Investigation',      'The leak traced to its source before any repair, with a report for owners and MCSTs.'],
-      ['Toilet & Wet Areas',      'Toilets, bathrooms and kitchens resealed under new tiles, or treated without hacking.'],
-      ['Roof Waterproofing',      'Torch-on or liquid membranes for flat roofs, roof gardens and car porches.'],
-      ['Balcony & Planter Boxes', 'Membrane and drainage details for balconies, ledges and planter boxes.'],
-      ['Crack Injection',         'PU or epoxy resin injected into cracks to stop seepage through walls and slabs.'],
-      ['External Wall Sealing',   'Wall cracks and window frames sealed so rain stays out.']
+      ['Leak Investigation',      'Ceiling and inter-floor leaks traced by moisture mapping and water tests, with a report for owners or the MCST.'],
+      ['Toilet & Wet Areas',      'Membrane laid to SS 637 and ponding-tested before tiling, or existing tiles sealed without hacking.'],
+      ['Roof Waterproofing',      'Torch-on bituminous or liquid-applied membranes for RC flat roofs, roof gardens and car porches.'],
+      ['Balcony & Planter Boxes', 'Membranes, root barriers and outlet details for balconies, ledges and planter boxes.'],
+      ['Crack Injection',         'PU or epoxy resin injected into water-bearing cracks to stop seepage through walls and slabs.'],
+      ['External Wall Sealing',   'Wall cracks, window perimeters and joints resealed with sealants and elastomeric coatings.']
     ],
     commercial: [
-      ['Basement & Water Tanks',  'Waterproofing for below-ground walls, slabs and water-retaining structures.'],
-      ['Expansion Joint Sealing', 'Failed sealant removed and movement joints resealed on roofs and car parks.']
+      ['Basement & Water Tanks',  'Basement walls and slabs waterproofed; water tanks lined with coatings suitable for potable water.'],
+      ['Expansion Joint Sealing', 'Failed sealant cut out and movement joints resealed on roofs, podiums and car park decks.']
     ],
-
-    work: {
-      tag: 'Residential', date: 'Jul, 2026', place: 'HDB Flat, Sengkang',
-      title: 'Leak Repair & Waterproofing', desc: 'Leak traced with a ponding test, then the wet area resealed',
-      image: 'images/services/waterproofing.webp',
-      alt: 'Technicians applying a waterproofing membrane in a kitchen'
-    }
   }
 ];
 
+/* "Other" choice shown last in the form's service and building-type steps
+   (and the hero's quick picker). Values match what the old dropdowns sent:
+   'other' for services, 'Other' for building types (?type=Other links). */
+BCE.otherService  = { slug: 'other', title: 'Others' };
+BCE.otherBuilding = { title: 'Other', label: 'Others' };
+
+/* Main contractors BCE has worked for as a subcontractor - home "About"
+   strip (Figma 792:1807). Names as text, no logos.
+   CONFIRM BEFORE LAUNCH: each company's OK to be named, and that "10+" is
+   accurate. Siong Construction and Taksha Engineering are left out until
+   their registered names are confirmed (no exact match on ACRA). */
+BCE.trustedBuilders = {
+  title: 'Trusted by Singapore Builders',
+  note:  'Contracted by 10+ builders across Singapore',
+  names: [
+    'Foong Ah Weng Construction',
+    'PQ Builders',
+    'Singapore Paints & Contractor',
+    'A3 Engineering & Construction',
+    'CSM Electrical Trading'
+  ]
+};
+
 /* ##########################################################################
-   SAMPLE CONTENT - the "Our Recent Work" entries above (service.work).
-   Dates, job titles and places were written to fill the Figma layout; the
-   review shown beside each one is that service's entry in BCE.testimonials,
-   which are samples too. Replace each `work` with a real, permissioned job
-   (and its own photo) before launch. Deleting a service's `work` hides the
-   section on that page.
+   OUR RECENT WORK - one job per service page, and the same reviews run
+   along the home page's testimonial strip. Two layouts are drawn and the
+   MD picks one (Figma 756:2243, "Yet to decide"):
+     'photos' - review card beside a before/after slider (Figma 869:1293)
+     'words'  - the review alone, large, no photos (Figma 756:2104)
+   The site ships 'photos'; the words-only review copy is a build of the
+   preview with this flag set to 'words'. */
+BCE.recentWorkLayout = 'photos';
+
+/* Customer names and areas are from the MD. Each `job` is one of that
+   service's fixed sub-services. The review wording, rating and month are
+   DRAFTS written for the layout (ratings mixed 4 and 5 at the owner's
+   request, so the strip does not read as all perfect scores): read each review to the customer and get
+   their OK (to the words, and to showing their name and area) before
+   launch - publishing an invented review as real is a CPFTA risk.
+   Photos: "Before After Image/Recent Works Images", encoded to WebP. Each
+   pair is registered - same size, same framing - so the slider's line
+   crosses one scene (the waterproofing after-shot was shifted 16 x 24 px
+   to match its before-shot). The aircon pair is two separate photos, so
+   each carries its own crop. `pos` is the object-position for both photos;
+   `posBefore` / `posAfter` override it per photo.
    ########################################################################## */
-BCE.worksAreSamples = true;
+BCE.recentWorks = [
+  { service: 'aircon', job: 'Gas Top-Up & Leak Check', tag: 'Residential',
+    name: 'Mr Sivashankar', area: 'Yishun', date: 'Nov, 2026', rating: 5,
+    before: 'images/works/recent/aircon-before.webp', posBefore: '50% 66%',
+    beforeAlt: 'Aircon condensing unit on a condo ledge, before the leak check',
+    after: 'images/works/recent/aircon-after.webp', posAfter: '50% 27%',
+    afterAlt: 'Condensing unit with pressure gauges and a vacuum pump connected for the gas top-up',
+    review: 'Our outdoor unit kept losing gas. The technician traced the leak, repaired the joint ' +
+            'and vacuumed the system before topping up. Cooling has been strong since.' },
+  { service: 'demolition', job: 'Floor & Tile Hacking', tag: 'Residential',
+    name: 'Mr Jason', area: 'Tampines', date: 'Oct, 2026', rating: 4,
+    before: 'images/works/recent/demolition-before.webp', pos: '50% 62%',
+    beforeAlt: 'HDB kitchen with its old wall and floor tiles still in place',
+    after: 'images/works/recent/demolition-after.webp',
+    afterAlt: 'The same kitchen with the wall and floor tiles hacked off to the screed',
+    review: 'The old kitchen tiles were hacked out cleanly, with the HDB permit handled for us. ' +
+            'Cabinets were protected and debris was cleared every day. Very tidy crew.' },
+  { service: 'electrical', job: 'DB Box & RCCB Upgrade', tag: 'Residential',
+    name: 'Mr Tajudeen', area: 'Bendemeer', date: 'Nov, 2026', rating: 5,
+    before: 'images/works/recent/electrical-before.webp', pos: '50% 38%',
+    beforeAlt: 'Exposed wires in the wall where the old distribution board was removed',
+    after: 'images/works/recent/electrical-after.webp',
+    afterAlt: 'A new distribution board with MCBs and an RCCB mounted on the same wall',
+    review: 'Our old DB box kept tripping. Their LEW installed a new board with an RCCB, labelled ' +
+            'every circuit and walked us through the test results. Safe, neat work.' },
+  { service: 'painting', job: 'Interior Painting', tag: 'Residential',
+    name: 'Mrs Annabel', area: 'Buona Vista', date: 'Sep, 2026', rating: 4,
+    before: 'images/works/recent/painting-before.webp', pos: '50% 55%',
+    beforeAlt: 'Living room wall with damp stains and peeling paint',
+    after: 'images/works/recent/painting-after.webp',
+    afterAlt: 'The same living room wall repainted in sage green',
+    review: 'The stained living room wall was patched, sealed and repainted in a lovely sage green. ' +
+            'Furniture stayed covered throughout and the finish is smooth and even.' },
+  { service: 'renovation', job: 'Office & Retail Fit-Out', tag: 'Commercial',
+    name: 'Mrs Chris Long Chow Chien', area: 'Changi Village', date: 'Sep, 2026', rating: 5,
+    before: 'images/works/recent/renovation-before.webp', pos: '50% 60%',
+    beforeAlt: 'Office with stained walls and worn flooring',
+    after: 'images/works/recent/renovation-after.webp',
+    afterAlt: 'The same office with repainted walls and new vinyl flooring',
+    review: 'BCE refreshed our office with new vinyl flooring and repainted walls over two weekends. ' +
+            'No disruption to our staff, and the handover was right on schedule.' },
+  { service: 'waterproofing', job: 'Balcony & Planter Boxes', tag: 'Residential',
+    name: 'Mr Chng Sock Meng', area: 'Bedok', date: 'Oct, 2026', rating: 4,
+    before: 'images/works/recent/waterproofing-before.webp', pos: '50% 70%',
+    beforeAlt: 'Balcony with water stains on the walls and rainwater pooling on the floor',
+    after: 'images/works/recent/waterproofing-after.webp',
+    afterAlt: 'The same balcony with a new waterproofing coating laid to the floor trap',
+    review: 'Rainwater kept pooling and staining the walls. They laid a new membrane with proper ' +
+            'falls to the floor trap and tested it before handover. Dry ever since.' }
+];
 
 /* Building types - dark "We Provide For All Building Types" section.
    Labels follow the Singapore benchmark (reports/Singapore construction
@@ -340,7 +392,7 @@ BCE.buildingTypes = [
     desc: 'Office and retail fit-outs, reinstatement, aircon and electrical works, scheduled around your business hours.' },
   { title: 'Industrial',
     image: 'images/building-types/industrial.webp',
-    desc: 'Power upgrades, ACMV, industrial painting and roof waterproofing for factories and warehouses, with minimal downtime.' },
+    desc: 'Industrial painting, roof waterproofing, strip-out and reinstatement works for factories and warehouses, planned around your operations.' },
   { title: 'Institutional',
     image: 'images/building-types/institutional.webp',
     desc: 'Repainting, ACMV servicing and upgrading works for schools, clinics and community buildings, done safely around occupants.' },
@@ -358,36 +410,26 @@ BCE.process = [
 ];
 
 /* ##########################################################################
-   SAMPLE CONTENT - NOT REAL CUSTOMERS.
-
-   Every name, role and quote below was written to fill the layout. Publishing
-   invented reviews as if they were genuine misleads customers and is an
-   offence under Singapore's Consumer Protection (Fair Trading) Act.
-
-   While the flag below is true the section renders a visible "sample content"
-   banner, so nobody - client, product owner or visitor - can mistake these for
-   real reviews. Replace the entries with quotes BCE has permission to use and
-   set the flag to false. Emptying the array instead hides the whole section.
+   HOME TESTIMONIALS - the recent-work reviews above, one per service, so
+   the home strip and each service page tell the same story. They carry the
+   same DRAFT status: confirm each with its customer before launch
+   (Singapore's Consumer Protection (Fair Trading) Act). While the flag
+   below is true the strip shows a visible "sample content" notice;
+   emptying BCE.recentWorks hides the section.
    ########################################################################## */
-/* Notice hidden at the owner's request (Nov 2026); the quotes are still samples. */
+/* Notice hidden at the owner's request (Nov 2026). */
 BCE.testimonialsAreSamples = false;
 
-/* Localised for Singapore (Nov 2026): first name + initial and the client's
-   area, the way local review cards read. Still written, not collected. */
-BCE.testimonials = [
-  { category: 'Painting',   stars: 5, name: 'Daniel T.',   role: 'Homeowner, Tampines',
-    quote: 'Repainted our whole 4-room flat in two days. Every piece of furniture was covered and they cleaned up each evening. Neat finish, fair price.' },
-  { category: 'Renovation', stars: 5, name: 'Priya M.',    role: 'Homeowner, Punggol',
-    quote: 'Our resale flat renovation kept to the timeline we agreed. One coordinator for every trade, and the site was cleared at the end of each day.' },
-  { category: 'Aircon',     stars: 5, name: 'Wei Ling H.', role: 'Homeowner, Woodlands',
-    quote: 'Booked a chemical wash for our System 3. They came on time, showed me the coils before and after, and did not push a new unit on me.' },
-  { category: 'Electrical', stars: 5, name: 'Arun K.',     role: 'Cafe Owner, Tiong Bahru',
-    quote: 'They traced a tripping fault two other contractors missed and labelled the whole DB. Work was done after closing, so we lost no business.' },
-  { category: 'Waterproofing', stars: 4, name: 'Michelle L.', role: 'Homeowner, Sengkang',
-    quote: 'Ceiling leak from the bathroom above, sorted properly. They ran a ponding test, explained the cause and gave us a written report.' },
-  { category: 'Demolition', stars: 5, name: 'Suresh N.',   role: 'Facilities Manager, Jurong East',
-    quote: 'Strip-out finished ahead of programme, with hoarding and dust control in place. The neighbouring units in the building had no complaints.' }
-];
+BCE.testimonials = BCE.recentWorks.map(function (w) {
+  var service = BCE.services.filter(function (s) { return s.slug === w.service; })[0];
+  return {
+    category: service ? service.title : w.service,
+    stars: w.rating,
+    name: w.name,
+    role: w.tag + ', ' + w.area,
+    quote: w.review
+  };
+});
 
 /* Home FAQ (Figma 495:1320) - the owner's copy (Nov 2026). The section
    renders whatever this list holds, and the first entry opens by default. */

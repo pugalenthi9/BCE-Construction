@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="images/brand/favicon-180.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
@@ -45,7 +45,7 @@
       <div class="about-hero__head">
         <div class="about-hero__heading" data-reveal>
           <p class="about-hero__badge">
-            <img src="images/brand/bizsafe-wreath.webp" alt="bizSAFE STAR certified" width="153" height="64">
+            <img src="images/brand/bizsafe-star.webp" alt="bizSAFE STAR certified" width="99" height="64">
             <span class="about-hero__tagline">
               <span class="about-hero__team">One Team</span>
               <span class="about-hero__solutions">Multiple Building Solutions.</span>
@@ -56,8 +56,8 @@
           </h1>
         </div>
         <a class="btn btn--brand about-hero__cta" href="contact.html" data-reveal style="--reveal-delay:120ms">
-          <span class="btn__icon" data-icon="star-fall"></span>
-          <span>Book Your Service Now</span>
+          <span class="btn__label" data-label="Book Your Service Now">Book Your Service Now</span>
+          <span class="btn__icon btn__icon--arrow" data-icon="arrow" aria-hidden="true"></span>
         </a>
       </div>
 
@@ -123,7 +123,10 @@
             assistance from a team you can trust.
           </p>
           <div class="other-buildings__cta">
-            <a class="btn btn--brand" href="contact.html?type=Other">Other Buildings</a>
+            <a class="btn btn--md btn--pill btn--brand" href="contact.html?type=Other">
+              <span class="btn__label" data-label="Other Buildings">Other Buildings</span>
+              <span class="btn__icon btn__icon--next" data-icon="next" aria-hidden="true"></span>
+            </a>
           </div>
         </div>
       </div>

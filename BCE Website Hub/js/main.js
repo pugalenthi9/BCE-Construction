@@ -188,6 +188,673 @@
     });
   }
 
+  /* Pressed state for a finger: .is-pressed turns the button to its hover
+     colour and weight. It waits 60ms, so a swipe that starts on a button
+     doesn't flash it, and stays up briefly so a quick tap still shows. */
+  var pressed = null;
+  var pressTimer = 0;
+  function pressOff() {
+    window.clearTimeout(pressTimer);
+    if (pressed) pressed.classList.remove('is-pressed');
+    pressed = null;
+  }
+  document.addEventListener('touchstart', function (e) {
+    pressOff();
+    pressed = e.target.closest && e.target.closest('.btn, .sf__back');
+    if (!pressed) return;
+    pressTimer = window.setTimeout(function () { pressed.classList.add('is-pressed'); }, 60);
+  }, { passive: true });
+  document.addEventListener('touchmove', pressOff, { passive: true });
+  document.addEventListener('touchcancel', pressOff, { passive: true });
+  document.addEventListener('touchend', function () {
+    if (!pressed) return;
+    window.clearTimeout(pressTimer);
+    pressed.classList.add('is-pressed');
+    pressTimer = window.setTimeout(pressOff, 220);
+  }, { passive: true });
+
+  /* ---- Hero quick picker (home, Figma 792:1755) ---------------------------
+     Step 1 of the enquiry in miniature. Next stays off until a service is
+     picked, then opens the contact page's form at step 2 with those services
+     already ticked (forms.js reads ?service= and ?step=). The corner icon
+     opens the same form, carrying any picks along, at step 1. */
+  function initQuickForm() {
+    var form = document.querySelector('[data-quick-form]');
+    if (!form) return;
+    var next = form.querySelector('.quick__next');
+    var expand = form.querySelector('[data-quick-expand]');
+
+    function picks() {
+      return Array.prototype.map.call(form.querySelectorAll('input:checked'), function (i) { return i.value; });
+    }
+    function url(step) {
+      var p = picks();
+      if (!p.length) return 'contact.html#enquiry';
+      return 'contact.html?service=' + encodeURIComponent(p.join(',')) + (step ? '&step=' + step : '') + '#enquiry';
+    }
+    function sync() {
+      var n = picks().length;
+      next.disabled = !n;
+      form.classList.toggle('has-picks', n > 0);
+      if (expand) expand.href = url(0);
+    }
+
+    form.addEventListener('change', sync);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (picks().length) window.location.href = url(2);
+    });
+    sync();
+  }
+
+  /* ---- Home hero: zoom to the window ---------------------------------------
+     The hero canvas is the 1440 design zoomed by window / 1440 from 1440 to
+     1920 wide (CSS reads --hz), as the Figma prototype scales its frame. The
+     page head sets it before first paint; this keeps it current. clientWidth
+     leaves the scrollbar out, so the canvas is exactly 1440 design px. */
+  function heroZoom() {
+    var w = document.documentElement.clientWidth;
+    document.documentElement.style.setProperty('--hz', w > 1440 ? Math.min(w / 1440, 4 / 3).toFixed(4) : '1');
+  }
+  heroZoom();
+
+  /* ---- Home hero: the scroll scene ------------------------------------------
+     Desktop (1024 and up), not under reduced motion. The hero grows a runway
+     below its scene, and the scene sticks where it starts - under the
+     utility bar and navbar - from the first pixel of scroll, so nothing in
+     it moves until the runway is used up. Over the runway the stage (photo
+     + card) rises to the quote's place, just under the title; the title and
+     the bizSAFE badge stay as they are. The quote fades, lifting and
+     blurring a little, as the card's top edge reaches it; the actions it
+     passes over fade the same way and leave the tab order once covered. A
+     short hold keeps the finished state (title, photo, card) on screen, then
+     the hero scrolls away as usual. Scrolling back plays it in reverse.
+     Distances are read in the canvas's own (design) px from offsetTop, which
+     ignores transforms, and applied as transforms in the same px. The runway
+     is the rise in screen px (x zoom) x 1.3, plus the hold. Progress eases
+     toward the scroll position each frame (frame-rate independent), so wheel
+     steps don't jump; only transform, opacity and filter change. The picture
+     inside the photo drifts up with it.
+
+     The drawings: each sits at its design place or lower, low enough that its
+     ground line falls just below where the hero stops being visible - the
+     bottom of the screen while the scene is pinned, the hero's bottom edge
+     otherwise - and the sky layer is cut at that edge. So the line is never
+     on screen at any size, and the buildings stand on the screen's edge. On
+     a phone only their tops show, rising from behind the card. */
+  function initHeroScene() {
+    var hero = document.querySelector('.hero');
+    var scene = hero && hero.querySelector('.hero__scene');
+    if (!scene) return;
+    var canvas = hero.querySelector('.hero__canvas');
+    var stage = hero.querySelector('.hero__stage');
+    var reel = hero.querySelector('.hero__reel');
+    var lead = hero.querySelector('.hero__lead');
+    var sky = hero.querySelector('.hero__sky');
+    /* [element, design px from its top to its ground line (Figma export rows 1138 / 1248 at 3x)] */
+    var cities = [['.hero__city--left', 379], ['.hero__city--right', 416]]
+      .map(function (c) { return { el: hero.querySelector(c[0]), line: c[1] }; })
+      .filter(function (c) { return c.el; });
+    var parts = [['.hero__lead', true, false], ['.hero__actions', false, true]]
+      .map(function (p) { return { el: hero.querySelector(p[0]), blur: p[1], hide: p[2], top: 0, bottom: 0, gone: false }; })
+      .filter(function (p) { return p.el; });
+    if (!stage || !lead || !parts.length) return;
+    var desk = window.matchMedia('(min-width: 1024px)');
+    var phone = window.matchMedia('(max-width: 767px)');
+    var HOLD = 160, LEAD = 32, CLEAR = 2;
+    var on = false, from = 0, rise = 0, run = 1, pin = 0, cur = 0, target = 0, raf = 0, last = 0;
+
+    function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function smooth(v) { v = clamp(v); return v * v * (3 - 2 * v); }
+
+    function apply(p) {
+      var y = rise * p, top = from + y;      /* design px; the card's top edge now */
+      stage.style.transform = p ? 'translate3d(0,' + y.toFixed(2) + 'px,0)' : '';
+      if (reel) reel.style.transform = p ? 'translate3d(0,' + (-40 * p).toFixed(2) + 'px,0)' : '';
+      parts.forEach(function (q) {
+        /* 0 while the card is more than LEAD px below the part; 1 once its top reaches the part's top. */
+        var f = smooth((q.bottom + LEAD - top) / (q.bottom + LEAD - q.top));
+        q.el.style.opacity = f ? (1 - f).toFixed(3) : '';
+        q.el.style.transform = f ? 'translate3d(0,' + (-16 * f).toFixed(2) + 'px,0)' : '';
+        q.el.style.filter = q.blur && f ? 'blur(' + (6 * f).toFixed(2) + 'px)' : '';
+        var gone = q.hide && f > .995;
+        if (gone !== q.gone) { q.gone = gone; q.el.style.visibility = gone ? 'hidden' : ''; }
+      });
+    }
+    function tick(now) {
+      raf = 0;
+      var k = 1 - Math.pow(1 - .18, Math.min(last ? now - last : 16.7, 64) / 16.7);
+      last = now;
+      cur += (target - cur) * k;
+      if (Math.abs(target - cur) < .0005) cur = target;
+      apply(cur);
+      if (cur !== target) raf = requestAnimationFrame(tick); else last = 0;
+    }
+    function read() {
+      if (!on) return;
+      target = clamp((pin - hero.getBoundingClientRect().top) / run);
+      if (!raf && target !== cur) raf = requestAnimationFrame(tick);
+    }
+
+    /* edge: design px from the canvas top where the hero stops being visible. */
+    function placeSky(edge) {
+      if (!sky || !cities.length || !cities[0].el.offsetWidth) return;
+      sky.style.height = edge.toFixed(1) + 'px';
+      cities.forEach(function (c) {
+        c.el.style.top = '';
+        var cs = getComputedStyle(c.el);
+        if (phone.matches) {                                        /* only its top shows, over the card */
+          c.el.style.top = (edge - parseFloat(cs.getPropertyValue('--city-rise'))).toFixed(1) + 'px';
+          return;
+        }
+        var base = parseFloat(cs.top) || 0;                         /* the design place (CSS) */
+        c.el.style.top = Math.max(base, edge - c.line + CLEAR).toFixed(1) + 'px';
+      });
+    }
+
+    function measure() {
+      heroZoom();
+      var z = parseFloat(getComputedStyle(canvas).zoom) || 1;
+      var want = desk.matches && !reduceMotion && hero.getClientRects().length > 0;
+      if (!want) {
+        if (on) {
+          on = false;
+          hero.classList.remove('is-pinned'); hero.style.height = ''; hero.style.removeProperty('--hero-pin');
+          cur = target = 0; apply(0);
+        }
+        /* Cut at the hero's own bottom edge; on a phone, at the top of the card. */
+        if (hero.getClientRects().length) placeSky(phone.matches ? stage.offsetParent.offsetTop + stage.offsetTop : canvas.offsetHeight);
+        return;
+      }
+      from = stage.offsetTop;
+      rise = lead.offsetTop - from;                 /* up to the quote's place */
+      parts.forEach(function (q) { q.top = q.el.offsetTop; q.bottom = q.top + q.el.offsetHeight; });
+      run = Math.max(1, Math.round(-rise * z * 1.3));
+      /* Stick where it starts: the hero's own top on the page. Read from the
+         offsets, which ignore transforms, so a page or view entrance still
+         running can't skew it (the hero itself never sticks). */
+      pin = 0;
+      for (var el = hero; el; el = el.offsetParent) pin += el.offsetTop;
+      hero.style.setProperty('--hero-pin', pin + 'px');
+      hero.classList.add('is-pinned');
+      hero.style.height = (scene.offsetHeight + run + HOLD) + 'px';
+      placeSky((document.documentElement.clientHeight - pin) / z);       /* the bottom of the screen */
+      on = true;
+      target = clamp((pin - hero.getBoundingClientRect().top) / run);
+      cur = target; apply(cur);                     /* place it at once after a layout change */
+    }
+
+    measure();
+    var listening = false;
+    new IntersectionObserver(function (entries) {
+      var near = entries[0].isIntersecting;
+      if (near === listening) return;
+      listening = near;
+      if (near) { window.addEventListener('scroll', read, { passive: true }); read(); }
+      else window.removeEventListener('scroll', read);
+    }, { rootMargin: '25% 0px' }).observe(hero);
+
+    var queued = 0;
+    function remeasure() {
+      if (queued) return;
+      queued = requestAnimationFrame(function () { queued = 0; measure(); });
+    }
+    window.addEventListener('resize', remeasure);
+    window.addEventListener('load', remeasure);
+    window.addEventListener('hashchange', remeasure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+    if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe(canvas);
+  }
+
+  /* ---- Home hero: the title's scroll ----------------------------------------
+     The title stays where it is while the photo and card rise to it. Once the
+     hero itself starts to leave, its words sink into their masks a little
+     after one another: on screen they hang back while the guide line below
+     travels up over them, the last gone as the title goes under the navbar.
+     On the way back up they rise out again. Progress eases toward the scroll
+     position each frame, so wheel steps don't jump. All widths; not under
+     reduced motion. (The reveal as the page opens is CSS.) */
+  function initHeroTitle() {
+    var brand = document.querySelector('[data-hero-title]');
+    var scene = brand && brand.closest('.hero__scene');
+    if (!scene || reduceMotion) return;
+    var hero = brand.closest('.hero');
+    var title = brand.querySelector('.hero__title');
+    var words = [].slice.call(brand.querySelectorAll('.hw > span'));
+    var STEP = .045, SPAN = 1 - STEP * (words.length - 1);         /* each word's start, and its share of the way */
+    var cur = 0, target = 0, raf = 0, last = 0;
+
+    function apply(p) {
+      words.forEach(function (w, i) {
+        var q = Math.max(0, Math.min(1, (p - STEP * i) / SPAN));
+        q = Math.pow(q, 1.5);                                       /* slow to start, so the name reads for longest */
+        w.style.translate = q > .0005 ? '0 ' + (q * 140).toFixed(2) + '%' : '';
+      });
+    }
+    function tick(now) {
+      raf = 0;
+      var k = 1 - Math.pow(1 - .16, Math.min(last ? now - last : 16.7, 64) / 16.7);
+      last = now;
+      cur += (target - cur) * k;
+      if (Math.abs(target - cur) < .001) cur = target;
+      apply(cur);
+      if (cur !== target) raf = requestAnimationFrame(tick); else last = 0;
+    }
+    function read() {
+      var r = title.getBoundingClientRect();
+      if (!r.height) return;
+      /* Where the title sits on the page before any scroll, and the navbar's foot. */
+      var start = r.top - scene.getBoundingClientRect().top;
+      for (var el = hero; el; el = el.offsetParent) start += el.offsetTop;
+      var nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72;
+      target = Math.max(0, Math.min(1, (start - r.top) / Math.max(1, start - nav + r.height * .8)));
+      if (!raf && target !== cur) raf = requestAnimationFrame(tick);
+    }
+
+    var listening = false;
+    new IntersectionObserver(function (entries) {
+      var near = entries[0].isIntersecting;
+      if (near === listening) return;
+      listening = near;
+      if (near) { window.addEventListener('scroll', read, { passive: true }); window.addEventListener('resize', read); read(); }
+      else { window.removeEventListener('scroll', read); window.removeEventListener('resize', read); }
+    }).observe(hero);
+  }
+
+  /* ---- Home hero: the photo reel --------------------------------------------
+     The frame shows each service's hero photo in turn (R['hero-reel']). Every
+     2.6s the next one swipes in from the right inside the frame while the
+     current one slides out under it and dims; after the last it starts again
+     from the first. The frame is a link to the service on screen, so its
+     address and name follow the slide.
+     It keeps turning under the pointer (hover only lifts and zooms it). It
+     holds while the link has keyboard focus, so where it leads can't change
+     under someone about to press Enter, while the hero is off screen and
+     while the tab is hidden. Ticking a service in the card swipes straight to
+     that service's photo. Each photo is fetched just before its turn and
+     decoded before it moves, so a slide never arrives blank.
+     Reduced motion: no rotation; a ticked service swaps the photo with a
+     short fade. */
+  function initHeroReel() {
+    var photo = document.querySelector('[data-hero-reel]');
+    if (!photo) return;
+    var slides = photo.querySelectorAll('.hero__slide');
+    var quick = document.querySelector('[data-quick-form]');
+    var n = slides.length;
+    if (!n) return;
+
+    var HOLD = 2600, DUR = 800;
+    var SWIPE = 'cubic-bezier(.77, 0, .175, 1)';
+    var at = 0, timer = 0, busy = false, wanted = -1, held = false, inView = true, started = false, frozen = false;
+
+    function load(s) {
+      var src = s.getAttribute('data-src');
+      if (src && !s.getAttribute('src')) s.setAttribute('src', src);
+    }
+    function ready(s) {
+      load(s);
+      return s.decode ? s.decode().catch(function () {}) : Promise.resolve();
+    }
+    /* The link names and opens the service whose photo is showing. */
+    function point(i) {
+      photo.setAttribute('href', slides[i].getAttribute('data-href'));
+      photo.setAttribute('aria-label', slides[i].getAttribute('data-name') + ' services');
+    }
+
+    function stop() { clearTimeout(timer); timer = 0; }
+    function schedule() {
+      stop();
+      if (n < 2 || frozen || reduceMotion || !started || held || !inView || document.hidden || busy) return;
+      timer = setTimeout(function () { go(at + 1); }, HOLD);
+    }
+
+    function go(i) {
+      i = (i + n) % n;
+      if (frozen) return;
+      if (busy) { wanted = i; return; }
+      if (i === at) { schedule(); return; }
+      busy = true; stop();
+      var from = slides[at], to = slides[i];
+      ready(to).then(function () {
+        if (frozen) { busy = false; return; }
+        at = i;
+        load(slides[(i + 1) % n]);
+        from.classList.remove('is-current'); from.classList.add('is-leaving');
+        to.classList.add('is-current');
+        point(i);
+        function done() {
+          from.classList.remove('is-leaving');
+          busy = false;
+          if (wanted >= 0) { var w = wanted; wanted = -1; go(w); } else schedule();
+        }
+        if (!to.animate) { done(); return; }
+        if (reduceMotion) { to.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease' }).onfinish = done; return; }
+        to.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], { duration: DUR, easing: SWIPE });
+        from.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-32%)', opacity: .35 }],
+                     { duration: DUR, easing: SWIPE }).onfinish = done;
+      });
+    }
+
+    photo.addEventListener('focusin', function () { held = true; stop(); });
+    photo.addEventListener('focusout', function () { held = false; schedule(); });
+    if (quick) quick.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t.checked) return;
+      for (var k = 0; k < n; k++) if (slides[k].getAttribute('data-slug') === t.value) { go(k); return; }
+    });
+    new IntersectionObserver(function (entries) {
+      inView = entries[0].isIntersecting;
+      if (inView) schedule(); else stop();
+    }).observe(photo);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else schedule(); });
+
+    /* For the zoom: stop turning, bring any swipe in flight to its end, and
+       hand back the photo now on screen. */
+    BCE.heroReel = {
+      freeze: function () {
+        frozen = true; wanted = -1; stop();
+        [].forEach.call(slides, function (s) {
+          if (s.getAnimations) s.getAnimations().forEach(function (a) { a.finish(); });
+        });
+        return slides[at];
+      },
+      resume: function () { frozen = false; schedule(); }
+    };
+
+    /* Start once the page has loaded, so the next photos never compete with
+       the first paint. */
+    function start() { started = true; if (n > 1) load(slides[1]); schedule(); }
+    if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+  }
+
+  /* ---- Home hero photo -> service page: the zoom -----------------------------
+     A click on the photo grows it into the page it opens. A fixed layer takes
+     the photo's place: its frame, clipped to the photo's rounded rect, opens
+     to the whole screen while the picture inside grows far less, so the frame
+     seems to open over the picture (parallax); the hero parts around it -
+     words up, card right, drawings outward, each by its own distance - and
+     fades. Then the page changes underneath. The service page picks up from
+     that exact frame (BCE.heroZoomLand): its head script paints the same
+     picture before any script runs, so the two documents meet without a seam.
+     Rare and deliberate, and it shows where you are going, so it gets a
+     longer, softer curve than everyday UI (--ease-drawer, 760ms).
+     Modified clicks (new tab, new window) and reduced motion get the plain
+     link. If the page comes back from the back/forward cache, the layer
+     shrinks back into the photo along the path it came and the hero returns.
+     The frame's clip and the picture are set together each frame from one
+     progress value (zoomTween), not as two animations: a clip-path animation
+     runs on the main thread and a transform one on the compositor, and in
+     the curve's fast opening one frame between them shows the frame's edge
+     ahead of the picture. */
+  var ZOOM_KEY = 'bce-zoom';
+  var ZOOM_EASE = 'cubic-bezier(.32, .72, 0, 1)';   /* --ease-drawer */
+  var zoomLive = null;   /* the layer and what it moved, while this document shows it */
+
+  /* cubic-bezier(x1, y1, x2, y2) as a function of time 0..1 (bisection on x). */
+  function bezier(x1, y1, x2, y2) {
+    function at(t, a, b) { return 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t; }
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var lo = 0, hi = 1, t = x;
+      for (var i = 0; i < 24; i++) { if (at(t, x1, x2) < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+      return at(t, y1, y2);
+    };
+  }
+  var drawer = bezier(.32, .72, 0, 1);
+  /* Runs step(eased progress) every frame from `from` to `to` (0..1 of the
+     zoom) over the share of `dur` that distance takes; then done(). */
+  function zoomTween(from, to, dur, step, done) {
+    var start = 0, raf = 0, span = Math.abs(to - from) * dur;
+    function frame(now) {
+      if (!start) start = now;
+      var k = span ? Math.min(1, (now - start) / span) : 1;
+      var t = from + (to - from) * k;              /* time along the zoom, 0..1 */
+      step(drawer(t), t);
+      if (k < 1) raf = requestAnimationFrame(frame); else if (done) done();
+    }
+    raf = requestAnimationFrame(frame);
+    return function stop() { cancelAnimationFrame(raf); };
+  }
+  function lerpRect(a, b, p) {
+    return { left: a.left + (b.left - a.left) * p, top: a.top + (b.top - a.top) * p,
+             width: a.width + (b.width - a.width) * p, height: a.height + (b.height - a.height) * p,
+             right: (a.left + a.width) + ((b.left + b.width) - (a.left + a.width)) * p,
+             bottom: (a.top + a.height) + ((b.top + b.height) - (a.top + a.height)) * p };
+  }
+
+  /* Where object-fit: cover (anchored at ax, ay) paints an nw x nh image in box. */
+  function coverRect(nw, nh, box, ax, ay) {
+    var s = Math.max(box.width / nw, box.height / nh);
+    var w = nw * s, h = nh * s;
+    return { left: box.left + (box.width - w) * ax, top: box.top + (box.height - h) * ay, width: w, height: h };
+  }
+  /* The transform that carries an image laid out at `from` onto `to` (same aspect). */
+  function mapRect(from, to) {
+    return 'translate(' + (to.left - from.left).toFixed(2) + 'px,' + (to.top - from.top).toFixed(2) + 'px) ' +
+           'scale(' + (to.width / from.width).toFixed(5) + ')';
+  }
+  function insetOf(r, vw, vh, radius) {
+    function px(v) { return Math.max(0, v).toFixed(2) + 'px'; }
+    return 'inset(' + px(r.top) + ' ' + px(vw - r.right) + ' ' + px(vh - r.bottom) + ' ' + px(r.left) +
+           ' round ' + radius + 'px)';
+  }
+  function share(v, d) { var m = /(-?[\d.]+)%/.exec(v || ''); return m ? parseFloat(m[1]) / 100 : d; }
+  function decoded(img) { return img.decode ? img.decode().catch(function () {}) : Promise.resolve(); }
+
+  /* frame > inner > img. Growing on the home page, the frame's clip-path
+     (the photo's rounded rect, opening out) does the masking. Landing, the
+     frame and inner are two shutters instead - the frame's top edge comes
+     down, the inner's bottom edge comes up - and the picture is moved to
+     match: all transforms, so all three stay in step on the compositor while
+     the new page is still busy starting up. nw x nh is the picture's natural
+     size, known before this new img has loaded. */
+  function makeLayer(src, nw, nh) {
+    var el = document.createElement('div');
+    el.className = 'zoom-layer';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="zoom-layer__frame"><div class="zoom-layer__inner">' +
+                     '<img class="zoom-layer__img" alt="" decoding="sync"></div></div>';
+    var img = el.querySelector('img');
+    img.src = src;
+    return { el: el, frame: el.firstChild, inner: el.firstChild.firstChild, img: img, nw: nw, nh: nh };
+  }
+  /* Full screen, exactly as the service page's head script paints it: cover,
+     centred across, top edge on the top of the screen. The layer must be in
+     the document. */
+  function placeFull(z) {
+    z.vw = z.el.clientWidth; z.vh = z.el.clientHeight;
+    z.nw = z.nw || z.img.naturalWidth; z.nh = z.nh || z.img.naturalHeight;
+    var full = coverRect(z.nw, z.nh, { left: 0, top: 0, width: z.vw, height: z.vh }, .5, 0);
+    z.img.style.width = full.width + 'px'; z.img.style.height = full.height + 'px';
+    z.img.style.left = full.left + 'px'; z.img.style.top = full.top + 'px';
+    z.full = full;
+    return full;
+  }
+
+  function initHeroZoom() {
+    var photo = document.querySelector('[data-hero-reel]');
+    if (!photo) return;
+    var hero = photo.closest('.hero');
+
+    photo.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (zoomLive) { e.preventDefault(); return; }   /* already on its way */
+      if (reduceMotion || !document.body.animate) return;
+      var slide = BCE.heroReel ? BCE.heroReel.freeze() : photo.querySelector('.hero__slide.is-current');
+      if (!slide || !slide.naturalWidth) { if (BCE.heroReel) BCE.heroReel.resume(); return; }
+      e.preventDefault();
+      zoomOut(photo, slide, hero, photo.href);
+    });
+
+    window.addEventListener('pageshow', function (e) { if (e.persisted && zoomLive) zoomBack(); });
+  }
+
+  function zoomOut(photo, slide, hero, href) {
+    var frameRect = photo.getBoundingClientRect();
+    var radius = parseFloat(getComputedStyle(photo).borderTopLeftRadius) || 0;
+    var pos = (slide.style.objectPosition || '50% 0%').split(/\s+/);
+    var small = coverRect(slide.naturalWidth, slide.naturalHeight, slide.getBoundingClientRect(),
+                          share(pos[0], .5), share(pos[1], 0));
+    var src = slide.currentSrc || slide.src;
+    var z = makeLayer(src, slide.naturalWidth, slide.naturalHeight);
+    zoomLive = { z: z, parted: [], t: 0, stop: null, slug: slide.getAttribute('data-slug') };
+    /* The same file is already decoded for the slide, so this is a frame at
+       most; it keeps the layer from ever showing an empty frame. */
+    decoded(z.img).then(function () { requestAnimationFrame(start); });
+
+    function start() {
+      document.body.appendChild(z.el);
+      var full = placeFull(z);
+      var screen = { left: 0, top: 0, width: z.vw, height: z.vh };
+      /* Progress 0 is the photo, 1 the whole screen. The picture's rect runs
+         from its crop in the photo to its full-screen cover; it contains the
+         frame at both ends, so it does at every step in between. */
+      z.show = function (p) {
+        var f = lerpRect(frameRect, screen, p), pic = lerpRect(small, full, p);
+        z.frame.style.clipPath = insetOf(f, z.vw, z.vh, radius * (1 - p));
+        z.img.style.transform = mapRect(full, pic);
+      };
+      z.show(0);
+
+      /* The hero parts around the photo: nearer layers travel further. */
+      zoomLive.parted = [
+        ['.hero__brand', 'translate3d(0,-72px,0)'], ['.hero__lead', 'translate3d(0,-52px,0)'],
+        ['.hero__actions', 'translate3d(0,-36px,0)'], ['.quick', 'translate3d(120px,0,0)'],
+        ['.hero__city--left', 'translate3d(-140px,0,0)'], ['.hero__city--right', 'translate3d(140px,0,0)']
+      ].map(function (p) {
+        var el = hero.querySelector(p[0]);
+        return el && el.animate([{ transform: p[1], opacity: 0 }],
+                                { duration: 560, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'forwards' });
+      }).filter(Boolean);
+      zoomLive.parted.push(photo.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'both' }));
+
+      /* The service page's head script reads this to paint its first frame. A
+         data: address (the single-file preview) is too big to keep and is not
+         needed there: that page is this same document. */
+      var abs = new URL(src, window.location.href).href;
+      try {
+        sessionStorage.setItem(ZOOM_KEY, JSON.stringify({
+          slug: zoomLive.slug, src: abs.length < 2048 ? abs : '', w: z.nw, h: z.nh, t: Date.now()
+        }));
+      } catch (err) {}
+
+      zoomLive.stop = zoomTween(0, 1, 760, function (p, t) { zoomLive.t = t; z.show(p); },
+                                function () { window.location.href = href; });
+    }
+  }
+
+  /* Back from the service page through the back/forward cache (or a page
+     shown again mid-zoom): shrink the picture back into the photo along the
+     path it grew, from wherever it is, and the hero returns. */
+  function zoomBack() {
+    var live = zoomLive;
+    try { sessionStorage.removeItem(ZOOM_KEY); } catch (err) {}
+    if (live.stop) live.stop();
+    live.parted.forEach(function (a) { a.reverse(); });
+    if (!live.z.show) { finish(); return; }
+    zoomTween(live.t, 0, 760, function (p) { live.z.show(p); }, finish);
+    function finish() {
+      live.parted.forEach(function (a) { a.cancel(); });
+      if (live.z.el.parentNode) live.z.el.parentNode.removeChild(live.z.el);
+      zoomLive = null;
+      if (BCE.heroReel) BCE.heroReel.resume();
+    }
+  }
+
+  /* ---- Service page: landing from the zoom ----------------------------------
+     Called by BCE.initServicePage with the page's service. If the home photo
+     zoom brought us here (this document's layer in the single-file preview,
+     or the note it left in sessionStorage on a real page load), the full
+     screen picture settles into the hero: its top edge comes down to the
+     navbar and its bottom edge up to the hero's while the picture slides and
+     scales to the hero photo's own crop, then the layer fades out onto the
+     hero's dark veil and the hero's words rise in. The header and the rest of
+     the page are uncovered as those edges pass over them. */
+  BCE.heroZoomLand = function (slug) {
+    var root = document.documentElement;
+    var hero = document.querySelector('[data-svc-hero]');
+    var photo = hero && hero.querySelector('.service-hero__photo');
+    var note = null;
+    try { note = JSON.parse(sessionStorage.getItem(ZOOM_KEY) || 'null'); sessionStorage.removeItem(ZOOM_KEY); } catch (err) {}
+    var live = zoomLive;
+    var fresh = note && note.src && note.slug === slug && Date.now() - note.t < 5000;
+
+    function finishHome() {      /* single-file preview: put the home hero back while it is hidden */
+      if (!live) return;
+      live.parted.forEach(function (a) { a.cancel(); });
+      if (BCE.heroReel) BCE.heroReel.resume();
+    }
+    function drop(z) {
+      if (z && z.el.parentNode) z.el.parentNode.removeChild(z.el);
+      zoomLive = null;
+    }
+    if (!hero || !photo || reduceMotion || !(live ? live.slug === slug : fresh)) {
+      root.classList.remove('zoom-land');
+      if (live) { drop(live.z); finishHome(); }
+      return;
+    }
+
+    hero.classList.add('is-landing');
+    var z = live ? live.z : makeLayer(note.src, note.w, note.h);
+    var t0 = Date.now();
+    Promise.all([decoded(z.img), decoded(photo)]).then(function () {
+      /* Next frame: after the preview router's scroll reset and first layout. */
+      requestAnimationFrame(function () {
+        if (Date.now() - t0 > 2000 || !(z.nw || z.img.naturalWidth)) {   /* too slow to be seamless: just show the page */
+          root.classList.remove('zoom-land'); hero.classList.remove('is-landing');
+          drop(z); finishHome();
+          return;
+        }
+        if (live) { z.frame.style.clipPath = ''; z.img.style.transform = ''; }
+        else document.body.appendChild(z.el);
+        var full = placeFull(z);
+        root.classList.remove('zoom-land');   /* the real layer now stands where the painted one was */
+        land(z, hero, photo, full);
+      });
+    });
+
+    /* Shutters: the frame moves down by `top` (its top edge is the band's
+       top), the inner moves so its bottom edge is the band's bottom, and the
+       picture takes back both moves on top of its own, so it travels in page
+       space alone. Same curve and length for all three, so they stay locked. */
+    function land(z, hero, photo, full) {
+      var T = 900, vh = z.vh;
+      var band = hero.getBoundingClientRect();
+      var top = Math.max(0, band.top), bottom = Math.min(vh, band.bottom);
+      var end = coverRect(z.nw, z.nh, photo.getBoundingClientRect(), .5, 0);
+      var opts = { duration: T, easing: ZOOM_EASE, fill: 'forwards' };
+      function y(v) { return 'translate3d(0,' + v.toFixed(2) + 'px,0)'; }
+      z.frame.animate([{ transform: y(0) }, { transform: y(top) }], opts);
+      z.inner.animate([{ transform: y(0) }, { transform: y(bottom - vh - top) }], opts);
+      z.img.animate([{ transform: 'translate(0px,0px) scale(1)' },
+                     { transform: 'translate(' + (end.left - full.left).toFixed(2) + 'px,' +
+                                  (end.top - full.top - (bottom - vh)).toFixed(2) + 'px) ' +
+                                  'scale(' + (end.width / full.width).toFixed(5) + ')' }], opts);
+      var fade = z.el.animate([{ opacity: 1 }, { opacity: 0 }],
+                              { duration: 420, delay: T * .55, easing: 'ease', fill: 'forwards' });
+      setTimeout(function () { hero.classList.remove('is-landing'); }, T * .55);
+      fade.onfinish = function () { drop(z); finishHome(); };
+    }
+  };
+
+  /* ---- "Trusted by Singapore Builders" strip -------------------------------
+     Same constant-speed loop as the testimonials: the duration comes from the
+     width of one set, so the names drift at ~32px/s on any screen. Reduced
+     motion leaves it a still row that scrolls by hand (CSS). */
+  function initTrusted() {
+    var track = document.querySelector('.trusted__track');
+    if (!track || reduceMotion) return;
+    function set() {
+      var half = track.scrollWidth / 2;
+      if (half) track.style.setProperty('--trusted-duration', Math.max(16, half / 32).toFixed(1) + 's');
+    }
+    set();
+    window.addEventListener('load', set);
+    var t;
+    window.addEventListener('resize', function () { window.clearTimeout(t); t = window.setTimeout(set, 200); });
+  }
+
   /* ---- Testimonials strip (home, Figma 616:2590) --------------------------
      The card set is cloned once - hidden from assistive tech and the tab
      order - so the track can loop by sliding exactly one set's width. The
@@ -235,103 +902,41 @@
     }
   }
 
-  /* ---- Before / after slider -------------------------------------------- */
+  /* ---- Before / after slider (home) ----------------------------------------
+     The same slider as the service pages' Recent Work (BCE.initBaSliders in
+     components.js), scoped to the home section so a route change in the
+     preview bundle never wires the service page's slider twice. */
 
   function initCompare() {
-    document.querySelectorAll('[data-compare]').forEach(function (root) {
-      var dragging = false;
-
-      function setPos(clientX) {
-        setPosRaw(clientX - root.getBoundingClientRect().left);
-      }
-
-      root.addEventListener('pointerdown', function (e) {
-        dragging = true;
-        root.setPointerCapture(e.pointerId);
-        setPos(e.clientX);
-      });
-      root.addEventListener('pointermove', function (e) {
-        if (dragging) setPos(e.clientX);
-      });
-      ['pointerup', 'pointercancel'].forEach(function (evt) {
-        root.addEventListener(evt, function () { dragging = false; });
-      });
-
-      /* Keyboard support on the grip */
-      var grip = root.querySelector('.compare__grip');
-      if (grip) {
-        grip.setAttribute('tabindex', '0');
-        grip.setAttribute('role', 'slider');
-        grip.setAttribute('aria-label', 'Reveal the finished result');
-        grip.setAttribute('aria-valuemin', '0');
-        grip.setAttribute('aria-valuemax', '100');
-        grip.addEventListener('keydown', function (e) {
-          var step = e.shiftKey ? 40 : 16;
-          var current = parseFloat(getComputedStyle(root).getPropertyValue('--compare-pos')) || 32;
-          if (e.key === 'ArrowLeft')  { e.preventDefault(); setPosRaw(current - step); }
-          if (e.key === 'ArrowRight') { e.preventDefault(); setPosRaw(current + step); }
-        });
-      }
-
-      /* Each badge only shows once its side of the handle has room for it, so
-         a mid-drag shows both and either extreme shows just the one. */
-      var badgeAfter  = root.querySelector('.compare__badge--after');
-      var badgeBefore = root.querySelector('.compare__badge--before');
-      var BADGE_ROOM = 150;
-
-      function syncBadges(pos, w) {
-        if (badgeAfter)  badgeAfter.classList.toggle('is-shown', pos > BADGE_ROOM);
-        if (badgeBefore) badgeBefore.classList.toggle('is-shown', pos < w - BADGE_ROOM);
-      }
-
-      function setPosRaw(x) {
-        var w = root.clientWidth;
-        var clamped = Math.min(Math.max(x, 0), w);
-        root.style.setProperty('--compare-pos', clamped + 'px');
-        root.setAttribute('aria-valuenow', Math.round((clamped / w) * 100));
-        syncBadges(clamped, w);
-      }
-
-      setPosRaw(parseFloat(getComputedStyle(root).getPropertyValue('--compare-pos')) || 32);
-      window.addEventListener('resize', function () { setPosRaw(root.clientWidth * 0.55); });
-
-      /* Gentle opening hint so the control announces itself. */
-      if (!reduceMotion && 'IntersectionObserver' in window) {
-        var seen = false;
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (!entry.isIntersecting || seen) return;
-            seen = true;
-            var target = root.clientWidth * 0.55;
-            var start = performance.now();
-            (function step(now) {
-              var t = Math.min((now - start) / 900, 1);
-              var eased = 1 - Math.pow(1 - t, 3);
-              setPosRaw(32 + (target - 32) * eased);
-              if (t < 1) requestAnimationFrame(step);
-            })(start);
-          });
-        }, { threshold: 0.4 });
-        io.observe(root);
-      }
-    });
+    var section = document.getElementById('our-work');
+    if (section && BCE.initBaSliders) BCE.initBaSliders(section);
   }
 
   /* ---- Contact: live Google map ---------------------------------------------
 
      Two modes, picked by BCE.maps.apiKey (site.js):
      - Live (with a key, or ?map=js to preview without one): Google's Maps
-       JavaScript API. The orange office pin and the details card ride on the
-       map together; panning is limited so the pin can never leave the map,
-       and the card stays beside the pin - left of it, or right when the left
-       runs out of room - sliding up or down to stay inside. Map / Satellite
-       is Google's own map-type control, cut to those two.
+       JavaScript API. The office pin and the location card ride on the map
+       together; panning is limited so the pin can never leave the map, and
+       the card stays beside the pin - left of it, or right when the left
+       runs out of room - sliding up or down to stay inside, its pointer
+       following the pin. Map / Satellite is Google's own map-type control,
+       cut to those two.
      - Embed (no key): Google's keyless map, which carries Google's own layer
-       switch. Its view is set with `ll` so the pin lands in the open map
-       beside the card. Every change reloads the frame, so the framing works
-       in 20px steps and the frame is only rebuilt when that changes. */
+       switch. Its view is set with `ll` so Google's marker lands just right
+       of the card, and our pin is laid over it. Every change reloads the
+       frame, so the framing works in 20px steps and the frame is only
+       rebuilt when that changes; the card takes up the remainder, so card,
+       pointer and pin stay locked together.
+
+     The pin and card follow Figma 908:1425: a 54px tile standing PIN_RISE
+     above the office point (its foot 5px below it, which covers Google's
+     marker in the embed); the card ends PIN_GAP short of the tile, its
+     pointer TIP_Y down the card, level with the tile's middle. */
   var MAP_ZOOM = 17;
   var MAP_STEP = 20;
+  var PIN_W = 54, PIN_RISE = 49, PIN_GAP = 34, TIP_Y = 261.5;
+  var PIN_MID = PIN_RISE - PIN_W / 2;   /* the tile's middle, above the point */
 
   function initGoogleMap() {
     var box = document.querySelector('[data-gmap]');
@@ -356,33 +961,59 @@
     var frame = box.querySelector('.mapview__frame');
     if (!frame || frame.__framed) return;
     frame.__framed = true;
-    var card = box.parentNode.querySelector('.mapview__card');
+    var mapview = box.parentNode;
+    var card = mapview.querySelector('.mapview__card');
+    var pin = box.querySelector('.mapview__pin');
     var degPerPx = 360 / (256 * Math.pow(2, MAP_ZOOM));
     var current = '';
 
+    function floats() { return card && getComputedStyle(card).position === 'absolute'; }
+
     /* Layout offsets, not rects: the map scales in on reveal, and a
-       transform must not skew the framing. All in the box's own pixels. */
-    function viewUrl() {
-      var w = box.clientWidth, h = box.clientHeight;
-      if (!w) return '';
-      var left = 0;   /* where the open map starts */
-      if (card && getComputedStyle(card).position === 'absolute') {
-        left = Math.max(0, card.offsetLeft + card.offsetWidth - box.offsetLeft);
+       transform must not skew the framing. All in the box's own pixels.
+       The office goes beside the card's pointer while the card sits on the
+       map, otherwise to the middle. */
+    function target(w, h) {
+      if (floats()) {
+        return { x: card.offsetLeft - box.offsetLeft + card.offsetWidth + PIN_GAP + PIN_W / 2,
+                 y: card.offsetTop - box.offsetTop + TIP_Y + PIN_MID };
       }
-      var snap = function (v) { return Math.round(v / MAP_STEP) * MAP_STEP; };
-      var dx = snap((left + w) / 2 - (frame.offsetLeft + frame.offsetWidth / 2));
-      var dy = snap(h / 2 - (frame.offsetTop + frame.offsetHeight / 2));
-      return 'https://maps.google.com/maps?q=' + encodeURIComponent(C.mapsQuery) +
-             '&ll=' + (C.geo.lat + dy * degPerPx).toFixed(6) + ',' + (C.geo.lng - dx * degPerPx).toFixed(6) +
-             '&t=m&z=' + MAP_ZOOM + '&output=embed';
+      return { x: w / 2, y: h / 2 + PIN_MID };
     }
     function show() {
       if (!frame.isConnected) return;
-      var next = viewUrl();
-      if (!next || next === current) return;
+      var w = box.clientWidth, h = box.clientHeight;
+      if (!w) return;
+      var t = target(w, h);
+      var cx = frame.offsetLeft + frame.offsetWidth / 2, cy = frame.offsetTop + frame.offsetHeight / 2;
+      var snap = function (v) { return Math.round(v / MAP_STEP) * MAP_STEP; };
+      var dx = snap(t.x - cx), dy = snap(t.y - cy);
+      /* Where the office really lands; the pin goes there and the card
+         takes up the snapping remainder. */
+      var ox = cx + dx, oy = cy + dy;
+      if (pin) pin.style.translate = (ox - PIN_W / 2) + 'px ' + (oy - PIN_RISE) + 'px';
+      if (card) card.style.translate = floats() ? (ox - t.x) + 'px ' + (oy - t.y) + 'px' : '';
+      mapview.classList.add('is-pinned');
+
+      var next = 'https://maps.google.com/maps?q=' + encodeURIComponent(C.mapsQuery) +
+                 '&ll=' + (C.geo.lat + dy * degPerPx).toFixed(6) + ',' + (C.geo.lng - dx * degPerPx).toFixed(6) +
+                 '&t=m&z=' + MAP_ZOOM + '&output=embed';
+      if (next === current) return;
       current = next;
       frame.src = next;
+      /* A fresh frame is back on the office, so our pin is right again. */
+      mapview.classList.remove('is-exploring');
+      if (document.activeElement === frame) frame.blur();
     }
+
+    /* Clicking or dragging in the map moves focus into the frame (the page
+       sees a blur). Google's view may now wander off the office, where our
+       pin can't follow; it steps aside and Google's marker carries on. */
+    window.addEventListener('blur', function () {
+      window.setTimeout(function () {
+        if (frame.isConnected && document.activeElement === frame) mapview.classList.add('is-exploring');
+      }, 0);
+    });
 
     if ('ResizeObserver' in window) {
       var timer;
@@ -399,12 +1030,19 @@
     if (!g) return;
     var mapview = box.parentNode;
     var card = mapview.querySelector('.mapview__card');
-    var PIN_W = 54, PIN_H = 66, GAP = 24, EDGE = 16;
+    var EDGE = 16;
     var phone = window.matchMedia('(max-width: 767px)');
     var office = new g.LatLng(C.geo.lat, C.geo.lng);
 
+    /* The embed's pieces: its frame and laid-over pin go; the tint stays and
+       moves into Google's lowest pane (below). */
     var frame = box.querySelector('.mapview__frame');
     if (frame) frame.remove();
+    var embedPin = box.querySelector('.mapview__pin');
+    if (embedPin) embedPin.remove();
+    mapview.classList.remove('is-pinned', 'is-exploring');
+    if (card) card.style.translate = '';
+    var tint = box.querySelector('.mapview__tint');
     var canvas = document.createElement('div');
     canvas.className = 'mapview__canvas';
     box.appendChild(canvas);
@@ -428,16 +1066,31 @@
       clickableIcons: false
     });
 
-    /* The pin and (on larger screens) the card, anchored to the office. */
+    /* The pin and (on larger screens) the card, anchored to the office. The
+       tint sits in mapPane - above the tiles, under the pin and card - and
+       is stretched over three map-widths each way, so a drag (when it is
+       clear anyway) never shows its edge. */
     var mark = document.createElement('div');
     mark.className = 'mapmark';
-    mark.innerHTML = '<span class="mapmark__pin" aria-hidden="true"><img src="images/icons/building.svg" alt=""></span>';
+    mark.innerHTML = '<span class="mapmark__pin" aria-hidden="true"><img src="images/icons/building-white.svg" alt="" width="32" height="32"></span>';
     var overlay = new g.OverlayView();
-    overlay.onAdd = function () { this.getPanes().floatPane.appendChild(mark); layout(); };
+    overlay.onAdd = function () {
+      var panes = this.getPanes();
+      panes.floatPane.appendChild(mark);
+      if (tint) { tint.classList.add('is-pane'); panes.mapPane.appendChild(tint); }
+      layout();
+    };
     overlay.onRemove = function () { mark.remove(); };
     overlay.draw = function () {
-      var p = this.getProjection().fromLatLngToDivPixel(office);
+      var proj = this.getProjection();
+      var p = proj.fromLatLngToDivPixel(office);
       mark.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)';
+      if (tint) {
+        var o = proj.fromContainerPixelToDivPixel(new g.Point(0, 0));
+        var w = box.clientWidth, h = box.clientHeight;
+        tint.style.left = (o.x - w) + 'px'; tint.style.top = (o.y - h) + 'px';
+        tint.style.width = 3 * w + 'px'; tint.style.height = 3 * h + 'px';
+      }
       placeCard();
     };
     overlay.setMap(map);
@@ -446,14 +1099,15 @@
     function floating() { return card && card.classList.contains('is-floating'); }
 
     /* Card beside the pin, inside the map: left of the pin when it fits,
-       otherwise right; vertically centred on the pin but kept inside. */
+       otherwise right; its pointer level with the pin where it can be,
+       the card sliding to stay inside the map and the pointer following. */
     function placeCard() {
       var proj = overlay.getProjection();
       if (!floating() || !proj) return;
       var c = proj.fromLatLngToContainerPixel(office);
       var w = box.clientWidth, h = box.clientHeight;
       var cw = card.offsetWidth, ch = card.offsetHeight;
-      var reach = PIN_W / 2 + GAP;
+      var reach = PIN_W / 2 + PIN_GAP;
       var next = c.x - reach - cw >= EDGE ? 'left'
                : c.x + reach + cw <= w - EDGE ? 'right'
                : (c.x > w / 2 ? 'left' : 'right');
@@ -463,8 +1117,11 @@
         sideTimer = window.setTimeout(function () { card.classList.remove('is-moving'); }, 340);
       }
       side = next;
+      card.classList.toggle('is-right', side === 'right');
       var x = side === 'left' ? -(reach + cw) : reach;
-      var top = Math.min(Math.max(c.y - PIN_H / 2 - ch / 2, EDGE), Math.max(EDGE, h - EDGE - ch));
+      var mid = c.y - PIN_MID;
+      var top = Math.min(Math.max(mid - TIP_Y, EDGE), Math.max(EDGE, h - EDGE - ch));
+      card.style.setProperty('--tip-y', Math.round(Math.min(Math.max(mid - top, 30), ch - 30)) + 'px');
       card.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(top - c.y) + 'px)';
     }
 
@@ -479,8 +1136,9 @@
       var wp = proj.fromLatLngToPoint(office);
       var px = wp.x * scale, py = wp.y * scale;
       var w = box.clientWidth, h = box.clientHeight;
+      var drop = PIN_W - PIN_RISE;   /* the tile's foot below the point */
       var west = px + PIN_W / 2 + EDGE - w, east = px - PIN_W / 2 - EDGE + w;
-      var north = py + EDGE - h, south = py - PIN_H - EDGE + h;
+      var north = py + drop + EDGE - h, south = py - PIN_RISE - EDGE + h;
       if (west >= east || north >= south) { map.setOptions({ restriction: null }); return; }
       var nw = proj.fromPointToLatLng(new g.Point(west / scale, north / scale));
       var se = proj.fromPointToLatLng(new g.Point(east / scale, south / scale));
@@ -496,8 +1154,8 @@
       if (!proj) return;
       var scale = Math.pow(2, map.getZoom());
       var wp = proj.fromLatLngToPoint(office);
-      var dx = floating() ? -(GAP + card.offsetWidth) / 2 : 0;
-      map.setCenter(proj.fromPointToLatLng(new g.Point(wp.x + dx / scale, wp.y - (PIN_H / 2) / scale)));
+      var dx = floating() ? -(PIN_GAP + card.offsetWidth) / 2 : 0;
+      map.setCenter(proj.fromPointToLatLng(new g.Point(wp.x + dx / scale, wp.y - PIN_MID / scale)));
     }
 
     /* The card rides on the pin only where it can always fit beside it: at
@@ -506,19 +1164,20 @@
        taller than the map - and it sits under the map instead, as on phones. */
     var MIN_FLOAT_W = 320, guarded = false;
     function below() {
-      card.classList.remove('is-floating', 'is-moving');
+      card.classList.remove('is-floating', 'is-moving', 'is-right');
       card.classList.add('is-below');
       card.style.width = card.style.transform = '';
+      card.style.removeProperty('--tip-y');
       if (card.parentNode !== mapview) mapview.appendChild(card);
     }
     function layout() {
       if (!card || !mark.isConnected) return;
       /* Measured in its own place, never inside the pin's layer. */
       if (card.parentNode !== mapview) mapview.appendChild(card);
-      card.classList.remove('is-floating', 'is-below');
+      card.classList.remove('is-floating', 'is-below', 'is-right');
       card.style.width = '';
       var fit = phone.matches ? 0
-              : Math.min(card.offsetWidth, box.clientWidth / 2 - (PIN_W / 2 + GAP + EDGE));
+              : Math.min(card.offsetWidth, box.clientWidth / 2 - (PIN_W / 2 + PIN_GAP + EDGE));
       if (fit >= MIN_FLOAT_W) {
         mark.appendChild(card);
         if (!guarded) { g.OverlayView.preventMapHitsAndGesturesFrom(card); guarded = true; }
@@ -548,6 +1207,32 @@
         t = window.setTimeout(layout, 120);
       }).observe(box);
     }
+  }
+
+  /* ---- Contact: map tint ---------------------------------------------------
+     The map is dimmed until the pointer is on it (CSS .mapview:hover). A
+     pointer over the map's frame belongs to Google's page, and browsers
+     don't all report that back as :hover here, so the page also follows the
+     pointer itself: it notes where the pointer was when it slipped into the
+     frame (pointerout with nowhere to go on this page) and lifts the tint
+     while that spot is on the map, until the pointer comes back out. Focus
+     in the map (a click or tap) clears it too, by :focus-within. */
+  function initMapTint() {
+    var mapview = document.querySelector('.mapview');
+    var map = mapview && mapview.querySelector('.mapview__map');
+    var section = mapview && mapview.closest('section');
+    if (!map || !section || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    function over(x, y) {
+      var r = map.getBoundingClientRect();
+      return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    }
+    section.addEventListener('pointermove', function (e) {
+      mapview.classList.toggle('is-hovered', over(e.clientX, e.clientY));
+    }, { passive: true });
+    section.addEventListener('pointerout', function (e) {
+      if (!e.relatedTarget) mapview.classList.toggle('is-hovered', over(e.clientX, e.clientY));
+      else if (!section.contains(e.relatedTarget)) mapview.classList.remove('is-hovered');
+    });
   }
 
   /* ---- Get Directions -------------------------------------------------------
@@ -760,6 +1445,267 @@
     }, { threshold: [0, .2] }).observe(section);
   }
 
+  /* ---- Orange banner (home, about) ---------------------------------------
+     Two parts, both off with reduced motion (the banner then stands still
+     over the drawn grid):
+     - the entrance: .is-in on the section plays it (sections.css).
+     - the floor: the perspective grid, drawn on a canvas so it is alive. Its
+       rows roll slowly toward the viewer and speed up with the page's scroll;
+       pulses of light run down its lines; a soft light follows the mouse or
+       the finger and leans the grid toward it; a click or tap sends a ring of
+       light out across it. Left alone, the light wanders by itself.
+     The couple drift a little against the page's scroll and the pointer.
+     Nothing runs while the banner is off screen. */
+  function initCtaBanner() {
+    if (!revealSupported()) return;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cta-banner]'), function (section) {
+      var floor = ctaFloor(section);
+      new IntersectionObserver(function (entries) {
+        var e = entries[0];
+        if (e.intersectionRatio >= .25 && !section.classList.contains('is-in')) {
+          section.classList.add('is-in');
+          if (floor) floor.surge();
+        } else if (!e.isIntersecting) {
+          section.classList.remove('is-in');
+        }
+        if (floor) floor.run(e.isIntersecting);
+      }, { threshold: [0, .25] }).observe(section);
+    });
+  }
+
+  /* The grid's geometry is the design's (images/misc/perspective-grid.svg):
+     15 lines fan out from a horizon 175px above the banner, and row n of 34
+     sits at (n / 34) ^ 7.89 of the way down, which is how the floor recedes. */
+  var CTA_FEET = [0, 89.5, 182.93, 285.32, 404.4, 554.49, 767.33, 1133.36];
+  var CTA_HEAD = 26.07;      /* gap between lines at the horizon */
+  var CTA_TALL = 365.5;
+  var CTA_SKY  = 175;        /* horizon to the banner's top, in px */
+  var CTA_POW  = 7.89;
+
+  function ctaFloor(section) {
+    var panel = section.querySelector('.cta-banner__inner');
+    var photo = section.querySelector('.cta-banner__photo');
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext && canvas.getContext('2d');
+    if (!panel || !ctx) return null;
+    canvas.className = 'cta-banner__floor';
+    canvas.setAttribute('aria-hidden', 'true');
+    panel.insertBefore(canvas, panel.firstChild);
+    section.classList.add('has-floor');
+
+    var w = 0, h = 0, k = 1;             /* size in px, and px per grid unit */
+    var running = false, frameId = 0, last = 0, clock = 0;
+    var roll = 0, push = 0, lastY = window.scrollY;
+    var lean = 0, driftX = 0, driftY = 0;
+    var light = { x: 0, y: 0, on: 0 };
+    var hand = null;                     /* where the mouse or finger is */
+    var rings = [], pulses = [], nextPulse = 600;
+
+    function measure() {
+      w = panel.clientWidth;
+      h = panel.clientHeight;
+      if (!w || !h) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      k = (h + CTA_SKY) / CTA_TALL;
+      if (!light.x) { light.x = w * .7; light.y = h * .5; }
+    }
+
+    function rowY(n) { return Math.pow(n / 34, CTA_POW) * CTA_TALL * k - CTA_SKY; }
+
+    /* x of line i (-7..7, 0 in the middle) at a given y. The lean moves the
+       horizon only; the near edge of the floor stays put. */
+    function lineX(i, y) {
+      var f = (y + CTA_SKY) / (CTA_TALL * k);
+      var head = i * CTA_HEAD + lean;
+      var foot = (i < 0 ? -1 : 1) * CTA_FEET[Math.abs(i)];
+      return w / 2 + (head + (foot - head) * f) * k;
+    }
+
+    function drawGrid(stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    }
+
+    function tracePath() {
+      ctx.beginPath();
+      for (var i = -7; i <= 7; i++) {
+        ctx.moveTo(lineX(i, 0), 0);
+        ctx.lineTo(lineX(i, h), h);
+      }
+      for (var n = 34 + roll; n > 25; n--) {
+        var y = rowY(n);
+        if (y < 0) break;
+        if (y > h) continue;
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+    }
+
+    function glow(x, y, r, a) {
+      var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      return g;
+    }
+
+    function drawPulse(p) {
+      var y1 = rowY(p.n);
+      var y0 = rowY(p.n - .55);
+      if (y1 < -20) return;
+      var x1 = lineX(p.line, y1), x0 = lineX(p.line, y0);
+      var g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, 'rgba(255,255,255,0)');
+      g.addColorStop(1, 'rgba(255,255,255,.65)');
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+    }
+
+    function addPulse(line, wait) { pulses.push({ line: line, n: 28.4, wait: wait || 0 }); }
+
+    function draw() {
+      var i;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.lineWidth = .8;
+      tracePath();
+      drawGrid('rgba(255,255,255,.075)');
+      drawGrid(glow(light.x, light.y, Math.max(200, w * .22), .3 * light.on));
+
+      for (i = 0; i < rings.length; i++) {
+        var t = rings[i].age / 1100;
+        var reach = Math.max(w, 560) * .75;
+        var r = reach * (1 - Math.pow(1 - t, 3));
+        var ring = ctx.createRadialGradient(rings[i].x, rings[i].y, Math.max(0, r - 130), rings[i].x, rings[i].y, r + 1);
+        ring.addColorStop(0, 'rgba(255,255,255,0)');
+        ring.addColorStop(.75, 'rgba(255,255,255,' + (.6 * (1 - t)) + ')');
+        ring.addColorStop(1, 'rgba(255,255,255,0)');
+        drawGrid(ring);
+        /* A trace of it on the orange too, so a tap between lines shows. */
+        ctx.globalAlpha = .14;
+        ctx.fillStyle = ring;
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalAlpha = 1;
+      }
+
+      for (i = 0; i < pulses.length; i++) if (pulses[i].wait <= 0) drawPulse(pulses[i]);
+
+      /* Solid for the first rows, then fading out to the foot (as drawn). */
+      ctx.globalCompositeOperation = 'destination-in';
+      var fade = ctx.createLinearGradient(0, Math.max(0, .619 * (h + CTA_SKY) - CTA_SKY), 0, h);
+      fade.addColorStop(0, '#000');
+      fade.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.globalCompositeOperation = 'destination-over';
+      ctx.fillStyle = glow(light.x, light.y, Math.max(240, w * .28), .09 * light.on);
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function frame(now) {
+      frameId = running ? requestAnimationFrame(frame) : 0;
+      if (!w) return;
+      var dt = Math.min(48, now - (last || now));
+      last = now;
+      clock += dt;
+      var box = panel.getBoundingClientRect();
+      var ease = 1 - Math.exp(-dt / 140);
+      var i;
+
+      /* Rows: a slow roll, pushed along by the page's scroll. */
+      push += (window.scrollY - lastY) * .00002;
+      lastY = window.scrollY;
+      push = Math.max(-.004, Math.min(.004, push)) * Math.exp(-dt / 320);
+      roll = (roll + dt * (.00016 + push)) % 1;
+      if (roll < 0) roll += 1;
+
+      /* Light: to the hand, or wandering when there is none. */
+      var tx = hand ? hand.x : w * (.5 + .38 * Math.sin(clock * .00042));
+      var ty = hand ? hand.y : h * (.45 + .3 * Math.sin(clock * .00063 + 1));
+      var pace = hand ? ease : ease * .25;
+      light.x += (tx - light.x) * pace;
+      light.y += (ty - light.y) * pace;
+      light.on += ((hand ? 1 : .55) - light.on) * ease;
+
+      /* Depth: the horizon leans to the hand, the couple drift the other way. */
+      var nx = hand ? hand.x / w - .5 : 0;
+      var ny = hand ? hand.y / h - .5 : 0;
+      var pass = (box.top + h / 2 - window.innerHeight / 2) / window.innerHeight;
+      pass = Math.max(-1, Math.min(1, pass));
+      lean += (nx * 70 + pass * 24 - lean) * ease * .6;
+      driftX += (nx * -22 - driftX) * ease * .6;
+      driftY += (ny * -10 + pass * 30 - driftY) * ease * .6;
+      if (photo) photo.style.translate = driftX.toFixed(2) + 'px ' + driftY.toFixed(2) + 'px';
+
+      rings = rings.filter(function (r) { r.age += dt; return r.age < 1100; });
+      pulses = pulses.filter(function (p) {
+        if (p.wait > 0) { p.wait -= dt; return true; }
+        p.n += dt * .0026;
+        return p.n < 35;
+      });
+      nextPulse -= dt;
+      if (nextPulse <= 0) {
+        addPulse(Math.floor(Math.random() * 11) - 5);
+        nextPulse = 700 + Math.random() * 700;
+      }
+
+      draw();
+    }
+
+    function place(x, y) {
+      var box = panel.getBoundingClientRect();
+      hand = { x: x - box.left, y: y - box.top };
+    }
+    function letGo() { hand = null; }
+
+    panel.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'touch') place(e.clientX, e.clientY);
+    });
+    panel.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'touch') letGo();
+    });
+    /* Touch events, not pointer ones: they keep coming while a finger that
+       landed on the banner scrolls the page. */
+    function track(e) { var f = e.touches[0]; if (f) place(f.clientX, f.clientY); }
+    panel.addEventListener('touchstart', track, { passive: true });
+    panel.addEventListener('touchmove', track, { passive: true });
+    panel.addEventListener('touchend', letGo, { passive: true });
+    panel.addEventListener('touchcancel', letGo, { passive: true });
+    panel.addEventListener('click', function (e) {
+      if (!e.detail) return;             /* a keyboard press has no place */
+      var box = panel.getBoundingClientRect();
+      rings.push({ x: e.clientX - box.left, y: e.clientY - box.top, age: 0 });
+    });
+
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(panel);
+    else window.addEventListener('resize', measure);
+    measure();
+
+    return {
+      run: function (on) {
+        if (on === running) return;
+        running = on;
+        if (!on) { letGo(); return; }
+        last = 0;
+        lastY = window.scrollY;
+        if (!frameId) frameId = requestAnimationFrame(frame);
+      },
+      /* As the banner opens: light runs down every line, middle first. */
+      surge: function () {
+        for (var i = -6; i <= 6; i++) addPulse(i, 420 + Math.abs(i) * 80);
+        nextPulse = 2200;
+      }
+    };
+  }
+
   /* ---- Service page: sub-service groups ----------------------------------
 
      The two pills sit in a sticky bar (CSS), so they hold under the navbar
@@ -857,13 +1803,17 @@
   }
 
   /* ---- Company details written once, read everywhere ---------------------
-     [data-company="address|hours|..."] text comes from BCE.company, so the
-     contact page cannot drift from site.js. */
+     [data-company="address|phone|..."] text and [data-company-href] links come
+     from BCE.company, so the contact page cannot drift from site.js. */
   function initCompanyFields() {
     var C = BCE.company || {};
     document.querySelectorAll('[data-company]').forEach(function (el) {
       var v = C[el.getAttribute('data-company')];
       if (v) el.textContent = v;
+    });
+    document.querySelectorAll('[data-company-href]').forEach(function (el) {
+      var v = C[el.getAttribute('data-company-href')];
+      if (v) el.setAttribute('href', v);
     });
   }
 
@@ -1125,10 +2075,11 @@
 
   /* ---- Contact Us (home): pinned panel, the form scrolls inside -----------
      Figma 750:1234. When the screen is too short for the whole panel, the
-     panel holds under the navbar and the right column (lead + form) scrolls
+     panel holds under the navbar and the right column (the stepped form,
+     which keeps one height across its steps) scrolls
      up through it 1:1 with the page, so it reads as scrolling the form
-     itself. The details column
-     (title, contact lines, QR) stays where it is. When the form's end
+     itself. The two details columns on the left (title + lead, then the
+     contact lines and QR) move as one and stay where they are. When the form's end
      arrives the pin releases and the panel leaves with the page.
 
      On a screen too short to show even the details column whole, it holds
@@ -1143,10 +2094,12 @@
     if (!section || reduceMotion) return;
     var track = section.querySelector('.reach__track');
     var panel = section.querySelector('.reach__panel');
-    var info  = section.querySelector('.reach__col--info');
+    var infos = section.querySelectorAll('.reach__col--info');
+    var info  = infos[infos.length - 1];   /* the lower one: its end sets the run */
     var form  = section.querySelector('.reach__col--form');
     var nav   = document.querySelector('.navbar');
     if (!track || !panel || !info || !form) return;
+    function moveInfo(v) { for (var i = 0; i < infos.length; i++) infos[i].style.transform = v; }
 
     var desktop = window.matchMedia('(min-width: 1024px)');
     var GAP = 24;       /* clear space above and below the pinned panel */
@@ -1164,13 +2117,13 @@
       /* How far the page has scrolled since the panel pinned. */
       var s = clamp((top - track.getBoundingClientRect().top) / run) * run;
       form.style.transform = 'translate3d(0,' + px(-Math.min(s, formRun)) + 'px,0)';
-      info.style.transform = 'translate3d(0,' + px(-Math.max(0, s - (run - infoRun))) + 'px,0)';
+      moveInfo('translate3d(0,' + px(-Math.max(0, s - (run - infoRun))) + 'px,0)');
     }
 
     function measure() {
       pinned = false;
       section.classList.remove('is-pinned');
-      info.style.transform = form.style.transform = '';
+      moveInfo(''); form.style.transform = '';
       if (!desktop.matches) return;
 
       top = (nav ? nav.offsetHeight : 0) + GAP;
@@ -1230,7 +2183,8 @@
     if (desktop.addEventListener) desktop.addEventListener('change', remeasure);
     if ('ResizeObserver' in window) {
       var ro = new ResizeObserver(remeasure);
-      ro.observe(form); ro.observe(info);
+      ro.observe(form);
+      for (var k = 0; k < infos.length; k++) ro.observe(infos[k]);
     }
   }
 
@@ -1248,14 +2202,22 @@
     initNav();
     initSearch();
     initMarquee();
+    initQuickForm();
+    initHeroScene();
+    initHeroTitle();
+    initHeroReel();
+    initHeroZoom();
+    initTrusted();
     initReviews();
     initCompare();
     initGoogleMap();
+    initMapTint();
     initDirections();
     initCounters();
     initNavCta();
     initSteps();
     initWorkReveal();
+    initCtaBanner();
     initSubsvc();
     initCompanyFields();
     initToTop();

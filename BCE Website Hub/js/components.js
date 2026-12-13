@@ -37,14 +37,32 @@
            encodeURIComponent(W.message.replace('%s', topic || 'your services'));
   };
 
+  /* What sits inside every button (Figma 883:1429): the label, then one icon.
+       'arrow' - there is a next step        'pulse' - the blinking circles
+       'next'  - the shorter arrow on Next   'send'  - submits the form
+     The label repeats its text in data-label: CSS sets that copy, unseen, in
+     the hover weight, so the button never changes width as the text goes bold. */
+  BCE.buttonFace = function (label, icon) {
+    return '<span class="btn__label" data-label="' + esc(label) + '">' + esc(label) + '</span>' +
+           (icon === 'pulse' ? '<span class="btn__pulse" aria-hidden="true"></span>'
+            : icon ? '<span class="btn__icon btn__icon--' + icon + '" data-icon="' + icon + '" aria-hidden="true"></span>'
+            : '');
+  };
+
   BCE.button = function (opts) {
     var tag  = opts.href ? 'a' : 'button';
     var attr = opts.href ? ' href="' + opts.href + '"' : ' type="' + (opts.type || 'button') + '"';
     if (opts.attrs) attr += ' ' + opts.attrs;
     return '<' + tag + ' class="btn ' + (opts.variant || 'btn--primary') + ' ' + (opts.extra || '') + '"' + attr + '>' +
-             (opts.icon ? '<span class="btn__icon" data-icon="' + String(opts.icon).replace('.svg','') + '"></span>' : '') +
-             '<span>' + esc(opts.label) + '</span>' +
+             BCE.buttonFace(opts.label, opts.icon) +
            '</' + tag + '>';
+  };
+
+  /* "Mr Sivashankar" -> "S": a review card's avatar letter is the initial of
+     the name, not of the title in front of it. */
+  BCE.initial = function (name) {
+    var bare = String(name || '').replace(/^(mr|mrs|ms|mdm|dr)\.?\s+/i, '');
+    return (bare.charAt(0) || '?').toUpperCase();
   };
 
   /* One client review card, shared by the home strip (Figma 616:2590) and the
@@ -75,7 +93,7 @@
              '<img class="review-card__mark" src="' + url('images/icons/review-quote.svg') + '" alt="" width="24" height="24">' +
              '<blockquote class="review-card__quote">' + esc(r.quote) + '</blockquote>' +
              '<figcaption class="review-card__client">' +
-               '<span class="review-card__avatar" aria-hidden="true">' + esc(r.name.charAt(0)) + '</span>' +
+               '<span class="review-card__avatar" aria-hidden="true">' + esc(BCE.initial(r.name)) + '</span>' +
                '<span class="review-card__who">' +
                  '<span class="review-card__name">' + esc(r.name) + '</span>' +
                  '<span class="review-card__role">' + esc(r.role) + '</span>' +
@@ -151,7 +169,7 @@
               '</div>' +
               '<div class="search-results" id="search-results" role="listbox"></div>' +
             '</div>' +
-            BCE.button({ label: 'Get a Free Quote', icon: 'invoice.svg', variant: 'btn--primary', extra: 'btn--sm', href: url('contact.html') }) +
+            BCE.button({ label: 'Get a Free Quote', icon: 'pulse', variant: 'btn--primary', extra: 'btn--sm', href: url('contact.html') }) +
             '<button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false">' +
               '<span></span><span></span><span></span>' +
             '</button>' +
@@ -183,7 +201,7 @@
                '</div>' +
                '<div class="mobile-drawer__section">' + links + '</div>' +
                '<div class="mobile-drawer__section">' +
-                 BCE.button({ label: 'Get a Free Quote', icon: 'invoice.svg', href: url('contact.html'), extra: 'btn--block' }) +
+                 BCE.button({ label: 'Get a Free Quote', icon: 'pulse', href: url('contact.html'), extra: 'btn--md btn--block' }) +
                '</div>' +
                '<div class="mobile-drawer__section">' +
                  contactChip('phone.svg', C.phone, C.phoneHref) +
@@ -193,18 +211,36 @@
              '</aside>';
     },
 
+    /* The tagline's phrases and the title's words are separate spans so the
+       entrance can bring them in one after another (--i sets the order).
+       initCtaBanner (main.js) runs the entrance and the living floor grid. */
     ctaBanner: function () {
+      function words(text, from) {
+        return text.split(' ').map(function (w, n) {
+          return '<span class="cta-word"><span style="--i:' + (from + n) + '">' + esc(w) + '</span></span>';
+        }).join(' ');
+      }
+      function phrases(list) {
+        return list.map(function (p, n) {
+          return '<span class="cta-phrase" style="--i:' + n + '">' + esc(p) + '</span>';
+        }).join(' ');
+      }
       return '' +
-      '<section class="cta-banner">' +
+      '<section class="cta-banner" data-cta-banner>' +
         '<div class="container">' +
-          '<div class="cta-banner__inner" data-reveal="scale">' +
+          '<div class="cta-banner__inner">' +
             '<img class="cta-banner__grid" src="' + url('images/misc/perspective-grid.svg') + '" alt="" aria-hidden="true">' +
             '<div class="cta-banner__copy">' +
-              '<p class="cta-banner__eyebrow">Book now - Relax now - Transform your space now</p>' +
-              '<h2 class="cta-banner__title"><span class="title-lead">From first call to final check,</span> handled with care and accuracy.</h2>' +
+              '<p class="cta-banner__eyebrow">' + phrases(['Book now -', 'Relax now -', 'Transform your space now']) + '</p>' +
+              '<h2 class="cta-banner__title">' +
+                '<span class="cta-line">' + words('From first call to final check,', 0) + '</span> ' +
+                '<span class="cta-line">' + words('handled with care and accuracy.', 4) + '</span>' +
+              '</h2>' +
               '<div class="cta-banner__actions">' +
-                BCE.button({ label: 'Book Your Service Now', icon: 'star-fall.svg', variant: 'btn--inverse', href: url('contact.html') }) +
-                BCE.button({ label: 'Call Us', icon: 'phone-call.svg', variant: 'btn--outline', href: C.phoneHref }) +
+                /* Outline first, the filled booking button on the right. Get in
+                   Touch opens the same pop-up as the home hero's. */
+                BCE.button({ label: 'Get in Touch', icon: 'pulse', variant: 'btn--outline', attrs: 'data-open-modal="get-in-touch-modal"' }) +
+                BCE.button({ label: 'Book Your Service Now', icon: 'arrow', variant: 'btn--inverse', href: url('contact.html') }) +
               '</div>' +
             '</div>' +
             '<img class="cta-banner__photo" src="' + url('images/misc/cta-banner.webp') + '" alt="">' +
@@ -239,10 +275,11 @@
                   '<span class="footer-brand__uen">' + esc(C.regNo) + '</span>' +
                 '</div>' +
                 '<p class="footer-blurb">' + esc(C.blurb) + '</p>' +
-                /* The seal and the bizSAFE STAR licence sit side by side, centred on each other. */
+                /* The seal and the bizSAFE STAR licence sit side by side, centred on each
+                   other; the licence in a white frame, as the original art is drawn on white. */
                 '<div class="footer-certs">' +
                   '<img class="footer-stamp" src="' + url('images/brand/rubber-stamp.webp') + '" alt="Company seal">' +
-                  '<img class="footer-bizsafe" src="' + url('images/brand/bizsafe-wreath.webp') + '" alt="bizSAFE STAR certified" width="153" height="64">' +
+                  '<img class="footer-bizsafe" src="' + url('images/brand/bizsafe-star.webp') + '" alt="bizSAFE STAR certified" width="86" height="56">' +
                 '</div>' +
               '</div>' +
               '<div>' +
@@ -396,7 +433,7 @@
             '</button>' +
           '</div>' +
           '<p class="sc__fallback" hidden></p>' +
-          '<button class="sc__close" type="button" data-close-modal>Close</button>' +
+          BCE.button({ label: 'Close', variant: 'btn--outline', extra: 'btn--md sc__close', attrs: 'data-close-modal' }) +
 
           '<img class="sc__art sc__art--a" src="' + url('images/modal/skyline-art.webp') + '" alt="" aria-hidden="true">' +
           '<img class="sc__art sc__art--b" src="' + url('images/modal/skyline-art.webp') + '" alt="" aria-hidden="true">' +
@@ -494,5 +531,272 @@
           break;
       }
     });
+  };
+
+  /* ---- Before/after slider ------------------------------------------------
+     One slider for the site: the service pages' Recent Work and the home
+     page's Before & After. BCE.initBaSliders(root) wires every
+     [data-ba-slider] frame under root and returns a teardown (or null).
+     Markup: frame.ba-slider > .ba__zoom > [after .ba__img, .ba__before >
+     (before .ba__img, BEFORE chip), .ba__line > .ba__glow, AFTER chip], then
+     a label and the .ba__range input. Before sits left of the line, after
+     right of it.
+     Starts while the page is still scrolling it in: once a tenth of the
+     frame is on screen it holds the before photo for a beat (FIRST_HOLD),
+     then the line sweeps across to the after photo, holds, sweeps back, and
+     loops while the slider is on screen. If the frame is still wiping in
+     (the service page's clip-path entrance), the first sweep waits until the
+     wipe is in its last 300ms, so the two never visibly cross. The sweep is a strong ease-in-out (the
+     site's --ease-in-out), and the line's blue glow brightens with its
+     speed. The AFTER chip rides a little behind the line, never on it.
+     Taking hold stops the loop: a fine pointer scrubs the line by hovering,
+     touch drags it (vertical swipes still scroll the page), and the hidden
+     range input moves it from the keyboard. Let go and the loop picks up
+     again after a pause. Off screen nothing runs; coming back replays from
+     the before photo, in step with the section's entrance. Reduced motion:
+     no loop and no easing - the line sits mid-frame and moves only when
+     moved. Without JS the frame shows the design's split (51%). */
+  var FIRST_HOLD = 300, BEFORE_HOLD = 1500, AFTER_HOLD = 2600, SWEEP = 1500;
+  var RESUME = 1400, CHIP_GAP = 28;
+
+  /* Time left on a running clip-path entrance on el (ms), 0 if none. */
+  function wipeLeft(el) {
+    if (!el.getAnimations) return 0;
+    var left = 0;
+    el.getAnimations().forEach(function (a) {
+      if (a.transitionProperty !== 'clip-path' || a.playState !== 'running') return;
+      left = Math.max(left, a.effect.getComputedTiming().endTime - (a.currentTime || 0));
+    });
+    return left;
+  }
+
+  /* cubic-bezier(.77, 0, .175, 1) - tokens.css --ease-in-out. */
+  var sweepEase = (function (x1, y1, x2, y2) {
+    function at(t, a, b) { return ((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t * t + 3 * a * t; }
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var lo = 0, hi = 1, t = x;
+      for (var i = 0; i < 24; i++) {
+        t = (lo + hi) / 2;
+        if (at(t, x1, x2) < x) lo = t; else hi = t;
+      }
+      return at(t, y1, y2);
+    };
+  })(.77, 0, .175, 1);
+
+  BCE.initBaSliders = function (root) {
+    var frames = (root || document).querySelectorAll('[data-ba-slider]');
+    if (!frames.length) return null;
+
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var sliders = [];
+
+    Array.prototype.forEach.call(frames, function (frame) {
+      var zoom = frame.querySelector('.ba__zoom');
+      var before = frame.querySelector('.ba__before');
+      var line = frame.querySelector('.ba__line');
+      var glow = frame.querySelector('.ba__glow');
+      var chip = frame.querySelector('.ba__chip--after');
+      var range = frame.querySelector('.ba__range');
+
+      var s = {
+        w: zoom.offsetWidth, p: reduce ? 50 : 100, chipX: null,
+        mode: 'auto', target: 50, tween: null, holdUntil: 0,
+        visible: false, dragging: false, raf: 0, last: 0, shown: -1
+      };
+
+      frame.classList.add('is-live');
+
+      function paint() {
+        var w = s.w, x = w * s.p / 100;
+        before.style.clipPath = 'inset(0 ' + (w - x).toFixed(2) + 'px 0 0)';
+        /* The 6px line rides the cut and fades out over the last 24px at
+           either end, so a whole photo shows clean and the sweep draws the
+           line in from the edge. */
+        line.style.transform = 'translate3d(' + (x - 3).toFixed(2) + 'px,0,0)';
+        line.style.opacity = Math.min(1, Math.max(0, (Math.min(x, w - x) - 2) / 22)).toFixed(3);
+        var want = x + CHIP_GAP;
+        if (s.chipX === null || reduce) s.chipX = want;
+        s.chipX = Math.max(s.chipX, want);
+        chip.style.transform = 'translate3d(' + s.chipX.toFixed(2) + 'px,0,0)';
+        var rounded = Math.round(s.p);
+        if (rounded !== s.shown) {
+          s.shown = rounded;
+          if (document.activeElement !== range) range.value = rounded;
+          range.setAttribute('aria-valuetext', rounded >= 98 ? 'Before photo' : rounded <= 2 ? 'After photo'
+            : rounded + '% before, ' + (100 - rounded) + '% after');
+        }
+      }
+
+      function frameStep(now) {
+        s.raf = 0;
+        var dt = s.last ? Math.min(now - s.last, 64) : 16.7;
+        s.last = now;
+        var from = s.p;
+
+        if (s.mode === 'auto' && !reduce) {
+          if (s.tween) {
+            var t = (now - s.tween.t0) / s.tween.dur;
+            if (t >= 1) {
+              s.p = s.tween.to;
+              s.tween = null;
+              s.holdUntil = now + (s.p === 0 ? AFTER_HOLD : BEFORE_HOLD);
+            } else {
+              s.p = s.tween.from + (s.tween.to - s.tween.from) * sweepEase(t);
+            }
+          } else if (now >= s.holdUntil) {
+            /* The sweep's strong ease barely moves the line in its first
+               300ms, so it may start that long before a wipe-in ends. */
+            var wipe = wipeLeft(frame) - 300;
+            if (wipe > 0) s.holdUntil = now + wipe;
+            else {
+              var to = s.p > 50 ? 0 : 100;
+              s.tween = { from: s.p, to: to, t0: now, dur: SWEEP * Math.max(.4, Math.abs(to - s.p) / 100) };
+            }
+          }
+        } else if (s.mode !== 'auto') {
+          /* Frame-rate independent glide to wherever the hand is. */
+          var k = reduce ? 1 : 1 - Math.pow(1 - .2, dt / 16.7);
+          s.p += (s.target - s.p) * k;
+          if (Math.abs(s.target - s.p) < .02) s.p = s.target;
+        }
+
+        /* The chip eases in behind the line rather than sticking to it. */
+        var want = s.w * s.p / 100 + CHIP_GAP;
+        if (s.chipX !== null && !reduce) s.chipX += (want - s.chipX) * (1 - Math.pow(1 - .14, dt / 16.7));
+
+        var speed = reduce ? 0 : Math.abs(s.p - from) / dt;
+        glow.style.opacity = Math.min(1, speed * 7).toFixed(3);
+        paint();
+
+        /* In hand, the loop sleeps once the line and chip have arrived. */
+        var settled = s.mode !== 'auto' && s.p === s.target && Math.abs(want - s.chipX) < .1;
+        var idle = s.mode === 'auto' && reduce;
+        if (s.visible && !settled && !idle) s.raf = requestAnimationFrame(frameStep);
+      }
+
+      function wake() {
+        if (!s.raf && s.visible) { s.last = 0; s.raf = requestAnimationFrame(frameStep); }
+      }
+
+      function toPercent(clientX) {
+        var r = frame.getBoundingClientRect();
+        return Math.min(100, Math.max(0, (clientX - r.left) / r.width * 100));
+      }
+
+      function hold(p) {
+        s.mode = 'hand';
+        s.tween = null;
+        s.target = p;
+        wake();
+      }
+
+      function release(delay) {
+        s.mode = 'auto';
+        s.tween = null;
+        s.holdUntil = performance.now() + delay;
+        wake();
+      }
+
+      /* Fine pointers scrub on hover; touch and pen drag. */
+      function onEnter(e) { if (e.pointerType === 'mouse' && finePointer) hold(toPercent(e.clientX)); }
+      function onMove(e) {
+        if (s.dragging || (e.pointerType === 'mouse' && finePointer && s.mode === 'hand')) s.target = toPercent(e.clientX);
+        if (s.dragging || s.mode === 'hand') wake();
+      }
+      function onLeave(e) { if (e.pointerType === 'mouse' && !s.dragging && document.activeElement !== range) release(RESUME); }
+      function onDown(e) {
+        if (e.pointerType === 'mouse') return;
+        s.dragging = true;
+        try { frame.setPointerCapture(e.pointerId); } catch (err) {}
+        hold(toPercent(e.clientX));
+      }
+      function onUp(e) {
+        if (!s.dragging) return;
+        s.dragging = false;
+        try { frame.releasePointerCapture(e.pointerId); } catch (err) {}
+        release(RESUME + 1000);
+      }
+      function onInput() { hold(+range.value); }
+      function onFocus() { hold(s.p); }
+      function onBlur() { release(RESUME); }
+
+      frame.addEventListener('pointerenter', onEnter);
+      frame.addEventListener('pointermove', onMove);
+      frame.addEventListener('pointerleave', onLeave);
+      frame.addEventListener('pointerdown', onDown);
+      frame.addEventListener('pointerup', onUp);
+      frame.addEventListener('pointercancel', onUp);
+      range.addEventListener('input', onInput);
+      range.addEventListener('focus', onFocus);
+      range.addEventListener('blur', onBlur);
+
+      s.frame = frame;
+      s.paint = paint;
+      s.wake = wake;
+      /* Shown again: start over from the before photo (or mid-frame). */
+      s.start = function () {
+        s.visible = true;
+        s.mode = s.dragging || document.activeElement === range ? 'hand' : 'auto';
+        if (s.mode === 'auto') {
+          s.tween = null;
+          s.p = reduce ? 50 : 100;
+          s.chipX = null;
+          s.holdUntil = performance.now() + FIRST_HOLD;
+        }
+        paint();
+        wake();
+      };
+      s.stop = function () {
+        s.visible = false;
+        if (s.raf) cancelAnimationFrame(s.raf);
+        s.raf = 0;
+      };
+      s.destroy = function () {
+        s.stop();
+        frame.removeEventListener('pointerenter', onEnter);
+        frame.removeEventListener('pointermove', onMove);
+        frame.removeEventListener('pointerleave', onLeave);
+        frame.removeEventListener('pointerdown', onDown);
+        frame.removeEventListener('pointerup', onUp);
+        frame.removeEventListener('pointercancel', onUp);
+        range.removeEventListener('input', onInput);
+        range.removeEventListener('focus', onFocus);
+        range.removeEventListener('blur', onBlur);
+      };
+
+      paint();
+      sliders.push(s);
+    });
+
+    /* Starts as the frame scrolls in (a tenth showing), runs only while on
+       screen, and leaving resets it for the next visit. */
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var s = sliders.filter(function (x) { return x.frame === e.target; })[0];
+        if (!s) return;
+        if (e.isIntersecting && e.intersectionRatio >= .1) { if (!s.visible) s.start(); }
+        else if (!e.isIntersecting) s.stop();
+      });
+    }, { threshold: [0, .1] }) : null;
+    sliders.forEach(function (s) { if (io) io.observe(s.frame); else s.start(); });
+
+    /* The frame's width sets the line and clip in px. */
+    var ro = 'ResizeObserver' in window ? new ResizeObserver(function () {
+      sliders.forEach(function (s) {
+        s.w = s.frame.querySelector('.ba__zoom').offsetWidth;
+        s.chipX = null;
+        s.paint();
+      });
+    }) : null;
+    if (ro) sliders.forEach(function (s) { ro.observe(s.frame); });
+
+    return function () {
+      if (io) io.disconnect();
+      if (ro) ro.disconnect();
+      sliders.forEach(function (s) { s.destroy(); });
+    };
   };
 })(window.BCE);

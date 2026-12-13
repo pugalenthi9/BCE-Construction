@@ -6,7 +6,8 @@
 
    Sections follow Figma "Service Page 1" (1:958):
      hero 49:2930 · sub-services 606:2048 · how it works 1:1990
-     · why choose us 597:1351 · recent work 599:1511 · FAQ 603:1600
+     · why choose us 597:1351 · recent work 869:1293 (photos) or
+     756:2104 (words only) · FAQ 603:1600
      · other services 1:2017
    How it works, Why choose us and the FAQ are rendered by renderers.js.
    ========================================================================== */
@@ -34,10 +35,8 @@
              '<div class="service-card__body">' +
                '<h3 class="service-card__title">' + esc(s.title) + '</h3>' +
                '<div class="service-card__actions">' +
-                 '<a class="pill-btn pill-btn--solid" href="contact.html?service=' + s.slug + '">' +
-                   '<span>Book Now</span><span class="pill-btn__icon" data-icon="star-fall"></span>' +
-                 '</a>' +
-                 '<a class="pill-btn pill-btn--outline" href="' + href + '">Know more</a>' +
+                 '<a class="btn btn--sm btn--card" href="contact.html?service=' + s.slug + '">' + BCE.buttonFace('Book Now', 'arrow') + '</a>' +
+                 '<a class="btn btn--sm btn--card-line" href="' + href + '">' + BCE.buttonFace('Know more') + '</a>' +
                '</div>' +
              '</div>' +
            '</article>';
@@ -75,44 +74,130 @@
     }).join('');
   }
 
-  /* Figma 599:1511 - the client's review card beside the photo (with its
-     category badge), and the job details underneath. The review is the
-     sample testimonial for the same trade (BCE.testimonials).
-     Entrance and hover each own an element, so the two never fight over one
-     transform: the slot and the figure animate in (initWorkReveal in
-     main.js); the card and the image respond to hover. */
-  function workBlock(service) {
-    var w = service.work;
-    if (!w) return '';
-    var review = (BCE.testimonials || []).filter(function (t) {
-      return t.category.toLowerCase() === service.title.toLowerCase();
-    })[0];
+  /* ---- Our recent work ---------------------------------------------------
+     This page's own job from BCE.recentWorks, and only that: an aircon page
+     shows aircon work. A trade with more than one job lists them one under
+     another. BCE.recentWorkLayout picks the layout:
+       photos (Figma 869:1293) - the customer's review card (stars, the
+         trade, the quote, the name and building type) beside a
+         before/after slider, with the sub-service, area and month under.
+       words (Figma 756:2104) - no photos: stars, trade, customer, month
+         and area down the left; a rule; then the sub-service and the
+         review, large. */
+  var STAR = '<img src="images/icons/star-solid.svg" alt="" width="20" height="20">';
+  var STAR_LG = '<img src="images/icons/star-solid.svg" alt="" width="28" height="28">';
 
-    /* work.zoom reproduces a designed crop: the photo drawn that many times
-       larger than a plain cover fit, anchored to its top-left corner. */
-    var crop = w.zoom ? ' class="is-cropped" style="--crop:' + Number(w.zoom) + '"' : '';
+  /* Two-letter tile ("CN" in the design): first and last name, honorific
+     dropped; a one-word name gives one letter. */
+  function initials(name) {
+    var words = String(name || '').replace(/^(mr|mrs|ms|mdm|dr)\.?\s+/i, '').split(/\s+/).filter(Boolean);
+    if (!words.length) return '?';
+    var out = words[0].charAt(0);
+    if (words.length > 1) out += words[words.length - 1].charAt(0);
+    return out.toUpperCase();
+  }
 
+  function workWords(w) {
+    var stars = '';
+    for (var k = 0; k < (w.rating || 5); k++) stars += STAR_LG;
+    return '<article class="wword">' +
+             '<div class="wword__aside">' +
+               '<div class="wword__top">' +
+                 '<div class="wword__stars" role="img" aria-label="Rated ' + (w.rating || 5) + ' out of 5">' + stars + '</div>' +
+                 '<p class="wword__service">' + esc(serviceTitle(w.service)) + '</p>' +
+               '</div>' +
+               '<div class="wword__client">' +
+                 '<span class="wword__avatar" aria-hidden="true">' + esc(initials(w.name)) + '</span>' +
+                 '<span class="wword__who">' +
+                   '<span class="wword__name">' + esc(w.name) + '</span>' +
+                   '<span class="wword__role">' + esc(w.tag) + '</span>' +
+                 '</span>' +
+               '</div>' +
+               '<p class="wword__meta">' +
+                 '<span>' + esc(w.date) + '</span>' +
+                 '<span>' + esc(w.area) + ', Singapore</span>' +
+               '</p>' +
+             '</div>' +
+             '<span class="wword__rule" aria-hidden="true"></span>' +
+             '<div class="wword__body">' +
+               '<h3 class="wword__job">' + esc(w.job) + '</h3>' +
+               '<img class="wword__quote" src="images/icons/quote-open-light.svg" alt="" width="36" height="36">' +
+               '<blockquote class="wword__text">' + esc(w.review) + '</blockquote>' +
+             '</div>' +
+           '</article>';
+  }
+
+  function serviceTitle(slug) {
+    for (var i = 0; i < BCE.services.length; i++) {
+      if (BCE.services[i].slug === slug) return BCE.services[i].title;
+    }
+    return slug;
+  }
+
+  function workItem(w, i) {
+    var stars = '';
+    for (var k = 0; k < (w.rating || 5); k++) stars += STAR;
+    var posB = w.posBefore || w.pos || '50% 50%';
+    var posA = w.posAfter || w.pos || '50% 50%';
+    var id = 'work-range-' + i;
     return '<article class="work__item">' +
              '<div class="work__stage">' +
-               (review
-                 ? '<div class="work__card-slot">' +
-                     BCE.reviewCard(review, { stars: 'single', cls: 'work-review' }) +
-                   '</div>'
-                 : '') +
-               '<figure class="work__media">' +
-                 '<div class="work__zoom">' +
-                   '<img src="' + w.image + '" alt="' + esc(w.alt || w.title) + '" loading="lazy"' + crop + '>' +
+               '<div class="work__card-slot">' +
+                 '<figure class="wcard">' +
+                   '<div class="wcard__stars" role="img" aria-label="Rated ' + (w.rating || 5) + ' out of 5">' + stars + '</div>' +
+                   '<p class="wcard__service">' + esc(serviceTitle(w.service)) + '</p>' +
+                   '<img class="wcard__quote" src="images/icons/quote-open.svg" alt="" width="24" height="24">' +
+                   '<blockquote class="wcard__text">' + esc(w.review) + '</blockquote>' +
+                   '<figcaption class="wcard__client">' +
+                     '<span class="wcard__avatar" aria-hidden="true">' + BCE.initial(w.name) + '</span>' +
+                     '<span class="wcard__who">' +
+                       '<span class="wcard__name">' + esc(w.name) + '</span>' +
+                       '<span class="wcard__role">' + esc(w.tag) + '</span>' +
+                     '</span>' +
+                   '</figcaption>' +
+                 '</figure>' +
+               '</div>' +
+               /* The after photo below, the before photo over it, clipped at
+                  the line. The range input is the slider for keyboards and
+                  screen readers; pointers drive the frame itself. */
+               '<figure class="work__media ba-slider" data-ba-slider>' +
+                 '<div class="work__zoom ba__zoom">' +
+                   '<img class="ba__img" src="' + w.after + '" alt="After: ' + esc(w.afterAlt || w.job) + '"' +
+                        ' style="object-position:' + posA + '" loading="lazy" decoding="async" draggable="false">' +
+                   '<div class="ba__before">' +
+                     '<img class="ba__img" src="' + w.before + '" alt="Before: ' + esc(w.beforeAlt || w.job) + '"' +
+                          ' style="object-position:' + posB + '" loading="lazy" decoding="async" draggable="false">' +
+                     '<span class="ba__chip" aria-hidden="true">Before</span>' +
+                   '</div>' +
+                   '<span class="ba__line" aria-hidden="true"><span class="ba__glow"></span></span>' +
+                   '<span class="ba__chip ba__chip--after" aria-hidden="true">After</span>' +
                  '</div>' +
-                 '<figcaption class="work__badge">' + esc(w.tag) + '</figcaption>' +
+                 '<label class="sr-only" for="' + id + '">Compare before and after: ' + esc(w.job) + '</label>' +
+                 '<input class="ba__range" id="' + id + '" type="range" min="0" max="100" step="5" value="51">' +
                '</figure>' +
              '</div>' +
-             '<div class="work__meta">' +
-               '<span>' + esc(w.date) + '</span>' +
-               '<span>' + esc(w.place) + '</span>' +
+             '<div class="work__foot">' +
+               '<h3 class="work__name">' + esc(w.job) + '</h3>' +
+               '<p class="work__meta">' +
+                 '<span>' + esc(w.area) + ', Singapore</span>' +
+                 '<span class="work__sep" aria-hidden="true"></span>' +
+                 '<span>' + esc(w.date) + '</span>' +
+               '</p>' +
              '</div>' +
-             '<h3 class="work__name">' + esc(w.title) + '</h3>' +
-             '<p class="work__desc">' + esc(w.desc) + '</p>' +
            '</article>';
+  }
+
+  function worksFor(service) {
+    return (BCE.recentWorks || []).filter(function (w) { return w.service === service.slug; });
+  }
+
+  /* Before/after sliders: BCE.initBaSliders (components.js). A route change
+     re-renders the page, so the last set is torn down first. */
+  var compareTeardown = null;
+
+  function initCompare(root) {
+    if (compareTeardown) { compareTeardown(); compareTeardown = null; }
+    compareTeardown = BCE.initBaSliders(root);
   }
 
   BCE.initServicePage = function () {
@@ -136,11 +221,20 @@
     if (meta) meta.setAttribute('content', service.heroLead);
 
     /* Hero ----------------------------------------------------------------- */
-    set('[data-field="heroTitle"]', service.heroTitle);
+    /* "Painting - Services & Solutions": when the title needs two lines it
+       breaks after the dash, the trade on the first line and "Services &
+       Solutions" on the second (that part is one unbreakable box). */
+    var heroParts = service.heroTitle.split(' - ');
+    if (heroParts.length > 1) {
+      fill('[data-field="heroTitle"]', esc(heroParts[0]) + '&nbsp;- <span class="service-hero__title-rest">' +
+        esc(heroParts.slice(1).join(' - ')) + '</span>');
+    } else {
+      set('[data-field="heroTitle"]', service.heroTitle);
+    }
     set('[data-field="heroLead"]',  service.heroLead);
 
-    /* The hero keeps the design's own backdrop unless a service overrides it;
-       the card photo is a different crop and reads badly behind the veil. */
+    /* Each service's own full-size hero photo (the home hero's reel shows the
+       same files, so its zoom lands on this exact picture). */
     var heroImg = root.querySelector('[data-field="heroImage"]');
     if (heroImg) {
       if (service.heroImage) heroImg.src = service.heroImage;
@@ -169,10 +263,17 @@
     });
 
     /* Recent work ----------------------------------------------------------- */
-    var work = workBlock(service);
-    fill('[data-field="work"]', work);
+    var works = worksFor(service);
+    var words = BCE.recentWorkLayout === 'words';
+    fill('[data-field="work"]', works.length
+      ? '<div class="works">' + works.map(words ? workWords : workItem).join('') + '</div>'
+      : '');
     var workSection = root.querySelector('[data-field="workSection"]');
-    if (workSection) workSection.hidden = !work;
+    if (workSection) {
+      workSection.hidden = !works.length;
+      workSection.classList.toggle('work--words', words);
+    }
+    initCompare(root);
 
     /* Every other service, plus an "Others" route into the contact form. */
     var others = BCE.services.filter(function (s) { return s.slug !== service.slug; });
@@ -190,10 +291,8 @@
         '<div class="service-card__body">' +
           '<h3 class="service-card__title">Others</h3>' +
           '<div class="service-card__actions">' +
-            '<a class="pill-btn pill-btn--solid" href="contact.html?service=other">' +
-              '<span>Book Now</span><span class="pill-btn__icon" data-icon="star-fall"></span>' +
-            '</a>' +
-            '<a class="pill-btn pill-btn--outline" href="contact.html">Know more</a>' +
+            '<a class="btn btn--sm btn--card" href="contact.html?service=other">' + BCE.buttonFace('Book Now', 'arrow') + '</a>' +
+            '<a class="btn btn--sm btn--card-line" href="contact.html">' + BCE.buttonFace('Know more') + '</a>' +
           '</div>' +
         '</div>' +
       '</article>');
@@ -208,5 +307,8 @@
     /* Mark the Services tab active in the nav. */
     var servicesTab = document.querySelector('[data-dropdown] .nav-link');
     if (servicesTab) servicesTab.classList.add('is-active');
+
+    /* Arrived by the home hero photo's zoom: settle its picture into this hero. */
+    if (BCE.heroZoomLand) BCE.heroZoomLand(service.slug);
   };
 })(window.BCE);

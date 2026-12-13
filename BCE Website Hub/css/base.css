@@ -141,14 +141,14 @@ a { color: inherit; text-decoration: none; }
   color: rgba(255, 255, 255, .75);
 }
 
-/* Figma 715:3658: 44px semibold, normal leading, +0.88px tracking - the same
+/* Section Title (Figma 883:1539): 48px semibold, normal leading, 2% tracking - the same
    cut as the newer bespoke titles (reviews, steps, work, about). */
 .section-title {
   margin-top: var(--sp-3);
   font-size: var(--fs-title);
   line-height: normal;
   font-weight: 600;
-  letter-spacing: .88px;
+  letter-spacing: .96px;
   color: var(--text-1);
 }
 
@@ -162,7 +162,7 @@ a { color: inherit; text-decoration: none; }
 /* Same tone on one line, where the design keeps a short title whole
    ("Before & After", Figma 136:2121). */
 .title-lead--inline { display: inline; }
-.section-title--md { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 500; }
+.section-title--md { font-size: var(--fs-subhead); line-height: 1.3; font-weight: 500; }
 
 .section-lead {
   margin-top: var(--sp-4);

@@ -71,9 +71,18 @@
   /* Rows grouped the way the office reads them, not the order of the form. */
   var GROUPS = [
     { title: 'Contact',       names: ['fullName', 'contactNumber', 'email'] },
-    { title: 'Site details',  names: ['address', 'postalCode', 'country', 'buildingType'] },
+    { title: 'Site details',  names: ['location', 'address', 'postalCode', 'country', 'buildingType'] },
     { title: 'Request',       names: ['service', 'message'] }
   ];
+
+  /* Only the rows this form actually asked for: the stepped form has no
+     email, address or postal code, and an empty "-" row for each would read
+     as if the visitor had skipped them. */
+  function groupsFor(record) {
+    return GROUPS.map(function (g) {
+      return { title: g.title, names: g.names.filter(function (n) { return n in record; }) };
+    }).filter(function (g) { return g.names.length; });
+  }
 
   function labelFor(name) {
     var fields = BCE.enquiryFields || [];
@@ -100,8 +109,9 @@
     var subject = ref + ' - New Service Request! | ' + who + ' | ' + svc;
 
     /* ---- plain text ---------------------------------------------------- */
+    var groups = groupsFor(record);
     var pad = 0;
-    GROUPS.forEach(function (g) {
+    groups.forEach(function (g) {
       g.names.forEach(function (n) { pad = Math.max(pad, labelFor(n).length); });
     });
 
@@ -112,7 +122,7 @@
       ''
     ];
 
-    GROUPS.forEach(function (g) {
+    groups.forEach(function (g) {
       lines.push(g.title.toUpperCase());
       lines.push(new Array(g.title.length + 1).join('-'));
       g.names.forEach(function (n) {
@@ -128,7 +138,7 @@
     var text = lines.join('\n');
 
     /* ---- html ----------------------------------------------------------- */
-    var rows = GROUPS.map(function (g) {
+    var rows = groups.map(function (g) {
       var head = '<tr><td colspan="2" style="padding:18px 0 6px;font:600 12px/1.4 Arial,sans-serif;' +
                  'letter-spacing:.08em;text-transform:uppercase;color:#737171;">' +
                  esc(g.title) + '</td></tr>';
@@ -190,6 +200,11 @@
   BCE.sendEnquiry = function (record) {
     var cfg  = BCE.mail || {};
     var mail = BCE.buildEnquiryEmail(record);
+
+    /* Usability-test builds: the whole flow runs, nothing is sent. */
+    if (cfg.testMode) {
+      return Promise.resolve({ ok: true, via: 'test', mail: mail });
+    }
 
     if (!cfg.provider) {
       return Promise.resolve({ ok: false, via: 'none', mail: mail });

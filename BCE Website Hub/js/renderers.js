@@ -43,11 +43,8 @@
              '<div class="service-card__body">' +
                '<h3 class="service-card__title">' + esc(s.title) + '</h3>' +
                '<div class="service-card__actions">' +
-                 '<a class="pill-btn pill-btn--solid" href="contact.html?service=' + s.slug + '">' +
-                   '<span>Book Now</span>' +
-                   '<span class="pill-btn__icon" data-icon="star-fall"></span>' +
-                 '</a>' +
-                 '<a class="pill-btn pill-btn--outline" href="' + href + '">Know more</a>' +
+                 '<a class="btn btn--sm btn--card" href="contact.html?service=' + s.slug + '">' + BCE.buttonFace('Book Now', 'arrow') + '</a>' +
+                 '<a class="btn btn--sm btn--card-line" href="' + href + '">' + BCE.buttonFace('Know more') + '</a>' +
                '</div>' +
              '</div>' +
            '</article>';
@@ -170,7 +167,8 @@
 
   /* The fact timeline (Figma 697:2998, 437:1464): one square on the rail
      over each fact. initCounters ticks each count up when it comes into view.
-     The licence is the supplied bizSAFE STAR artwork, wreath included. */
+     The licence is the original bizSAFE STAR artwork; on the dark band it
+     sits in a small white frame (sections.css). */
   R['facts'] = function () {
     return (BCE.facts || []).map(function (f) {
       return '<li class="facts__item">' +
@@ -179,8 +177,8 @@
              '</li>';
     }).join('') +
     '<li class="facts__item facts__item--license">' +
-      '<p class="facts__label">License</p>' +
-      '<img class="facts__license" src="images/brand/bizsafe-wreath.webp" alt="bizSAFE STAR certified" width="153" height="64" loading="lazy">' +
+      '<p class="facts__label">Safety Certified</p>' +
+      '<img class="facts__license" src="images/brand/bizsafe-star.webp" alt="bizSAFE STAR certified" width="99" height="64" loading="lazy">' +
     '</li>';
   };
 
@@ -192,26 +190,6 @@
              '<span class="md-words__name">' + esc(f.name) + '</span>' +
              '<span class="md-words__role">' + esc(f.role) + '</span>' +
            '</figcaption>';
-  };
-
-  /* Hero marquee — the set is duplicated so the CSS loop is seamless. */
-  R['hero-gallery'] = function () {
-    var slides = [
-      ['images/hero/g1-interior-orange.webp', 'Residential interior'],
-      ['images/hero/g2-office-corridor.webp', 'Office corridor fit-out'],
-      ['images/hero/g3-engineer-model.webp',  'Engineer reviewing a building model'],
-      ['images/hero/g4-blueprints.webp',      'Project blueprints'],
-      ['images/hero/g5-modern-office.webp',   'Modern office space'],
-      ['images/hero/g6-site-plan.webp',       'Site team reviewing plans']
-    ];
-    function set(hidden) {
-      return slides.map(function (s) {
-        return '<figure class="hero__slide"' + (hidden ? ' aria-hidden="true"' : '') + '>' +
-                 '<img src="' + s[0] + '" alt="' + (hidden ? '' : esc(s[1])) + '">' +
-               '</figure>';
-      }).join('');
-    }
-    return set(false) + set(true);
   };
 
   /* --------------------------------------------------------------------------
@@ -286,8 +264,9 @@
     var note    = inline ? '' : f.note;
 
     var nid = 'n-' + scope + '-' + f.name;
-    var described = ' aria-describedby="' + eid + (note ? ' ' + nid : '') + '"' +
-                    (f.optional ? '' : ' aria-required="true"');
+    var cid = 'c-' + scope + '-' + f.name;
+    var described = ' aria-describedby="' + eid + (note ? ' ' + nid : '') + (f.max ? ' ' + cid : '') + '"' +
+                    (f.optional ? ' data-optional' : ' aria-required="true"');
     var common = ' class="field__control" id="' + id + '" name="' + f.name + '"' + described;
 
     var control;
@@ -314,7 +293,12 @@
 
     } else if (f.textarea) {
       control = '<div class="field__wrap">' +
-                  '<textarea' + common + ' placeholder="' + esc(f.hint) + '" rows="4"></textarea>' +
+                  '<textarea' + common + ' placeholder="' + esc(f.hint) + '" rows="4"' +
+                    (f.max ? ' maxlength="' + f.max + '" data-charcount="' + cid + '"' : '') + '></textarea>' +
+                  /* Counts down while typing; polite, so a screen reader hears it
+                     on a pause rather than after every key. */
+                  (f.max ? '<span class="field__count" id="' + cid + '" aria-live="polite">' +
+                             f.max + ' characters left</span>' : '') +
                   '<button class="voice-btn" type="button" aria-label="Dictate your message">' +
                     mic + '<span>Voice Input</span></button>' +
                 '</div>';
@@ -348,9 +332,34 @@
            '</div>';
   }
 
+  /* ---- The lean field set (Figma 797:2766 / 811:1269) ---------------------
+     What the stepped form asks for in its last step, and what the one-page
+     test version asks for in full: no email, address or postal code - one
+     "Building Location" line instead, and the message is optional. Both test
+     versions collect exactly the same data, so only the layout differs. */
+  var F_NAME  = { name: 'fullName', label: 'Full Name', type: 'text',
+                  hint: 'e.g. Tan Wei Ming', autocomplete: 'name' };
+  var F_PHONE = { name: 'contactNumber', label: 'Contact Number', type: 'tel',
+                  hint: 'e.g. +65 8123 4567', autocomplete: 'tel' };
+  var F_PLACE = { name: 'location', label: 'Building Location', type: 'text',
+                  hint: 'e.g. Blk 123 Ang Mo Kio Ave 6', autocomplete: 'street-address', geo: true };
+  var F_NOTE  = { name: 'message', label: 'More about your problem', textarea: true, optional: true,
+                  inlineLabel: 'More about your problem (optional)', max: 500,
+                  hint: 'e.g. Ceiling leak in the master bathroom after heavy rain.' };
+
+  var LEAN_FIELDS = [
+    F_NAME,
+    { row: [F_PHONE, F_PLACE] },
+    { row: [
+      { name: 'buildingType', label: 'Building Type', combo: 'building', hint: 'Select the type of property' },
+      { name: 'service', label: 'Choose Service', combo: 'service', multi: true, hint: 'Add one or more services' }
+    ] },
+    F_NOTE
+  ];
+
   /* Flat {name,label} list, so the email template labels its rows with exactly
      the same wording the visitor saw on screen. */
-  BCE.enquiryFields = ENQUIRY_FIELDS.reduce(function (out, entry) {
+  BCE.enquiryFields = ENQUIRY_FIELDS.concat([F_PLACE]).reduce(function (out, entry) {
     (entry.row || [entry]).forEach(function (f) {
       out.push({ name: f.name, label: f.label });
     });
@@ -362,7 +371,9 @@
     /* data-form-style="inline" (contact page, Figma 734:1214): labels inside
        the fields, and Building Type + Choose Service share one row. */
     var inline = !!host && host.getAttribute('data-form-style') === 'inline';
-    var entries = !inline ? ENQUIRY_FIELDS : ENQUIRY_FIELDS.reduce(function (out, e) {
+    /* data-field-set="lean": the one-page version of the stepped form. */
+    var set = host && host.getAttribute('data-field-set') === 'lean' ? LEAN_FIELDS : ENQUIRY_FIELDS;
+    var entries = !inline ? set : set.reduce(function (out, e) {
       var prev = out[out.length - 1];
       if (e.name === 'service' && prev && prev.name === 'buildingType') out[out.length - 1] = { row: [prev, e] };
       else out.push(e);
@@ -378,13 +389,138 @@
       return field(entry, scope, inline);
     }).join('');
 
-    return '<p class="form-note"><span aria-hidden="true">*</span> All fields are mandatory</p>' +
+    /* The lean set has one optional field (the message), so it says so. */
+    var noteText = set === LEAN_FIELDS ? 'All fields are required unless marked optional' : 'All fields are mandatory';
+    return '<p class="form-note"><span aria-hidden="true">*</span> ' + noteText + '</p>' +
            '<div class="form-grid">' + body +
-             '<button class="btn btn--submit" type="submit">' +
-               '<span class="btn__icon" data-icon="star-fall"></span>' +
-               '<span>Submit Request</span>' +
-             '</button>' +
+             /* The lean set is the one-page twin of the stepped form, so it ends
+                on the same button: only the layout differs between the two. */
+             (set === LEAN_FIELDS
+               ? '<button class="btn btn--blue sf__submit" type="submit">' + BCE.buttonFace('Submit Service Request', 'send') + '</button>'
+               : '<button class="btn btn--blue btn--block" type="submit">' + BCE.buttonFace('Submit Request', 'send') + '</button>') +
              '<p class="form-note" data-storage-note role="status"></p>' +
+           '</div>';
+  };
+
+  /* ---- Stepped enquiry form (Figma 802:2879 / 797:2694 / 811:1269) -------
+     Three steps in one <form>: the services, the building type, then the
+     visitor's details. The choice cards are real checkboxes / radios (so
+     keyboard and screen readers work as for any form), but they carry no
+     form name of their own: the stepper (forms.js) writes the choices into
+     the two hidden fields, "service" and "buildingType", that the submit
+     code, the email and the old dropdowns all already use. */
+  /* The marker carries the rule, as form controls always have: a square tick
+     for services (pick any number), a round dot for the building type (pick
+     one). The title's plural does the rest, so no hint line is needed. */
+  var MARK_SVC = '<img class="opt__off" src="images/icons/check-off.svg" alt="">' +
+                 '<img class="opt__on" src="images/icons/check-on.svg" alt="">';
+  var MARK_BT  = '<img class="opt__off" src="images/icons/radio-off.svg" alt="">' +
+                 '<img class="opt__on" src="images/icons/radio-on.svg" alt="">';
+
+  function optionCard(kind, scope, i, value, label) {
+    var id = 'o-' + scope + '-' + kind + '-' + i;
+    var input = kind === 'svc'
+      ? '<input class="opt__input" type="checkbox" id="' + id + '" value="' + esc(value) + '" data-opt="service">'
+      : '<input class="opt__input" type="radio" id="' + id + '" name="bt-' + scope + '" value="' + esc(value) + '" data-opt="buildingType">';
+    return '<label class="opt" for="' + id + '">' + input +
+             '<span class="opt__label">' + esc(label) + '</span>' +
+             '<span class="opt__box" aria-hidden="true">' + (kind === 'svc' ? MARK_SVC : MARK_BT) + '</span>' +
+           '</label>';
+  }
+
+  function stepPanel(n, scope, title, body, nav) {
+    var hid = 'sf-' + scope + '-t' + n;
+    return '<fieldset class="sf__step" data-step-panel="' + n + '" aria-labelledby="' + hid + '">' +
+             '<h3 class="sf__title" id="' + hid + '" tabindex="-1">' + esc(title) + '</h3>' +
+             body +
+             '<div class="sf__nav">' + nav + '</div>' +
+           '</fieldset>';
+  }
+
+  R['enquiry-steps'] = function (host) {
+    var scope = (host && host.getAttribute('data-form-scope')) || 'x';
+    var back = '<button class="sf__back" type="button" data-step-back>' + BCE.buttonFace('Back') + '</button>';
+    var next = '<button class="btn btn--md btn--blue" type="button" data-step-next disabled>' +
+                 BCE.buttonFace('Next', 'next') + '</button>';
+
+    var services = BCE.services.concat([BCE.otherService]).map(function (s, i) {
+      return optionCard('svc', scope, i, s.slug, s.title);
+    }).join('');
+    var types = BCE.buildingTypes.concat([BCE.otherBuilding]).map(function (b, i) {
+      return optionCard('bt', scope, i, b.title, b.label || b.title);
+    }).join('');
+
+    var details = '<div class="sf__fields">' +
+                    field(F_NAME, scope, true) +
+                    '<div class="form-row">' + field(F_PHONE, scope, true) + field(F_PLACE, scope, true) + '</div>' +
+                    field(F_NOTE, scope, true) +
+                  '</div>';
+    var submit = '<button class="btn btn--blue sf__submit" type="submit">' +
+                   BCE.buttonFace('Submit Service Request', 'send') + '</button>';
+
+    return '<div class="sf" data-steps>' +
+             '<div class="sf__bar" aria-hidden="true"><span class="sf__fill"></span></div>' +
+             '<p class="sf__count"><span class="sr-only">Step </span><span class="sf__now">1</span>' +
+               '<span class="sr-only"> of </span><span aria-hidden="true">/</span>3</p>' +
+             '<div class="sf__stack">' +
+               stepPanel(1, scope, 'Select the services you need',
+                         '<div class="sf__opts" role="group" aria-label="Services">' + services + '</div>',
+                         '<span></span>' + next) +
+               stepPanel(2, scope, 'Choose the building type',
+                         '<div class="sf__opts" role="radiogroup" aria-label="Building type">' + types + '</div>',
+                         back + next) +
+               stepPanel(3, scope, 'A bit about you', details, back + submit) +
+             '</div>' +
+             '<input type="hidden" name="service">' +
+             '<input type="hidden" name="buildingType">' +
+             '<p class="form-note sf__status" data-storage-note role="status"></p>' +
+           '</div>';
+  };
+
+  /* ---- Hero quick picker (Figma 792:1755) --------------------------------
+     Step 1 of the form in miniature: service chips and Next. Next carries the
+     choice to the contact page's form at step 2; the corner icon opens that
+     form as it is. Same values as the full form ('other' for Others). */
+  R['quick-services'] = function () {
+    return BCE.services.concat([BCE.otherService]).map(function (s, i) {
+      return '<label class="qchip">' +
+               '<input type="checkbox" value="' + esc(s.slug) + '">' +
+               '<span>' + esc(s.title) + '</span>' +
+             '</label>';
+    }).join('');
+  };
+
+  /* ---- Hero photo reel ----------------------------------------------------
+     One slide per service, using that service page's own hero photo, so the
+     reel previews the page a click opens and the zoom into it (main.js) is
+     one continuous picture. Only the first loads with the page; the reel
+     fetches each of the others just before its turn. Each sits top-aligned
+     in a frame 1.4x the photo's height (Figma 792:1752), heroPos across. */
+  R['hero-reel'] = function () {
+    return BCE.services.map(function (s, i) {
+      var pos = /\s/.test(s.heroPos || '') ? s.heroPos : (s.heroPos || '50%') + ' 0%';
+      return '<img class="hero__slide' + (i ? '' : ' is-current') + '" ' + (i ? 'data-src' : 'src') + '="' + s.heroImage + '"' +
+               ' alt="" decoding="async" data-slug="' + esc(s.slug) + '" data-name="' + esc(s.title) + '"' +
+               ' data-href="service.html?s=' + esc(s.slug) + '" style="object-position: ' + pos + '">';
+    }).join('');
+  };
+
+  /* ---- "Trusted by Singapore Builders" strip (Figma 792:1807) -------------
+     Names as text tiles on a slow loop. The second copy of the list is only
+     there to close the loop seamlessly, so it is hidden from assistive tech. */
+  R['trusted-builders'] = function () {
+    var t = BCE.trustedBuilders;
+    function list(hidden) {
+      return '<ul class="trusted__set"' + (hidden ? ' aria-hidden="true"' : '') + '>' +
+               t.names.map(function (n) { return '<li class="trusted__name">' + esc(n) + '</li>'; }).join('') +
+             '</ul>';
+    }
+    return '<div class="trusted__intro">' +
+             '<p class="trusted__title">' + esc(t.title) + '</p>' +
+             '<p class="trusted__note">' + esc(t.note) + '</p>' +
+           '</div>' +
+           '<div class="trusted__rail" role="region" aria-label="Builders we have worked with" tabindex="0">' +
+             '<div class="trusted__track">' + list(false) + list(true) + '</div>' +
            '</div>';
   };
 

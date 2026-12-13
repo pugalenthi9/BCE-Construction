@@ -1,124 +1,171 @@
 /* ==========================================================================
    BCE — Reusable components
    Buttons, utility bar, navigation, mega-menu, cards, forms, modal, footer.
-   Variants follow the "Buttons Component" sheet (43:1714) in Figma, where the
-   hover convention across the whole site is charcoal -> brand blue.
+   Buttons follow the "Buttons Guide" (883:1429) in Figma.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   Buttons
+   Buttons (Figma 883:1429, "Buttons Guide")
+   Three sizes, one label style, one icon after the label:
+     large   .btn              56px tall, 24px sides, 16px label, 24px icon
+     medium  .btn .btn--md     44px tall, 16px sides, 16px label, 20px icon
+     small   .btn .btn--sm     36px tall, 16px sides, 14px label, 20px icon
+   Corners are 12px; .btn--pill makes them 24px. A variant only names its
+   colours: --btn-fill / -ink / -line at rest, the same with -on for hover
+   and press. The shared states below do the rest, so every button answers
+   the same way: the label eases from medium to semibold, the fill changes.
    -------------------------------------------------------------------------- */
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-2);
-  height: 48px;
-  padding: var(--sp-2) var(--sp-4);
-  border: 1px solid transparent;
+  gap: var(--sp-3);
+  height: 56px;
+  /* 24px sides, less the 1px border the design draws inside them */
+  padding: 0 23px;
+  border: 1px solid var(--btn-line, transparent);
   border-radius: var(--r-md);
+  background: var(--btn-fill);
+  color: var(--btn-ink);
   font-size: var(--fs-body);
-  font-weight: 600;
-  line-height: 1;
+  font-weight: 500;
+  line-height: normal;
   white-space: nowrap;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;   /* the pressed state is the feedback */
   transition:
     background-color var(--dur) var(--ease),
     border-color var(--dur) var(--ease),
     color var(--dur) var(--ease),
+    font-weight var(--dur) var(--ease),
     transform var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease);
+    box-shadow var(--dur) var(--ease),
+    opacity var(--dur) var(--ease-out);
 }
-.btn:hover  { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
-.btn:active { transform: translateY(0); box-shadow: none; }
+.btn--md, .btn--sm { gap: var(--sp-2); padding: 0 15px; }
+.btn--md { height: 44px; }
+.btn--sm { height: 36px; font-size: var(--fs-sm); }
+.btn--pill  { border-radius: var(--r-xl); }
+.btn--block { width: 100%; }
 
-/* Button icons are masked, not <img>, so they always take the button's own
-   text colour. Several exports carry a baked-in fill (star-fall and invoice
-   are white) which made them vanish on light buttons. */
-.btn__icon,
-.pill-btn__icon {
-  display: block;
-  width: 24px; height: 24px;
-  flex: none;
-  color: inherit;          /* the inlined SVG paints with currentColor */
+/* Hover, for a mouse. The lift is --btn-lift (0px where a button stays put). */
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover {
+    background: var(--btn-fill-on);
+    color: var(--btn-ink-on, var(--btn-ink));
+    border-color: var(--btn-line-on, transparent);
+    font-weight: 600;
+    transform: translateY(var(--btn-lift, -4px));
+    box-shadow: var(--btn-shadow-on, var(--shadow-lift));
+  }
+  /* A pointer resting on the bottom edge would be left behind by the lift and
+     drop the hover; this strip keeps hold of it. */
+  .btn:not(:disabled):hover::after { content: ""; position: absolute; inset: 100% 0 -5px; }
+  .btn:not(:disabled):hover .btn__icon--arrow svg,
+  .btn:not(:disabled):hover .btn__icon--next svg { transform: translateX(3px); }
+  .btn:not(:disabled):hover .btn__icon--send svg { transform: translate(2px, -2px); }
 }
-.btn__icon svg,
-.pill-btn__icon svg { width: 100%; height: 100%; display: block; }
-.pill-btn__icon { width: 20px; height: 20px; }
+/* Press: the same colours and weight for a finger, set almost at once so a
+   quick tap shows them. Touch uses .is-pressed (js/main.js), as phones apply
+   :active late or not at all. */
+.btn:not(:disabled):active,
+.btn:not(:disabled).is-pressed {
+  background: var(--btn-fill-on);
+  color: var(--btn-ink-on, var(--btn-ink));
+  border-color: var(--btn-line-on, transparent);
+  font-weight: 600;
+  transform: scale(.98);
+  box-shadow: none;
+  transition-duration: 80ms;
+}
+/* Held (a form not filled in yet): faded rather than grey, so it still reads
+   as the way on. */
+.btn:disabled { opacity: .45; cursor: not-allowed; }
 
-/* Filled charcoal -> brand blue on hover (primary CTA) */
-.btn--primary { background: var(--cta-fill); color: var(--white); }
-.btn--primary:hover { background: var(--cta-fill-hover); }
+/* The label. ::after sets the same words in the hover weight, unseen and with
+   no height, so the width is already right when the text goes bold. */
+.btn__label { display: inline-flex; flex-direction: column; align-items: center; }
+.btn__label::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}
 
-/* White with charcoal text -> charcoal on hover (used on tinted grounds) */
-.btn--inverse { background: var(--white); color: var(--cta-fill); border-color: var(--cta-outline); }
-.btn--inverse:hover { background: var(--cta-fill); color: var(--white); }
+/* Icons are inlined SVG (js/icons.js) painting with currentColor, so they
+   follow the label's colour through every state. */
+.btn__icon { display: block; flex: none; width: 24px; height: 24px; color: inherit; }
+.btn__icon svg { display: block; width: 100%; height: 100%; transition: transform var(--dur) var(--ease-out); }
+.btn--md .btn__icon, .btn--sm .btn__icon { width: 20px; height: 20px; }
+.btn .btn__icon--next { width: 17px; height: 12px; }
 
-/* Outlined secondary — "Get in Touch" / "Call Us" */
+/* The two circles: a half-strength halo around a dot. They blink slowly and
+   together - the halo fades and draws in, the dot dims - and stay lit with
+   reduced motion. Inset 2px / 6px is the guide's drawing at both 24 and 20px. */
+.btn__pulse { position: relative; flex: none; width: 24px; height: 24px; margin-left: -4px; }
+.btn--md .btn__pulse, .btn--sm .btn__pulse { width: 20px; height: 20px; margin-left: 0; }
+.btn__pulse::before,
+.btn__pulse::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  animation: btn-blink-dot 2.4s ease-in-out infinite;
+}
+.btn__pulse::before { inset: 2px; opacity: .5; animation-name: btn-blink-halo; }
+.btn__pulse::after  { inset: 6px; }
+@keyframes btn-blink-halo { 50% { opacity: .06; transform: scale(.7); } }
+@keyframes btn-blink-dot  { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  .btn__pulse::before, .btn__pulse::after { animation: none; }
+  .btn, .btn__icon svg { transition-property: background-color, border-color, color, opacity; }
+  .btn:not(:disabled):hover, .btn:not(:disabled):active, .btn:not(:disabled).is-pressed,
+  .btn:not(:disabled):hover .btn__icon svg { transform: none; }
+}
+
+/* Small buttons are 36px: give a finger the usual 44. */
+@media (hover: none) {
+  .btn--sm::after { content: ""; position: absolute; inset: -4px 0; }
+}
+
+/* Filled charcoal -> brand blue */
+.btn--primary { --btn-fill: var(--cta-fill); --btn-ink: var(--white); --btn-fill-on: var(--cta-fill-hover); }
+
+/* White with charcoal text -> charcoal (the orange banner) */
+.btn--inverse {
+  --btn-fill: var(--white); --btn-ink: var(--cta-fill); --btn-line: var(--cta-outline);
+  --btn-fill-on: var(--cta-fill); --btn-ink-on: var(--white);
+}
+
+/* White with a hairline -> brand blue ("Get in Touch", "Close") */
 .btn--outline {
-  background: var(--white);
-  color: var(--cta-fill);
-  border-color: var(--cta-outline);
+  --btn-fill: var(--white); --btn-ink: var(--cta-fill); --btn-line: var(--cta-outline);
+  --btn-fill-on: var(--brand-1); --btn-ink-on: var(--white); --btn-line-on: var(--brand-1);
 }
-.btn--outline:hover { background: var(--brand-1); color: var(--white); border-color: var(--brand-1); }
 
-/* Solid brand blue — the service hero's "Book Now" (Figma 49:2943) */
-.btn--brand { background: var(--brand-1); color: var(--white); }
-.btn--brand:hover { background: var(--brand-2); }
-.btn__icon--sm { width: 20px; height: 20px; }
+/* White, no line -> brand blue ("Ask Your Doubt") */
+.btn--light { --btn-fill: var(--white); --btn-ink: var(--cta-fill); --btn-fill-on: var(--brand-1); --btn-ink-on: var(--white); }
 
-/* Compact nav button — "Get Quote" (36px) */
-.btn--sm {
-  height: 36px;
-  padding: var(--sp-2) var(--sp-3);
-  font-size: var(--fs-sm);
+/* Solid brand blue ("Book Now", "Other Buildings") */
+.btn--brand { --btn-fill: var(--brand-1); --btn-ink: var(--white); --btn-fill-on: var(--brand-2); }
+
+/* The form's blue: "Next" and "Submit Service Request". */
+.btn--blue {
+  --btn-fill: var(--brand-2); --btn-ink: var(--white); --btn-fill-on: var(--brand-1);
+  --btn-lift: 0px; --btn-shadow-on: none;
+  letter-spacing: .32px;
 }
-.btn--sm .btn__icon { width: 20px; height: 20px; }
 
 /* The nav CTA reads charcoal while the top of the page is on screen and brand
    blue once it is scrolled past. initNavCta() puts .is-hero-view on <body>,
    keyed to each page's first section, so all four pages behave the same way.
    The colour eases on its own - .btn already transitions background-color. */
-.navbar .btn--primary                { background: var(--brand-1); }
-.navbar .btn--primary:hover          { background: var(--brand-2); }
-.is-hero-view .navbar .btn--primary       { background: var(--cta-fill); }
-.is-hero-view .navbar .btn--primary:hover { background: var(--cta-fill-hover); }
-
-/* Full-width blue submit */
-.btn--submit {
-  width: 100%;
-  background: var(--brand-2);
-  color: var(--white);
-  letter-spacing: .5px;
-  text-transform: uppercase;
-  /* + opacity, so the button eases on when the last field is filled */
-  transition:
-    background-color var(--dur) var(--ease),
-    transform var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease),
-    opacity var(--dur) var(--ease-out);
-}
-.btn--submit:hover { background: var(--brand-1); }
-/* Held until every field is filled (js/forms.js). It fades rather than turning
-   grey, so it still reads as the form's action, just not available yet. */
-.btn--submit:disabled,
-.btn--submit:disabled:hover {
-  background: var(--brand-2);
-  opacity: .45;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-/* White on a coloured card — FAQ "Submit Your Query" (Figma 517:1402) */
-.btn--light { height: 44px; background: var(--white); color: var(--cta-fill); }
-.btn--light:hover { background: var(--cta-fill); color: var(--white); }
-
-/* Neutral — modal "Close" */
-.btn--ghost { background: var(--white); color: var(--text-1); border-color: var(--stroke-field); }
-.btn--ghost:hover { background: var(--bg-2); border-color: var(--stroke-1); }
-
-.btn--block { width: 100%; }
+.navbar .btn--primary { --btn-fill: var(--brand-1); --btn-fill-on: var(--brand-2); }
+.is-hero-view .navbar .btn--primary { --btn-fill: var(--cta-fill); --btn-fill-on: var(--cta-fill-hover); }
 
 /* Text link with a real arrow glyph (the old pseudo-element drew only the
    shaft, which read as a stray dash). */
@@ -421,7 +468,7 @@
 .mobile-drawer__section + .mobile-drawer__section { margin-top: var(--sp-6); }
 .mobile-drawer__link {
   display: block; padding: var(--sp-3) 0;
-  font-size: var(--fs-lead); font-weight: 500;
+  font-size: var(--fs-lead); font-weight: 400;
   border-bottom: 1px solid var(--stroke-1);
   transition: color var(--dur) var(--ease), padding-left var(--dur) var(--ease);
 }
@@ -499,18 +546,18 @@
 .service-card__badge svg { width: 18px; height: 18px; }
 
 /* At rest the title sits 28px off the card's foot: the hidden buttons
-   (24px gap + 40px) wait below the edge, and the body rises to show them. */
+   (24px gap + 36px) wait below the edge, and the body rises to show them. */
 .service-card__body {
-  --card-reveal: calc(var(--sp-6) + 40px);
+  --card-reveal: calc(var(--sp-6) + 36px);
   position: absolute; inset: auto 0 0 0;
   padding: 28px;
   transform: translateY(var(--card-reveal));
   transition: transform var(--dur-slow) var(--ease-out);
 }
 .service-card__title {
-  font-size: var(--fs-card);
-  line-height: var(--lh-card);
-  font-weight: 600;
+  font-size: var(--fs-subhead);
+  line-height: 1.3;
+  font-weight: 500;
   color: var(--white);
 }
 .service-card__actions {
@@ -541,21 +588,19 @@
   .service-card__badge { background: var(--white); color: var(--brand-1); }
 }
 
-/* Card actions match the hover variant: 214px filled "Book Now" with the star
-   after the label, 16px gap, then an outlined "Know more". */
-.pill-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  gap: var(--sp-2);
-  height: 40px; padding: 0 var(--sp-3);
-  border-radius: var(--r-md);
-  font-size: var(--fs-sm); font-weight: 600;
-  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+/* Card actions: a filled "Book Now" up to 214px wide, 16px gap, then an
+   outlined "Know more". The card itself lifts on hover, so these stay put. */
+.btn--card {
+  flex: 1 1 auto; max-width: 214px;
+  --btn-fill: var(--white); --btn-ink: var(--brand-2);
+  --btn-fill-on: var(--brand-2); --btn-ink-on: var(--white);
 }
-
-.pill-btn--solid { background: var(--white); color: var(--brand-2); flex: 1 1 auto; max-width: 214px; }
-.pill-btn--solid:hover { background: var(--brand-2); color: var(--white); }
-.pill-btn--outline { border: 1px solid var(--white); color: var(--bg-1); font-weight: 500; flex: none; }
-.pill-btn--outline:hover { background: var(--white); color: var(--text-1); }
+.btn--card-line {
+  flex: none;
+  --btn-fill: transparent; --btn-ink: var(--bg-1); --btn-line: var(--white);
+  --btn-fill-on: var(--white); --btn-ink-on: var(--text-1); --btn-line-on: var(--white);
+}
+.btn--card, .btn--card-line { --btn-lift: 0px; --btn-shadow-on: none; }
 
 /* --------------------------------------------------------------------------
    Building-type card (dark section)
@@ -583,7 +628,7 @@
 }
 .type-card__body { margin: var(--sp-4) 0 var(--sp-6); }
 .type-card__title {
-  font-size: 32px; line-height: normal; font-weight: 500;
+  font-size: var(--fs-subhead); line-height: normal; font-weight: 500;
   letter-spacing: .64px;
   color: var(--white);
 }
@@ -596,7 +641,7 @@
   display: inline-flex; align-items: center; gap: var(--sp-3);
   align-self: flex-start;
   margin-top: auto;
-  font-size: 18px; line-height: normal; font-weight: 500;
+  font-size: var(--fs-lead); line-height: normal; font-weight: 400;
   letter-spacing: .36px;
   color: var(--sector-link);
 }
@@ -646,7 +691,7 @@
 .review-card__star.is-off { filter: grayscale(1); opacity: .35; }
 .review-card__category {
   margin-top: var(--sp-3);
-  font-size: 20px; line-height: 28px; font-weight: 700;
+  font-size: var(--fs-body-title); line-height: 28px; font-weight: 600;
   color: var(--brand-1);
 }
 /* codicon:quote is drawn facing the other way in both frames. */
@@ -666,7 +711,7 @@
   width: 40px; height: 40px; flex: none;
   border-radius: var(--r-sm);
   background: var(--review-avatar);
-  font-size: 18px; font-weight: 500; color: var(--white);
+  font-size: var(--fs-lead); font-weight: 400; color: var(--white);
 }
 .review-card__who { display: flex; flex-direction: column; }
 .review-card__name { font-size: var(--fs-sm); line-height: 21px; font-weight: 500; }
@@ -876,7 +921,7 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   display: grid; place-items: center;
   width: 20px; height: 20px;
   border-radius: var(--r-xs);
-  font-size: 16px; line-height: 1;
+  font-size: var(--fs-body); line-height: 1;
   color: currentColor; opacity: .6;
   transition: opacity var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
@@ -952,8 +997,6 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
    so it adds no row or gap. */
 .form-card--inline [data-storage-note]:empty { position: absolute; }
 .form-card--inline .form-grid { gap: var(--sp-6); margin-top: var(--sp-4); }
-.form-card--inline .btn--submit { margin-top: var(--sp-2); letter-spacing: .32px; }
-.form-card--inline .btn--submit .btn__icon { width: 24px; height: 24px; }
 
 .field--inline .field__label {
   position: absolute; left: 9px; top: 24px; z-index: 2;
@@ -1099,7 +1142,7 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 }
 .sc__title {
   position: absolute; left: 72px; top: 18px; width: 249px;
-  font-size: 20px; font-weight: 600; line-height: normal;
+  font-size: var(--fs-body-title); font-weight: 600; line-height: normal;
   letter-spacing: .4px; color: var(--text-1);
 }
 .sc__sub {
@@ -1162,20 +1205,8 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 }
 .sc__fallback a { color: var(--brand-2); text-decoration: underline; }
 
-.sc__close {
-  display: flex; align-items: center; justify-content: center;
-  width: calc(100% - var(--sp-8)); height: 40px;
-  margin-top: 36px;
-  background: var(--white);
-  border: 1px solid var(--cta-outline);
-  border-radius: var(--r-md);
-  font-size: var(--fs-sm); font-weight: 600; color: var(--cta-fill);
-  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease),
-              border-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease-out);
-}
-.sc__close:active { transform: scale(.98); }
+.sc__close { display: flex; width: calc(100% - var(--sp-8)); margin-top: 36px; --btn-lift: 0px; --btn-shadow-on: none; }
 @media (hover: hover) and (pointer: fine) {
-  .sc__close:hover { background: var(--brand-1); border-color: var(--brand-1); color: var(--white); }
   .sc__ref-id:not(:disabled):hover { background: var(--bg-2); }
   .sc__ref-id:not(:disabled):hover .sc__ref-copy { opacity: 1; }
 }
@@ -1245,7 +1276,7 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 .gt__head { position: relative; margin-top: var(--sp-3); z-index: 2; }
 /* 44 + 4 + 20: the frame's 68px heading block. */
 .gt__title {
-  font-size: 32px; font-weight: 500; line-height: 44px;
+  font-size: var(--fs-subhead); font-weight: 500; line-height: 44px;
   letter-spacing: .64px; color: var(--text-1);
 }
 .gt__sub {
@@ -1336,7 +1367,7 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
    margin, so it lines up with the blurb and the seal beneath it. */
 .footer-brand { display: flex; flex-direction: column; gap: var(--sp-1); }
 .footer-brand__name {
-  font-size: var(--fs-lead); font-weight: 700;   /* 18px per Figma 437:1163 */
+  font-size: var(--fs-lead); font-weight: 400;   /* 18px per Figma 437:1163 */
   letter-spacing: .4px; text-transform: uppercase;
   white-space: nowrap;                 /* company name stays on one line */
 }
@@ -1357,9 +1388,16 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
    heaviest thing in the footer, so it sits at 110 to balance the column. */
 .footer-certs { display: flex; align-items: center; gap: var(--sp-8); margin-top: var(--sp-10); }
 .footer-stamp { width: 110px; flex: none; opacity: .9; }
-.footer-bizsafe { width: 153px; height: auto; flex: none; }
+/* The original bizSAFE STAR art is drawn on white: on the dark footer it
+   sits in a small white frame (86px of logo inside). */
+.footer-bizsafe {
+  width: 110px; height: auto; flex: none;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--white);
+}
 /* 18px per Figma 437:1165 / 1172 / 1180 / 1193. */
-.footer-heading { font-size: var(--fs-lead); line-height: 27px; font-weight: 600; margin-bottom: var(--sp-5); }
+.footer-heading { font-size: var(--fs-lead); line-height: 27px; font-weight: 400; margin-bottom: var(--sp-5); }
 /* One rhythm for both link columns. The design sets Services to a 20px gap,
    but that was tuned for its four placeholder rows - with six real services it
    ran ~95px taller than Quick Links and pulled the footer out of balance. */
@@ -1553,7 +1591,7 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 }
 .intro__tagline span {
   display: block;
-  font-size: 13px; font-weight: 500;
+  font-size: var(--fs-xs); font-weight: 500;
   letter-spacing: 1.6px; white-space: nowrap;
   color: var(--text-2);
   transform: translateY(110%);
@@ -1564,10 +1602,12 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 /* The page half of the parallax. main.js sets .intro-exit while the curtain is
    still fading, so the site rises into place behind it instead of appearing
    after it. Keyed off a class, so with scripting off the page is simply there
-   and nothing animates. */
+   and nothing animates. Fill is backwards only: a finished animation that
+   kept holding its end transform would leave main a containing block for
+   position: fixed, and the hero's pinned skyline would scroll with the page. */
 .intro-exit .site-header,
 .intro-exit main {
-  animation: intro-page-in .8s cubic-bezier(.22, .61, .36, 1) both;
+  animation: intro-page-in .8s cubic-bezier(.22, .61, .36, 1) backwards;
 }
 .intro-exit main { animation-delay: .06s; }
 @keyframes intro-page-in {
@@ -1656,3 +1696,206 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 }
 .to-top.is-shown { opacity: 1; visibility: visible; transform: none; }
 .to-top:hover { background: var(--brand-2); transform: translateY(-3px); }
+
+/* --------------------------------------------------------------------------
+   Stepped enquiry form - contact page and home (Figma 802:2879 · 797:2694
+   · 811:1269). 32px inside the card; the orange bar on the card's top edge
+   grows a third per step; "n/3"; the question; the answers; Back / Next.
+   All three steps share one grid cell, so the card keeps the height of the
+   tallest and nothing below it moves between steps.
+   -------------------------------------------------------------------------- */
+.form-card--steps {
+  position: relative;
+  padding: 32px;
+  border: 1px solid var(--stroke-card);
+  border-radius: 4px;
+  background: var(--white);
+  box-shadow: 0 24px 27px rgba(102, 102, 102, .04), 0 97px 48.5px rgba(102, 102, 102, .03),
+              0 219px 65.5px rgba(102, 102, 102, .02), 0 389px 78px rgba(102, 102, 102, .01);
+}
+.sf { position: relative; }
+.sf__bar { position: absolute; top: -33px; left: 0; right: 0; height: 4px; }
+.sf__fill {
+  display: block; height: 100%;
+  background: var(--steps-orange);
+  transform: scaleX(var(--sf-progress, .3333)); transform-origin: left;
+  transition: transform 650ms var(--ease-out);
+}
+.sf__count { font-size: var(--fs-sm); line-height: 26px; color: var(--text-2); }
+.sf__now { color: var(--steps-orange); }
+
+.sf__stack { display: grid; }
+.sf__step {
+  grid-area: 1 / 1;
+  display: flex; flex-direction: column;
+  min-width: 0;
+  margin: 0; padding: 0; border: 0;
+}
+.sf__title {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-subhead); line-height: 1.25; font-weight: 500;
+  letter-spacing: .64px;
+  color: var(--text-1);
+}
+.sf__title:focus { outline: none; }
+
+/* Step change: the step that leaves fades out quickly while sliding the way
+   it is going; the next one drifts in from the other side a beat later.
+   Interruptible (transitions), and inert keeps the hidden steps out of the
+   tab order (forms.js). */
+.sf__step {
+  opacity: 0; visibility: hidden;
+  transform: translateX(28px);
+  transition: opacity 200ms var(--ease), transform 420ms var(--ease-out), visibility 0s linear 420ms;
+}
+.sf__step.is-before { transform: translateX(-28px); }
+.sf__step.is-current {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity 320ms var(--ease-out) 90ms, transform 560ms var(--ease-out) 40ms, visibility 0s;
+}
+
+/* ---- Answer cards ---- */
+.sf__opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin-top: var(--sp-6);
+}
+.opt {
+  position: relative;
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: 15px;
+  border: 1px solid #e0e5ec;
+  border-radius: var(--r-md);
+  background: var(--white);
+  cursor: pointer;
+  transition: border-color 180ms var(--ease), background-color 180ms var(--ease), transform 160ms var(--ease-out);
+}
+.opt__input { position: absolute; inset: 0; opacity: 0; margin: 0; pointer-events: none; }
+.opt__label {
+  flex: 1; min-width: 0;
+  font-size: var(--fs-body); line-height: normal;
+  letter-spacing: .32px;
+  color: var(--text-1);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.opt__box { position: relative; flex: none; width: 24px; height: 24px; }
+.opt__box img { position: absolute; inset: 0; width: 24px; height: 24px; }
+.opt__on {
+  opacity: 0; transform: scale(.6);
+  transition: opacity 160ms var(--ease-out), transform 220ms var(--ease-out);
+}
+.opt:has(.opt__input:checked) { border-color: var(--steps-orange); background: #fff8f5; }
+.opt:has(.opt__input:checked) .opt__label { font-weight: 600; }
+.opt:has(.opt__input:checked) .opt__on { opacity: 1; transform: none; }
+.opt:has(.opt__input:focus-visible) { outline: 2px solid var(--brand-2); outline-offset: 2px; }
+.opt:active { transform: scale(.985); }
+@media (hover: hover) and (pointer: fine) {
+  .opt:hover:not(:has(.opt__input:checked)) { border-color: #c9d1dc; }
+}
+
+/* ---- Back / Next / Submit ---- */
+.sf__nav {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6);
+  margin-top: auto;
+  padding-top: var(--sp-8);
+}
+.sf__back {
+  padding: 4px 0;
+  border: 0; background: none;
+  font: inherit; font-size: var(--fs-body); font-weight: 500;
+  letter-spacing: .32px;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), font-weight var(--dur) var(--ease);
+}
+/* On the label, as an underline doesn't reach inside its inline-flex box. */
+.sf__back .btn__label { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.sf__back:active, .sf__back.is-pressed { color: var(--text-1); font-weight: 600; }
+@media (hover: hover) and (pointer: fine) {
+  .sf__back:hover { color: var(--text-1); font-weight: 600; }
+}
+.sf__back:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 4px; border-radius: 4px; }
+.sf__submit { flex: 0 1 486px; }
+
+/* ---- Step 3 fields ---- */
+.sf__fields { display: grid; gap: var(--sp-6); margin-top: var(--sp-6); }
+.form-card--steps .field--inline textarea.field__control { height: 124px; padding: 12px 16px 52px; resize: none; }
+.form-card--steps .field--inline .voice-btn { top: auto; bottom: 14px; right: 14px; }
+/* Any counted message box (stepped form, and the one-page test version):
+   Voice Input moves to the bottom corner, leaving the top right to the
+   counter. */
+.field--inline textarea[data-charcount] { height: 124px; padding: 12px 16px 52px; resize: none; }
+.field--inline textarea[data-charcount] ~ .voice-btn { top: auto; bottom: 14px; right: 14px; }
+
+/* The counter sits at the top right, as drawn, and lifts onto the border
+   with the label once the box is in use, so typing never runs under it. */
+.field__count {
+  position: absolute; top: 15px; right: 14px; z-index: 2;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--white);
+  font-size: var(--fs-xs); line-height: 16px; letter-spacing: .24px;
+  color: var(--text-3);
+  pointer-events: none;
+  transition: transform 180ms var(--ease-out), color var(--dur) var(--ease);
+}
+.field--inline:focus-within .field__count,
+.field--inline.is-filled .field__count { transform: translateY(-23px); }
+.field__count.is-low { color: #c8400c; }
+
+.sf__status:empty { display: none; }
+.sf__status { margin-top: var(--sp-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf__step, .sf__step.is-current, .sf__step.is-before { transform: none; }
+  .sf__fill, .opt, .opt__on { transition-duration: 0ms; }
+}
+
+/* --------------------------------------------------------------------------
+   Photo zoom into a service page (initHeroZoom / BCE.heroZoomLand in main.js)
+
+   One fixed layer above everything. Its frame is clipped to the home hero's
+   photo, then opens to the whole screen while the picture inside grows far
+   less, so the frame seems to open over the photo; the page then changes
+   underneath. On the service page the same layer starts full screen, two
+   shutters (frame and inner) close onto the hero band as the picture slides
+   to the hero's own crop, and it fades out onto the hero's dark veil.
+   Only transform, clip-path and opacity animate.
+   -------------------------------------------------------------------------- */
+.zoom-layer {
+  position: fixed; inset: 0; z-index: 9500;
+  overflow: hidden;
+  visibility: visible;        /* shows while the page under it is still held hidden */
+  pointer-events: none;
+}
+.zoom-layer__frame,
+.zoom-layer__inner { position: absolute; inset: 0; overflow: hidden; }
+.zoom-layer__inner { background: var(--bg-dark); }
+.zoom-layer__img {
+  position: absolute; left: 0; top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* First paint of a service page reached by the zoom: the head script sets
+   the photo here so the screen matches the frame the home page ended on,
+   before any script has run. The page itself is held unpainted meanwhile,
+   so the browser keeps showing the home page's last frame (the same photo)
+   until this one can paint - never a blank or half-built page. main.js
+   swaps in the real layer and lets the page show; the delayed steps are
+   only a safety net if it never does. */
+html.zoom-land::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 9500;
+  background: var(--zoom-src, none) 50% 0 / cover no-repeat;
+  pointer-events: none;
+  animation: zoom-land-safety 1ms linear 2500ms forwards;
+}
+html.zoom-land body { visibility: hidden; animation: zoom-land-show 1ms linear 2500ms forwards; }
+@keyframes zoom-land-safety { to { opacity: 0; visibility: hidden; } }
+@keyframes zoom-land-show { to { visibility: visible; } }
+/* The hero's words wait for the photo to settle, then rise in (data-reveal). */
+.js-reveal .service-hero.is-landing [data-reveal],
+.js-reveal .service-hero.is-landing [data-reveal].is-visible { opacity: 0; transform: translateY(32px); }

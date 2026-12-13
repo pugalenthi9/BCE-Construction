@@ -3,180 +3,299 @@
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   Hero (1440 x 925)
+   Hero (Figma 892:2709, 1440 x 698)
+   The company name inside drafting guide lines, the quote, two actions, then
+   a photo beside the compact "step 1" card. 60px to the name, 31px below.
+
+   .hero__scene is the hero as drawn. .hero__canvas lays it out at the
+   design's own 1440 coordinates and, from 1440 to 1920 wide, is zoomed by
+   window / 1440 (--hz, set in the page head and on resize) - the way the
+   Figma prototype scales the frame to the window - so the title, the
+   drawings and the stage keep the design's sizes relative to each other
+   and to the screen edges.
+
+   On desktop the hero also grows a scroll runway (initHeroScene) and the
+   scene sticks where it starts, from the first pixel of scroll: the
+   drawings, the bizSAFE badge and the title stay put while the photo and
+   the card rise to the quote's place, covering the actions on the way; the
+   quote and the actions fade as the card reaches them. Scrolling back
+   reverses it.
+
+   The drawings are Figma's own exports of the two layers (3x, the design's
+   crop and 50% strength baked in as dark ink on transparent, which renders
+   identically over white), at the visible part of each layer's box. Each
+   sits at its design place or lower: low enough that its ground line falls
+   just past the bottom of the visible hero, so the line never shows.
    -------------------------------------------------------------------------- */
-/* The hero fills the first screen so the title AND the top of the image strip
-   land above the fold without scrolling. Slack is absorbed by the gallery's
-   auto top margin, so the strip meets the fold on tall screens and peeks on
-   short ones. svh keeps mobile browser chrome from cutting it off. */
 .hero {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100vh - var(--nav-h) - var(--utility-h));
-  min-height: min(calc(100svh - var(--nav-h) - var(--utility-h)), 920px);
-  padding-top: 48px;
   overflow: hidden;
+  overflow: clip;            /* clips like hidden, but is no scroll container, so the scene can stick */
   background: var(--white);
 }
+.hero__scene { position: relative; }
+/* Pinned from where it starts (main.js sets --hero-pin to the hero's top on
+   the page), so nothing in it moves on the first scroll either. */
+.hero.is-pinned .hero__scene { position: sticky; top: var(--hero-pin, var(--nav-h)); }
+.hero__canvas { position: relative; zoom: var(--hz, 1); padding-block: 60px 31px; }
 
-.hero__banner {
-  position: relative;
-  container-type: inline-size;   /* lets the title size itself off the banner */
-  height: 172px;
-  padding: var(--sp-5) 30px;
-  background: rgba(255, 255, 255, .5);
-  backdrop-filter: blur(1px);
-  border: 1px solid var(--stroke-hero);
-  border-radius: var(--r-xs);
-  overflow: hidden;
+/* Cut where the hero stops being visible (main.js sets its height), and the
+   drawings placed so their ground lines fall just past that edge. */
+.hero__sky { position: absolute; left: 0; right: 0; top: 0; height: 100%; overflow: hidden; z-index: 0; pointer-events: none; }
+.hero__city { position: absolute; top: var(--city-top); max-width: none; height: auto; }
+/* x 0-313 and 1250-1440 of the frame; past 1920 wide they stay on the screen's own edges. */
+.hero__city--left  { --city-top: 164px; left: min(0px, calc(50% - 723px)); width: 316px; }
+.hero__city--right { --city-top: 160px; left: max(calc(100% - 190px), calc(50% + 530px)); width: 190px; }
+
+/* The query container for the title's size (cqi = 1% of the content width). */
+.hero__inner { position: relative; z-index: 1; text-align: center; container-type: inline-size; }
+/* The parts the stage rises over, and the stage itself above them. */
+.hero.is-pinned :is(.hero__brand, .hero__lead, .hero__actions) { will-change: opacity, transform; }
+.hero__stage { position: relative; z-index: 2; }
+
+/* ---- The title block (Figma 892:2716-2772) -------------------------------
+   The name is one line at every desktop width, from the left margin to the
+   right one with "Pte Ltd" closing it: 72px at the design's 1232px, and on
+   anything narrower whatever fills the line (the name is 16.22em wide, the
+   suffix and its space 64px). Guide lines cross just outside its corners, a
+   square on each crossing; bizSAFE STAR stands on the top one. */
+.hero__brand {
+  --guide-x: min(24px, calc(var(--page-margin) * .375));   /* name to the upright lines */
+  --guide-y: 12px;                                         /* name to the level lines */
+  --run-x: min(32px, calc(var(--page-margin) * .375));     /* how far they run past the crossing */
+  --run-y: 24px;
+  position: relative; isolation: isolate;
+  font-size: min(var(--fs-hero), calc((100cqi - 64px) / 16.22));
 }
-
-/* Faint line-art building skylines inside the banner (Figma 139:2641 / 139:2642).
-   These are isolated node renders already clipped to the banner and with the
-   design's 50% opacity baked in, so no extra opacity or mirroring here.
-
-   Exported at 4x (888x688 and 1104x688) for HiDPI screens - the CSS box below
-   is the 1x size. Re-export at scale 4, not 1, or the line art breaks up.
-
-   The left render is cropped past the small foreground cluster so its towers
-   sit flush to the banner's left edge, mirroring the right-hand render. */
-.hero__skyline {
-  position: absolute; top: 0;
-  height: 172px;
+.hero__guide {
+  position: absolute; z-index: -1;
+  inset: calc(var(--guide-y) * -1) calc(var(--guide-x) * -1);
   pointer-events: none;
-  object-fit: cover;
-  object-position: bottom;
-  z-index: 0;
 }
-.hero__skyline--left  { left: 0;  width: 222px; }
-.hero__skyline--right { right: 0; width: 276px; }
+.hero__rule { position: absolute; background: var(--guide-line); }
+.hero__rule--t, .hero__rule--b { left: calc(var(--run-x) * -1); right: calc(var(--run-x) * -1); height: 1px; }
+.hero__rule--l, .hero__rule--r { top: calc(var(--run-y) * -1); bottom: calc(var(--run-y) * -1); width: 1px; }
+.hero__rule--t { top: 0; }
+.hero__rule--b { bottom: -1px; }
+.hero__rule--l { left: 0; }
+.hero__rule--r { right: 0; }
+.hero__node { position: absolute; width: 8px; height: 8px; border-radius: 2px; background: var(--guide-node); }
+.hero__node--tl, .hero__node--bl { left: -4px; }
+.hero__node--tr, .hero__node--br { right: -4px; }
+.hero__node--tl, .hero__node--tr { top: -4px; }
+.hero__node--bl, .hero__node--br { bottom: -4px; }
 
-.hero__certified { position: relative; display: flex; align-items: center; gap: var(--sp-1); z-index: 2; }
-/* bizSAFE STAR mark, 48px tall: the smallest size at which its "STAR" line
-   still reads on a standard (1x) screen. The negative margins keep its layout
-   footprint at the earlier 30px, so the fixed-height banner and the title below
-   don't move. The extra height sits mostly above, which lines the logo's centre
-   up with the tagline's. Below 1280px the banner grows to fit (responsive.css). */
-.hero__certified img { width: auto; height: 48px; margin: -5px 0 -13px; display: block; }
-
-.hero__tagline {
-  position: absolute; top: 28px; left: 50%;
-  transform: translateX(-50%);
-  font-size: var(--fs-body);
-  font-weight: 500;
-  letter-spacing: .32px;
-  color: var(--text-2);
-  white-space: nowrap;
-  z-index: 2;
-}
-
-/* One line, never cropped. Both words scale from a single font-size on the row
-   (em children), and that size is derived from the banner's own width, so the
-   line always fits whatever the gutters are at this breakpoint. The cqi factor
-   carries ~3% headroom because the web Noto Sans metrics differ slightly from
-   Figma's Noto Sans Display. */
-.hero__titles {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: .19em;
-  margin-top: var(--sp-2);
-  font-size: var(--fs-hero);
-  white-space: nowrap;
-  z-index: 2;
-}
-@supports (container-type: inline-size) {
-  .hero__titles { font-size: min(var(--fs-hero), 5.28cqi); }
-}
+/* bizSAFE STAR stands on the top line, which runs on unbroken beneath it. */
+.hero__bizsafe { position: absolute; left: 0; bottom: calc(100% + var(--guide-y) + 2px); width: 59px; height: auto; }
 .hero__title {
-  font-size: 1em;
-  line-height: 1.375;
-  font-weight: 800;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+  font-size: 1em; line-height: 1.278; font-weight: 700;
   letter-spacing: .02em;
-  color: var(--brand-1);
+  color: var(--brand-2);
+  white-space: nowrap; text-align: left;
 }
 .hero__suffix {
-  font-size: .5em;
-  line-height: 1.125;
-  font-weight: 500;
-  letter-spacing: .02em;
+  flex: none;
+  font-size: var(--fs-body); line-height: 24px; font-weight: 500;
+  letter-spacing: .32px;
   color: var(--text-3);
 }
+/* Pointing at the headline deepens the name to the darker primary blue
+   ("Pte Ltd" stays grey). */
+.hero__name { transition: color 200ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .hero__title:hover .hero__name { color: var(--brand-1); }
+}
 
-/* Decorative helmet / tool glyphs scattered across the banner */
-.hero__glyph { position: absolute; opacity: .55; pointer-events: none; z-index: 1; }
-.hero__glyph img { width: 100%; height: 100%; }
+/* The title's reveal: each word rises out of its own mask, one after the
+   other, as the page opens. From then on the scroll moves the same words
+   (initHeroTitle, which uses translate, so the two never meet): they sink
+   back as the hero leaves the screen and rise again on the way up. The mask
+   is a clip-path, which leaves the baselines alone, and it ends on the guide
+   line, so the words seem to come up from behind it. */
+.hw { display: inline-block; white-space: nowrap; clip-path: inset(0 -.1em calc(var(--guide-y) * -1)); }
+@keyframes hero-reveal { from { transform: translateY(140%); } }
+.hw > span { display: inline-block; animation: hero-reveal 1100ms var(--ease-out) calc(150ms + var(--i) * 100ms) backwards; }
 
 .hero__lead {
   max-width: 858px;
-  margin: var(--sp-5) auto 0;
-  font-size: var(--fs-lead);
-  line-height: var(--lh-lead);
+  margin: 28px auto 0;
+  font-size: var(--fs-lead); line-height: 28px;
   letter-spacing: .36px;
-  text-align: center;
   color: var(--text-3);
 }
+.hero__actions { display: flex; justify-content: center; gap: var(--sp-4); margin-top: var(--sp-8); }
 
-.hero__actions {
-  display: flex; justify-content: center; gap: var(--sp-5);
-  margin-top: var(--sp-10);
+.hero__stage {
+  display: flex; justify-content: center; align-items: stretch; gap: var(--sp-4);
+  margin-top: 92px;
+  text-align: left;
 }
+/* Photo and card share one top edge (Figma y 416) and move as one; nothing
+   offsets either of them on scroll. */
+.hero__stage > .quick { flex: 0 1 536px; min-width: 0; }
 
-/* Corner ticks from the design */
-/* The banner reads as a measured frame, and these two squares are its corner
-   handles (as on a design-tool selection). They hang off .hero__frame, which
-   hugs the banner exactly, and are centred on its outer corners, so they stay
-   on the corners at any width or height. They cannot live inside the banner:
-   its overflow: hidden would clip the halves that sit outside the border. */
-.hero__frame { position: relative; }
-.hero__tick {
-  position: absolute; z-index: 3;
-  width: 15px; height: 15px;
-  background: var(--stroke-hero);
+/* ---- The photo reel ------------------------------------------------------
+   Each service's hero photo in turn (initHeroReel): the next swipes in from
+   the right inside the frame while the current one slides out under it and
+   dims. The whole photo is a link to the service on screen; a click grows
+   the picture into that page's hero (initHeroZoom).
+   The picture is the design's crop: top edge on the frame's, 1.4x the
+   frame's height (352px), so the scroll drift lifts it inside the frame
+   without ever showing an edge. The zoom layer carries the entrance settle
+   and the hover push-in, so no two motions share one transform. */
+.hero__photo {
+  position: relative; flex: none;
+  display: block;
+  width: 204px; height: 251px;
+  margin: 0;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  background: var(--bg-dark);
+  isolation: isolate;
+  transition: transform 500ms var(--ease-out), box-shadow 500ms var(--ease-out);
+}
+.hero__photo:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 4px; }
+/* Pressed: it gives a little under the pointer at once, before the zoom. */
+.hero__photo:active { transform: scale(.98); transition-duration: 140ms; }
+.hero__reel { position: absolute; left: 0; right: 0; top: 0; height: 140.25%; }
+.hero__zoom {
+  position: absolute; inset: 0;
+  transform-origin: 50% 60%;
+  transition: transform 900ms var(--ease-out);
+}
+.hero__slide {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; max-width: none;
+  object-fit: cover;
+  visibility: hidden;
+}
+.hero__slide.is-current { visibility: visible; z-index: 1; }
+.hero__slide.is-leaving { visibility: visible; z-index: 0; }
+
+/* ---- The compact step-1 card (Figma 792:1755) ---- */
+.quick {
+  position: relative;
+  display: flex; flex-direction: column;
+  width: 100%; min-height: 251px;
+  padding: 24px;
+  border: 1px solid var(--stroke-1);
+  border-radius: 4px;
+  background: var(--white);
+  box-shadow: 0 24px 27px rgba(102, 102, 102, .04), 0 97px 48.5px rgba(102, 102, 102, .03),
+              0 219px 65.5px rgba(102, 102, 102, .02), 0 389px 78px rgba(102, 102, 102, .01);
+  transition: transform 500ms var(--ease-out), border-color var(--dur) var(--ease);
+}
+/* A deeper shadow waiting on a layer of its own: hover only fades it in. */
+.quick::after {
+  content: ''; position: absolute; inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 28px 56px -18px rgba(17, 17, 20, .16);
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
   pointer-events: none;
 }
-.hero__tick--tl { top: 0;    left: 0;  transform: translate(-50%, -50%); }
-.hero__tick--br { bottom: 0; right: 0; transform: translate(50%, 50%); }
+.quick__bar { position: absolute; top: -1px; left: 24px; right: 24px; height: 4px; }
+.quick__fill {
+  display: block; height: 100%;
+  background: var(--steps-orange);
+  transform: scaleX(.3333); transform-origin: left;
+}
+.quick__head {
+  display: flex; align-items: baseline; gap: var(--sp-3);
+  padding-right: 32px;
+  font-size: var(--fs-xs); line-height: normal; font-weight: 500;
+  letter-spacing: .24px; text-transform: uppercase;
+}
+.quick__count { color: var(--text-3); }
+.quick__now { color: var(--steps-orange); }
+.quick__title { color: var(--text-2); }
+.quick__expand {
+  position: absolute; top: 20px; right: 20px;
+  display: grid; place-items: center;
+  width: 28px; height: 28px;
+  border-radius: var(--r-sm);
+  transition: background-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease-out);
+}
+.quick__expand img { width: 14px; height: 14px; transition: transform var(--dur) var(--ease-out); }
+.quick__expand:active { transform: scale(.92); }
+.quick__expand:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .quick__expand:hover { background: var(--tile-bg); }
+  .quick__expand:hover img { transform: scale(1.15); }
+}
 
-/* Auto-scrolling gallery — full-bleed, bleeds past both edges by design ---- */
-.hero__gallery {
-  margin-top: auto;             /* absorbs slack, pins the strip to the fold */
-  padding-top: var(--sp-16);    /* minimum gap once slack runs out */
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+.quick__chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 23px; }
+.qchip { position: relative; cursor: pointer; }
+.qchip input { position: absolute; inset: 0; opacity: 0; margin: 0; pointer-events: none; }
+.qchip span {
+  display: block;
+  padding: 11px;
+  border: 1px solid var(--stroke-1);
+  border-radius: var(--r-xl);
+  background: var(--white);
+  font-size: var(--fs-sm); line-height: normal;
+  letter-spacing: .28px;
+  color: var(--text-1);
+  transition: border-color 180ms var(--ease), background-color 180ms var(--ease), color 180ms var(--ease),
+              transform 160ms var(--ease-out);
 }
-.hero__track {
-  display: flex;
-  gap: 16px;
-  width: max-content;
-  animation: hero-marquee var(--marquee-duration, 48s) linear infinite;
+.qchip:active span { transform: scale(.96); }
+.qchip input:checked + span { border-color: var(--steps-orange); background: #fff8f5; color: #c8400c; }
+.qchip input:focus-visible + span { outline: 2px solid var(--brand-2); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .qchip:hover input:not(:checked) + span { border-color: #c9d1dc; }
 }
-.hero__gallery:hover .hero__track { animation-play-state: paused; }
 
-.hero__slide {
-  width: 234px; height: 343px;
-  flex: none;
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  background: #f6f6f6;
+/* Next: the medium blue button, bottom right. Held until a service is picked. */
+.quick__next { align-self: flex-end; margin-top: auto; }
+.quick__chips { margin-bottom: 20px; }
+/* The moment Next unlocks, its arrow gives one nudge the way it goes. */
+@keyframes next-ready { 40% { transform: translateX(4px); } }
+.quick__next:not(:disabled) .btn__icon { animation: next-ready 520ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  /* Hover: the photo lifts and pushes in; the card lifts and its shadow
+     deepens. The reel keeps turning underneath. */
+  .hero__photo:hover { transform: translateY(-6px); box-shadow: 0 26px 44px -18px rgba(16, 24, 40, .45); }
+  .hero__photo:hover:active { transform: translateY(-6px) scale(.98); }
+  .hero__photo:hover .hero__zoom { transform: scale(1.06); }
+  .quick:hover { transform: translateY(-4px); border-color: #dfe5ee; }
+  .quick:hover::after { opacity: 1; }
+  .qchip:hover input:not(:checked) + span { background: #f7f9fc; }
 }
-.hero__slide img {
-  width: 100%; height: 100%;
-  object-fit: cover;
-  transition: transform var(--dur-slow) var(--ease-out);
-}
-.hero__slide:hover img { transform: scale(1.08); }
 
-/* Track holds two identical sets; shifting by exactly half loops seamlessly. */
-@keyframes hero-marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(calc(-50% - 8px)); }
+/* ---- Entrance --------------------------------------------------------
+   Each part rises in turn (--in is its place in the order). On a first
+   visit it waits for the intro curtain to start lifting (.intro-exit);
+   on later visits the curtain is skipped and it plays at once. The orange
+   bar then draws itself to step 1 of 3. The photo opens upward out of its
+   frame while its picture settles from 1.15x, and the skyline rises into
+   place behind. Fill is backwards only, so once played the hover lifts
+   (transforms on the same elements) take over. */
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
 }
+@keyframes hero-photo-in {
+  from { opacity: 0; transform: translateY(18px); clip-path: inset(22% 0 0 0 round var(--r-xl)); }
+  to   { opacity: 1; transform: none; clip-path: inset(0 round var(--r-xl)); }
+}
+@keyframes hero-zoom-in { from { transform: scale(1.15); } }
+@keyframes city-in { from { opacity: 0; transform: translateY(40px); } }
+@keyframes quick-fill { from { transform: scaleX(0); } }
+.hero-in { animation: hero-in 800ms var(--ease-out) backwards; animation-delay: calc(100ms + var(--in, 0) * 90ms); }
+.hero__photo.hero-in { animation-name: hero-photo-in; animation-duration: 1000ms; }
+.hero__zoom { animation: hero-zoom-in 1400ms var(--ease-out) 370ms backwards; }
+.hero__city { animation: city-in 1400ms var(--ease-out) 150ms backwards; }
+.quick__fill { animation: quick-fill 900ms var(--ease-out) 850ms both; }
+html:not(.intro-seen):not(.intro-exit) .hero-in,
+html:not(.intro-seen):not(.intro-exit) .hw > span,
+html:not(.intro-seen):not(.intro-exit) .hero__zoom,
+html:not(.intro-seen):not(.intro-exit) .hero__city,
+html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .hero__track { animation: none; }
-  .hero__gallery { overflow-x: auto; }
+  .hero-in, .hw > span, .hero__zoom, .hero__city, .quick__fill, .quick__next:not(:disabled) .btn__icon { animation: none; }
+  .qchip span, .hero__photo, .hero__zoom, .quick, .quick::after { transition: none; }
 }
 
 /* --------------------------------------------------------------------------
@@ -190,8 +309,8 @@
 .steps__title {
   max-width: 490px;
   margin-top: 14px;
-  font-size: 44px; line-height: normal; font-weight: 600;
-  letter-spacing: .88px;
+  font-size: var(--fs-title); line-height: normal; font-weight: 600;
+  letter-spacing: .96px;
   color: var(--text-1);
 }
 
@@ -256,7 +375,7 @@
   transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 .steps__name {
-  font-size: 32px; line-height: 44px; font-weight: 500;
+  font-size: var(--fs-subhead); line-height: 44px; font-weight: 500;
   letter-spacing: .64px;
   color: var(--text-1);
   transform-origin: left center;
@@ -311,79 +430,14 @@
 }
 .ba__lead {
   margin-top: 60px;
-  font-size: var(--fs-lead); line-height: normal;
-  letter-spacing: .36px;
+  font-size: var(--fs-body); line-height: normal;
+  letter-spacing: .32px;
   color: var(--text-2);
 }
-.ba .compare { margin-top: 50px; }   /* 48px under the lead, which sets the row - y=206 in the frame */
-
-/* --------------------------------------------------------------------------
-   Before / After comparison slider
-   -------------------------------------------------------------------------- */
-.compare {
-  position: relative;
-  height: 582px;
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  background: var(--bg-2);
-  user-select: none;
-  touch-action: pan-y;
-  cursor: ew-resize;
-}
-.compare__layer { position: absolute; inset: 0; }
-/* Both photos fill the same full-size frame with the same crop, so their
-   registered windows stay on top of each other at every width. */
-.compare__layer img { width: 100%; height: 100%; object-fit: cover; }
-
-/* The after photo is a full-size layer clipped at the handle, not a narrow
-   box holding a wide image, so it can never be drawn at a different size
-   from the before photo (a stale measured width used to shift it). */
-.compare__layer--after { clip-path: inset(0 calc(100% - var(--compare-pos, 32px)) 0 0); }
-
-.compare__handle {
-  position: absolute; top: 0; bottom: 0;
-  left: var(--compare-pos, 32px);
-  width: 6px;               /* Line 51: a 6px white rule */
-  margin-left: -3px;
-  background: var(--white);
-  box-shadow: 0 0 12px rgba(0, 0, 0, .35);
-  z-index: 3;
-}
-.compare__grip {
-  position: absolute; top: 96px; left: 50%;
-  transform: translateX(-50%);
-  width: 40px; height: 40px;
-  display: grid; place-items: center;
-  background: var(--white);
-  border-radius: var(--r-pill);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .28);
-  cursor: ew-resize;
-  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
-}
-.compare__grip:hover { transform: translateX(-50%) scale(1.12); box-shadow: 0 6px 20px rgba(0, 0, 0, .34); }
-.compare__grip img { width: 22px; height: 22px; }
-
-/* Two badges share one frosted-pill treatment. Each fades in only when its
-   side of the handle is wide enough to hold it, so dragging to the middle
-   shows both and pushing the handle fully right leaves just AFTER. */
-.compare__badge {
-  position: absolute; top: 36px;
-  display: inline-flex; align-items: center;
-  padding: var(--sp-3);
-  background: rgba(255, 255, 255, .25);
-  backdrop-filter: blur(10px);
-  border: 1px solid #f7f7f7;
-  border-radius: 36px;
-  font-size: var(--fs-lead); font-weight: 700; letter-spacing: .36px;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--dur) var(--ease), left var(--dur-fast) linear;
-}
-.compare__badge.is-shown { opacity: 1; }
-
-.compare__badge--after  { left: var(--sp-6); color: var(--brand-1); }
-.compare__badge--before { left: calc(var(--compare-pos, 32px) + 56px); color: var(--badge-before); }
+/* The slider (shared with Recent Work, .ba-slider further down) sits 48px
+   under the lead, which sets the row (y=206 in the frame). 520px tall:
+   582 in Figma 136:2120, lowered at the owner's request. */
+.ba .ba__slider { height: 520px; margin-top: 50px; background: var(--bg-2); }
 
 /* --------------------------------------------------------------------------
    Building types ("Other Buildings & Space" panel)
@@ -420,15 +474,15 @@
   pointer-events: none;
 }
 .other-buildings__icon > img:not(.other-buildings__glow) { position: relative; width: 72px; height: 72px; }
-.other-buildings__title { font-size: 28px; line-height: 38px; font-weight: 600; letter-spacing: .56px; }
+.other-buildings__title { font-size: var(--fs-subhead); line-height: 42px; font-weight: 500; letter-spacing: .64px; }
 .other-buildings__desc {
   margin-top: var(--sp-4); max-width: 804px;
   font-size: var(--fs-body); font-weight: 500; line-height: 28px; letter-spacing: .32px;
   color: rgba(255, 255, 255, .85);
 }
 .other-buildings__cta { margin-top: var(--sp-6); }
-/* 224 x 44 at the design's radius, on the shared brand button. */
-.other-buildings__cta .btn { width: 224px; height: 44px; border-radius: 8px; }
+/* The guide's medium pill, at its drawn width and 12px gap (883:1422). */
+.other-buildings__cta .btn { width: 224px; gap: var(--sp-3); }
 /* Transparent line art - the opaque hero export would show as a grey slab
    against the near-black card.
 
@@ -453,7 +507,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Blue CTA banner (Component 13)
+   Orange CTA banner (Component 13)
    -------------------------------------------------------------------------- */
 /* Figma 149:2829 — 1232 x 419 banner. The photo is a 728px slab anchored at
    x=616 and clipped by the banner, which is why the panel must hide overflow;
@@ -462,12 +516,14 @@
 .cta-banner__inner {
   position: relative;
   height: 419px;
-  padding: 72px 60px;
+  padding: 84px 60px;             /* the copy sits mid-height */
   background: var(--md-orange);   /* brand orange, Nov 2026 - was brand blue */
-  border-radius: var(--r-lg);
+  --cta-round: var(--r-lg);
+  border-radius: var(--cta-round);
   overflow: hidden;
   color: var(--white);
   isolation: isolate;
+  -webkit-tap-highlight-color: transparent;   /* a tap is answered by the grid */
 }
 /* The floor's horizon stays 175px above the banner, and the grid is scaled
    (at its own ratio, so the perspective holds) until its front edge reaches
@@ -486,41 +542,48 @@
   /* The export's lines are pale blue (#7EA3DB), drawn for the old blue
      panel. brightness(0) invert(1) turns them white without touching the
      asset; white reads far stronger on orange than the blue did on blue, so
-     the layer drops to 45% to keep the grid a texture, not a pattern. */
+     the layer drops to 30% to keep the grid a texture, not a pattern. */
   filter: brightness(0) invert(1);
-  opacity: .45;
+  opacity: .3;
   pointer-events: none;
   z-index: 0;
 }
-.cta-banner__copy { position: relative; z-index: 2; max-width: 769px; }
+/* With motion on, initCtaBanner draws the same floor on a canvas instead, so
+   it can move and light up under the pointer. */
+.cta-banner__floor {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.cta-banner.has-floor .cta-banner__grid { display: none; }
+
+.cta-banner__copy { position: relative; z-index: 2; max-width: 800px; }
 /* Supporting line, not a second headline: regular weight, 75% white and well
    under the title's size, so the eye lands on the title first. */
 .cta-banner__eyebrow {
   font-size: var(--fs-lead); font-weight: 400; line-height: 24px; letter-spacing: .36px;
   color: rgba(255, 255, 255, .75);
 }
-/* Tight to the tagline so the two read as one block. The shared title size
-   (not the old 48px) is what lets both lines fit the 738px copy column; on
-   the orange the lead-in is white at 70% - half strength washes out. */
+/* All white, 20px under the tagline. Section Title size from 1440 up, where
+   the longer line (775px at 48px) fits the 800px column clear of the couple;
+   between 1280 and 1440 the photo comes closer, so the size eases to 44px. */
 .cta-banner__title {
-  margin-top: var(--sp-1);
-  font-size: var(--fs-title); line-height: 1.14; font-weight: 600;
-  letter-spacing: .88px;
-  --title-lead: rgba(255, 255, 255, .7);
+  margin-top: var(--sp-5);
+  font-size: min(var(--fs-title), calc(4.4px + 3.1vw)); line-height: 1.14; font-weight: 600;
+  letter-spacing: .96px;
 }
+.cta-line { display: block; }
 .cta-banner__actions { display: flex; gap: var(--sp-5); margin-top: var(--sp-10); }
-.cta-banner__actions .btn { height: 44px; }
 
-/* "Call Us" is the secondary action here: a white outline with a white label
+/* "Get in Touch" is the secondary action here: a white outline with a white label
    and icon (the icon paints with currentColor). Hover adds a faint white fill
    on top of the shared .btn lift. Scoped to the banner so .btn--outline
    elsewhere is untouched. */
 .cta-banner .btn--outline {
-  background: transparent;
-  border-color: var(--white);
-  color: var(--white);
+  --btn-fill: transparent; --btn-ink: var(--white); --btn-line: var(--white);
+  --btn-fill-on: rgba(255, 255, 255, .14); --btn-line-on: var(--white);
 }
-.cta-banner .btn--outline:hover { background: rgba(255, 255, 255, .14); border-color: var(--white); color: var(--white); }
 
 .cta-banner__photo {
   position: absolute; left: 50%; top: 0;
@@ -530,6 +593,56 @@
   z-index: 1;
   pointer-events: none;
 }
+
+/* Entrance - plays each time the banner comes into view (.is-in, set by
+   initCtaBanner). The panel opens out to full width, the couple rise from
+   its foot, then the words come up one by one and the buttons land last.
+   Off screen everything resets at once, with no transition, ready to replay.
+   Without JS, or with reduced motion, .js-reveal is absent and none of this
+   applies. */
+.cta-phrase, .cta-word, .cta-word > span { display: inline-block; }
+/* Masks its word: the padding leaves room for the y and g tails. */
+.cta-word { overflow: hidden; vertical-align: top; padding-bottom: .16em; margin-bottom: -.16em; }
+
+.js-reveal .cta-banner__inner {
+  clip-path: inset(0 round var(--cta-round));
+  transition:
+    clip-path 1000ms var(--ease-out),
+    transform 1000ms var(--ease-out),
+    opacity 320ms var(--ease);
+}
+.js-reveal .cta-banner__floor { transition: opacity 1200ms var(--ease) 200ms; }
+/* The couple's scroll and pointer drift is on `translate`, so it adds to this. */
+.js-reveal .cta-banner__photo {
+  transform-origin: 60% 100%;
+  transition: transform 1200ms var(--ease-out) 180ms, opacity 500ms var(--ease) 180ms;
+  will-change: transform, translate;
+}
+.js-reveal .cta-phrase {
+  transition: transform 700ms var(--ease-out), opacity 500ms var(--ease);
+  transition-delay: calc(260ms + var(--i) * 90ms);
+}
+.js-reveal .cta-word > span {
+  transition: transform 900ms var(--ease-out);
+  transition-delay: calc(380ms + var(--i) * 50ms);
+}
+
+.js-reveal .cta-banner:not(.is-in) .cta-banner__inner {
+  opacity: 0;
+  transform: translateY(56px) scale(.97);
+  clip-path: inset(0 10% round 56px);
+}
+.js-reveal .cta-banner:not(.is-in) .cta-banner__floor { opacity: 0; }
+.js-reveal .cta-banner:not(.is-in) .cta-banner__photo { opacity: 0; transform: translate(48px, 88px) scale(.95); }
+.js-reveal .cta-banner:not(.is-in) .cta-phrase { opacity: 0; transform: translateY(16px); }
+.js-reveal .cta-banner:not(.is-in) .cta-word > span { transform: translateY(118%); }
+.js-reveal .cta-banner:not(.is-in) .btn { opacity: 0; }
+.js-reveal .cta-banner:not(.is-in) :is(.cta-banner__inner, .cta-banner__floor, .cta-banner__photo, .cta-phrase, .cta-word > span) { transition: none; }
+
+/* Keyframes, not a transition: .btn's own transitions are its hover. */
+.js-reveal .cta-banner.is-in .btn { animation: cta-land 700ms var(--ease-out) 820ms backwards; }
+.js-reveal .cta-banner.is-in .btn + .btn { animation-delay: 920ms; }
+@keyframes cta-land { from { opacity: 0; transform: translateY(24px); } }
 
 /* --------------------------------------------------------------------------
    Testimonials - "Our Work Their Words" (Figma 616:2590, 1440 x 616)
@@ -547,8 +660,8 @@
 }
 .reviews__head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-6); }
 .reviews__title {
-  font-size: 44px; line-height: normal; font-weight: 600;
-  letter-spacing: .88px;
+  font-size: var(--fs-title); line-height: normal; font-weight: 600;
+  letter-spacing: .96px;
   color: var(--text-1);
 }
 
@@ -609,120 +722,133 @@
    Contact
    -------------------------------------------------------------------------- */
 .contact { display: grid; grid-template-columns: 480px 1fr; gap: 96px; align-items: start; }
-.contact__heading { font-size: var(--fs-h2); line-height: 60px; font-weight: 700; }
+.contact__heading { font-size: var(--fs-title); line-height: 60px; font-weight: 600; }
 .contact__lead { margin-top: var(--sp-4); max-width: 442px; font-size: var(--fs-body); color: var(--text-2); }
-.contact__subhead { margin-top: var(--sp-12); font-size: var(--fs-lead); font-weight: 600; }
+.contact__subhead { margin-top: var(--sp-12); font-size: var(--fs-lead); font-weight: 400; }
 .contact__list { display: flex; flex-direction: column; gap: var(--sp-4); margin-top: var(--sp-4); }
 .contact__address { display: flex; gap: var(--sp-3); margin-top: var(--sp-4); max-width: 407px; font-size: var(--fs-sm); color: var(--text-2); }
 .contact__qr { margin-top: var(--sp-6); width: 152px; height: 152px; border-radius: var(--r-sm); background: var(--white); padding: var(--sp-2); box-shadow: var(--shadow-card); }
 .contact__qr-note { margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--text-3); }
 
 /* --------------------------------------------------------------------------
-   Contact page - "Connect with us" (Figma "Grid lines" 43:1656)
+   Contact page - "Our Journey Begins Here" (Figma "Grid lines" 797:2452)
+   Two columns, 446 | 658, 128px apart, on the grey ground with the grid
+   rules. Left: the title, then (36px down) the 446 x 404 photo carrying the
+   intro as a quote. Right: the stepped form card, level with the title.
    -------------------------------------------------------------------------- */
 .connect {
   position: relative;
   padding-block: var(--sp-12);
-  background: var(--bg-1);
+  background: #f5f7fa;
 }
 
 /* Background rules come from the shared `has-grid` utility in base.css. */
 
-/* Figma 734:1202. Two columns, 446 | 666, 120px apart:
-     row 1  the title (two lines) | the lead, 40px down;
-     row 2  the 570px photo       | the form card, 38px under the title.
-   The form is the point of the page, so it takes the wider column. */
 .connect__grid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 446fr) minmax(0, 666fr);
-  grid-template-areas: "title lead" "photo form";
-  column-gap: 120px;
-  row-gap: 38px;
+  grid-template-columns: minmax(0, 446fr) minmax(0, 658fr);
+  grid-template-areas: "title form" "photo form";
+  grid-template-rows: auto 1fr;
+  column-gap: 128px;
+  row-gap: 49px;
   align-items: start;
 }
-/* "Our Journey" dark, "Begins Here" in the grey of the design. */
 .connect__title {
   grid-area: title;
-  font-size: 64px; line-height: 80px;
-  font-weight: 600;
+  font-size: var(--fs-headline); line-height: 1.26;
+  font-weight: 700;
   letter-spacing: 1.28px;
   color: var(--text-1);
 }
-.connect__title-tail { display: block; color: var(--text-3); }
-.connect__lead {
-  grid-area: lead;
-  margin-top: 40px;
-  max-width: 664px;
-  font-size: var(--fs-lead); line-height: normal;
-  letter-spacing: .36px;
-  color: var(--text-2);
-}
-/* Once its top is 28px under the navbar the photo holds still and only the
-   form keeps scrolling, until the form ends (sticky within its grid row). */
 .connect__photo {
   grid-area: photo;
-  position: sticky;
-  top: calc(var(--nav-h) + 28px);
-  height: 570px;
+  position: relative;
+  aspect-ratio: 446 / 404;
+  margin: 0;
   border-radius: 19px;
   overflow: hidden;
   background: var(--bg-2);
 }
-/* The design crops the photo from its top-right corner. */
 .connect__photo img {
   width: 100%; height: 100%;
-  object-fit: cover; object-position: right top;
+  object-fit: cover;
   transition: transform var(--dur-slow) var(--ease-out);
 }
+/* The quote: a dark fade up from the foot with a blur that strengthens as
+   the fade does (the mask makes the blur progressive), white text on it. */
+.connect__quote {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 32px 37px;
+  background: linear-gradient(181.4deg, rgba(123, 123, 132, 0) 1.3%, rgba(28, 28, 30, .25) 39.3%,
+                              rgba(28, 28, 30, .9) 76.3%, #1c1c1e 96.2%);
+  -webkit-backdrop-filter: blur(25px);
+          backdrop-filter: blur(25px);
+  -webkit-mask-image: linear-gradient(0deg, #000 42%, rgba(0, 0, 0, .6) 62%, transparent 86%);
+          mask-image: linear-gradient(0deg, #000 42%, rgba(0, 0, 0, .6) 62%, transparent 86%);
+  font-size: var(--fs-lead); line-height: 28px; font-weight: 400;
+  letter-spacing: .36px;
+  color: var(--white);
+}
+.connect__mark { display: block; }
 @media (hover: hover) and (pointer: fine) {
   .connect__photo:hover img { transform: scale(1.04); }
 }
 .connect .form-card { grid-area: form; }
 
 /* --------------------------------------------------------------------------
-   Contact page - "Visit us at our location" (Figma 637:1556)
-   Heading left, lead right; below, a dimmed map with the office marker, a
-   pale-blue card holding the building photo and the visiting details, and
-   working zoom controls.
+   Contact page - "Get in touch with us", phone and email (Figma 908:1425)
+   Title left, lead right. Below, the map (684) and the call / email panel
+   (492) share a row 56px apart; the panel starts 48px lower and ends level
+   with the map's foot. The map is dimmed until the pointer or focus is on
+   it, and the location card points at the office pin.
    -------------------------------------------------------------------------- */
-.visit { padding-block: var(--sp-12) 50px; background: var(--white); }
+.visit { padding-block: var(--sp-12); background: var(--white); }
 .visit__head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 528px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 452px);
   column-gap: var(--sp-8);
   align-items: start;
 }
 .visit__title {
-  font-size: 44px; line-height: 60px;
-  font-weight: 600; letter-spacing: .88px;
+  font-size: var(--fs-title); line-height: normal;
+  font-weight: 600; letter-spacing: .96px;
   color: var(--text-1);
 }
+.visit__title > span { display: block; }
+.visit__title-muted { color: var(--text-3); }
 .visit__lead {
-  margin-top: var(--sp-4);
+  margin-top: 23px;
   font-size: var(--fs-body); line-height: normal;
   letter-spacing: .32px;
   color: var(--text-1);
 }
+.visit__body {
+  display: grid;
+  grid-template-columns: minmax(0, 684fr) minmax(0, 492fr);
+  column-gap: 56px;
+  margin-top: 47px;
+}
 
 /* The contact map (initGoogleMap in main.js) runs in one of two modes:
    - live (a Maps JavaScript API key in site.js): Google's map in
-     .mapview__canvas, with the orange office pin and the details card riding
-     together on it (.mapmark);
-   - embed (no key): Google's keyless map in .mapview__frame. */
+     .mapview__canvas, with the office pin and the card riding on it
+     together (.mapmark);
+   - embed (no key): Google's keyless map in .mapview__frame, with our pin
+     (.mapview__pin) laid over Google's own marker. */
 .mapview {
   --map-h: 624px;
   position: relative;
-  margin-top: 34px;
 }
-/* The clipped map itself; the details card sits beside it in .mapview so it
-   can drop below the map on phones. */
+/* The clipped map itself; the card sits beside it in .mapview so it can
+   drop below the map on smaller screens. */
 .mapview__map {
   position: relative;
   height: var(--map-h);
   border-radius: var(--r-sm);
   overflow: hidden;
-  background: #e8eaed;
+  background: #f6f6f6;
   isolation: isolate;
 }
 /* Embed: always 774px tall, sitting on the box's bottom edge. The embed fits
@@ -738,28 +864,55 @@
 }
 .mapview__canvas { position: absolute; inset: 0; }
 
-/* Live: the pin's tip sits on the office; the card is placed beside it by
-   initGoogleMap - left of the pin, or right when the left runs out of room -
-   and slides up or down to stay inside the map. */
-.mapmark { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+/* The tint (black at 50%) dims the map at rest so the card reads first; it
+   clears while the pointer or keyboard focus is on the map, so the map is
+   plain to read the moment someone reaches for it. Clicks pass through it.
+   In live mode initGoogleMap moves it into Google's lowest pane, under the
+   pin and card (.is-pane). */
+.mapview__tint {
+  position: absolute; inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, .5);
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out);
+}
+.mapview__tint.is-pane { inset: auto; z-index: auto; }
+.mapview:hover .mapview__tint,
+.mapview.is-hovered .mapview__tint,
+.mapview:focus-within .mapview__tint { opacity: 0; }
+
+/* The office pin (Figma 908:1437): a 54px tile in the map's blue with the
+   building in white. The office point sits 5px above the tile's foot, which
+   in the embed lays the tile squarely over Google's own marker. */
+.mapview__pin,
 .mapmark__pin {
-  position: absolute; left: -27px; top: -66px;
   display: grid; place-items: center;
   width: 54px; height: 54px;
   border-radius: 18px;
-  background: var(--steps-orange);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, .28);
+  background: #0650b9;
 }
-/* building.svg is 27 x 23 and stretches if both sides are set. */
-.mapmark__pin img { width: 30px; height: auto; filter: brightness(0) invert(1); }
-.mapmark__pin::after {
-  content: "";
-  position: absolute; left: 50%; bottom: -10px;
-  margin-left: -9px;
-  border: 9px solid transparent; border-bottom: 0;
-  border-top: 12px solid var(--steps-orange);
+.mapview__pin img,
+.mapmark__pin img { width: 32px; height: 32px; }
+/* Embed: placed by initGoogleMap (translate), shown once it is in place.
+   Once someone drags or clicks into the map, Google's view can leave the
+   office and our pin can't follow it there, so it steps aside (.is-exploring)
+   and Google's marker, always underneath, carries on. */
+.mapview__pin {
+  position: absolute; left: 0; top: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out);
 }
+.mapview.is-pinned .mapview__pin { opacity: 1; }
+.mapview.is-exploring .mapview__pin,
+.mapview.is-exploring .mapview__tip { opacity: 0; }
+
+/* Live: the office point is .mapmark; the tile stands on it. */
+.mapmark { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.mapmark__pin { position: absolute; left: -27px; top: -49px; }
 /* A slow ring off the tile says "you are here" without bouncing the pin. */
+.mapview__pin::before,
 .mapmark__pin::before {
   content: "";
   position: absolute; inset: 0;
@@ -767,31 +920,49 @@
   animation: pin-ring 2.6s var(--ease-out) infinite;
 }
 @keyframes pin-ring {
-  0%   { box-shadow: 0 0 0 0 rgba(255, 91, 27, .45); }
-  70%  { box-shadow: 0 0 0 16px rgba(255, 91, 27, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(255, 91, 27, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(6, 80, 185, .45); }
+  70%  { box-shadow: 0 0 0 16px rgba(6, 80, 185, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(6, 80, 185, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .mapview__pin::before,
   .mapmark__pin::before { animation: none; }
 }
 
-/* Details card (Figma 637:1584) - 478 wide, 26px down and 180px in. */
+/* Location card (Figma 908:1453): 422 wide, 38px in and 31px down. Its
+   pointer (908:1566) bridges the 34px to the pin, level with the pin's
+   middle 261.5px down the card. In the embed initGoogleMap nudges the card
+   (translate, up to 10px) so card, pointer and pin stay locked together. */
 .mapview__card {
-  position: absolute; left: 180px; top: 26px;
-  z-index: 2;
-  width: 478px;
-  padding: var(--sp-3) var(--sp-3) var(--sp-6);
+  position: absolute; left: 38px; top: 31px;
+  z-index: 3;
+  width: 422px;
+  padding: var(--sp-3) var(--sp-3) 28px;
   border-radius: var(--r-md);
   background: var(--bg-2);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, .18);
+}
+/* The pointer art is drawn pointing up; turned a quarter it points at the
+   pin, its base tucked 10px under the card's edge. */
+.mapview__tip {
+  position: absolute;
+  left: calc(100% - 11.8px);
+  top: calc(var(--tip-y, 261.5px) - 18.125px);
+  width: 39.4066px; height: 36.25px;
+  max-width: none;
+  transform: rotate(90deg);
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out);
 }
 /* Live map: the card rides on the pin (.mapmark); initGoogleMap sets its
-   offset. It glides only when it changes sides; otherwise it moves with the
-   map exactly. */
-.mapview__card.is-floating { position: absolute; left: 0; top: 0; cursor: default; box-shadow: 0 20px 48px rgba(0, 0, 0, .18); }
+   offset, its side (.is-right: the pin on its left) and --tip-y. It glides
+   only when it changes sides; otherwise it moves with the map exactly. */
+.mapview__card.is-floating { position: absolute; left: 0; top: 0; cursor: default; }
+.mapview__card.is-right .mapview__tip { left: -27.58px; transform: rotate(-90deg); }
 /* Live map where the card can't fit beside the pin: under the map. */
-.mapview__card.is-below { position: static; width: auto; margin-top: var(--sp-4); box-shadow: none; }
+.mapview__card.is-below { position: static; width: auto; margin-top: var(--sp-4); }
+.mapview__card.is-below .mapview__tip { display: none; }
 .mapview__card.is-floating.is-moving { transition: transform 320ms var(--ease-out); }
+
 .mapview__photo {
   position: relative;
   height: 302px;
@@ -799,35 +970,46 @@
   overflow: hidden;
   background: var(--white);
 }
-.mapview__photo img {
+.mapview__photo > img {
   width: 100%; height: 100%;
   object-fit: cover; object-position: center 40%;
   transition: transform 600ms var(--ease-out);
 }
-.mapview__open {
-  position: absolute; left: 50%; bottom: var(--sp-4);
-  display: inline-flex; align-items: center; gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-  background: rgba(255, 255, 255, .75);
-  backdrop-filter: blur(2.5px);
-  font-size: var(--fs-body); font-weight: 600; color: var(--text-1);
-  white-space: nowrap;
-  transform: translateX(-50%);
-  transition: background-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease-out),
-              box-shadow var(--dur) var(--ease);
+/* On the map the photo takes the design's crop (908:1463): 485 x 554 at
+   398 wide, from the left edge, 149px up. */
+@media (min-width: 1024px) {
+  .mapview__card:not(.is-below) .mapview__photo > img {
+    position: absolute; left: 0; top: -149px;
+    width: 121.86%; height: auto; max-width: none;
+    object-fit: fill;
+    transform-origin: 40% 50%;
+  }
 }
-.mapview__open img { width: 24px; height: 24px; }
-.mapview__open-arrow { flex: none; transition: transform var(--dur) var(--ease-out); }
-.mapview__open:active { transform: translateX(-50%) scale(.97); }
-.mapview__open:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
+/* Get Directions (908:1465): white at 75% over the photo, 36px tall and
+   24px off its foot, the label in semibold beside the turn arrow. */
+.mapview__open {
+  --btn-fill: rgba(255, 255, 255, .75);
+  --btn-ink: var(--text-1);
+  --btn-lift: 0px;
+  position: absolute; left: 0; right: 0; bottom: var(--sp-6);
+  width: max-content; height: 36px;
+  margin-inline: auto;
+  gap: var(--sp-2);
+  padding: 0 11px;
+  font-weight: 600;
+  backdrop-filter: blur(2.5px);
+}
+.mapview__dir { width: 20px; height: 20px; flex: none; transition: filter var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+/* The arrow is black art; on the blue hover fill it turns white with the label. */
+.mapview__open:not(:disabled):active .mapview__dir,
+.mapview__open.is-pressed .mapview__dir { filter: invert(1); }
 /* While the visitor's position is being found, the arrow gives way to a
    small spinner. */
 .mapview__open[aria-busy="true"] { cursor: progress; }
-.mapview__open[aria-busy="true"] .mapview__open-arrow { opacity: 0; }
-.mapview__open[aria-busy="true"]::after {
+.mapview__open[aria-busy="true"] .mapview__dir { opacity: 0; }
+.mapview__open[aria-busy="true"]::before {
   content: "";
-  position: absolute; right: var(--sp-3); top: 50%;
+  position: absolute; right: 13px; top: 50%;
   width: 16px; height: 16px; margin-top: -8px;
   border: 2px solid currentColor; border-right-color: transparent;
   border-radius: 50%;
@@ -835,32 +1017,90 @@
 }
 @keyframes dir-spin { to { transform: rotate(360deg); } }
 
-.mapview__rows { display: flex; flex-direction: column; gap: var(--sp-8); margin-top: var(--sp-6); }
-.mapview__row { display: flex; align-items: flex-start; gap: var(--sp-3); }
+/* The place: a 44px white tile with the building, then the caps label over
+   the name; the address hangs under the name. */
+.mapview__place { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-6); }
 .mapview__icon {
   display: grid; place-items: center;
-  width: 48px; height: 48px; flex: none;
+  width: 44px; height: 44px; flex: none;
   border-radius: var(--r-md);
   background: var(--white);
 }
 .mapview__icon img { width: 32px; height: 32px; }
+.mapview__name {
+  display: flex; flex-direction: column; gap: var(--sp-1);
+  font-size: var(--fs-body-title); line-height: normal; font-weight: 500;
+  color: var(--text-1);
+}
 .mapview__label {
-  display: block;
-  font-size: var(--fs-xs); line-height: 28px; font-weight: 500;
+  font-size: var(--fs-xs); line-height: normal; font-weight: 500;
   text-transform: uppercase;
   color: var(--text-3);
 }
-.mapview__value {
-  display: block;
+.mapview__address {
   max-width: 320px;
-  font-size: var(--fs-sm); line-height: 28px; font-weight: 500;
-  color: var(--text-1);
+  margin: var(--sp-2) 0 0 56px;
+  font-size: var(--fs-sm); line-height: 28px;
+  color: var(--text-2);
+}
+
+/* Call and email (Figma 908:1490): a #f2f5fa panel, 32px in, its two rows
+   48px apart and the CTA centred 72px off the foot, over a faint mirrored
+   skyline drawing. The numbers step down from 32px only where the email
+   would no longer fit on one line. */
+.direct {
+  position: relative;
+  display: flex; flex-direction: column;
+  margin-top: var(--sp-12);
+  padding: var(--sp-8) var(--sp-8) 72px;
+  overflow: hidden;
+  background: #f2f5fa;
+  container-type: inline-size;
+}
+.direct__intro {
+  max-width: 390px;
+  font-size: var(--fs-body); line-height: normal;
+  letter-spacing: .32px;
+  color: var(--text-2);
+}
+.direct__list {
+  display: flex; flex-direction: column; gap: var(--sp-12);
+  margin: 37px 0 0; padding: 0;
+  list-style: none;
+}
+.direct__row { display: flex; align-items: center; gap: var(--sp-4); width: max-content; max-width: 100%; color: var(--text-1); }
+.direct__icon { width: 48px; height: 48px; flex: none; transition: transform var(--dur) var(--ease-out); }
+.direct__text { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.direct__label {
+  font-size: var(--fs-xs); line-height: 16px; font-weight: 500;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.direct__value {
+  font-size: max(var(--fs-body-title), min(var(--fs-subhead), calc((100cqi - 66px) / 11.3)));
+  line-height: normal; font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--dur) var(--ease);
+}
+.direct__cta { z-index: 1; align-self: center; margin-top: auto; }
+/* The drawing (908:1570), 218 x 271, stretched and mirrored as in the
+   design. It is stored flattened on white and multiplied in, which draws
+   the same lines at a fraction of the file size. */
+.direct__skyline {
+  position: absolute; right: 0; bottom: -23.92px;
+  width: 218px; height: 270.92px;
+  max-width: none;
+  opacity: .25;
+  mix-blend-mode: multiply;
+  transform: scaleX(-1);
+  pointer-events: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .mapview__photo:hover img { transform: scale(1.05); }
-  .mapview__open:hover { background: var(--white); box-shadow: 0 6px 16px rgba(0, 0, 0, .18); }
-  .mapview__open:hover .mapview__open-arrow { transform: translateX(3px); }
+  .mapview__photo:hover > img { transform: scale(1.05); }
+  .mapview__open:not(:disabled):hover .mapview__dir { filter: invert(1); }
+  .direct__row:hover .direct__value { color: var(--brand-2); }
+  .direct__row:hover .direct__icon { transform: translateX(4px); }
 }
 
 /* --------------------------------------------------------------------------
@@ -912,10 +1152,13 @@
 .service-hero__title {
   padding-left: 20px;
   border-left: 4px solid var(--white);
-  font-size: 72px; line-height: normal; font-weight: 600;
-  letter-spacing: 1.44px;
+  font-size: var(--fs-display); line-height: 1.15; font-weight: 700;
+  letter-spacing: 1.6px;
   color: var(--white);
 }
+/* "Services & Solutions" moves to the second line as one piece, so a
+   two-line title always breaks after the dash (service-page.js). */
+.service-hero__title-rest { display: inline-block; }
 .service-hero__lead {
   max-width: 984px;
   margin-top: var(--sp-6);
@@ -945,7 +1188,7 @@
   -webkit-backdrop-filter: blur(12px) saturate(140%);
           backdrop-filter: blur(12px) saturate(140%);
   color: var(--white);
-  font-size: var(--fs-xs); line-height: 16px; font-weight: 600;
+  font-size: var(--fs-xs); line-height: 16px; font-weight: 500;
   letter-spacing: .24px;
   white-space: nowrap;
   pointer-events: none;
@@ -985,8 +1228,8 @@
 .subsvc__title { white-space: nowrap; }   /* both lines whole on desktop */
 .subsvc__lead {
   margin-top: var(--sp-6);
-  font-size: var(--fs-sm); line-height: 22px;
-  letter-spacing: .28px;
+  font-size: var(--fs-body); line-height: 24px;
+  letter-spacing: .32px;
   color: var(--text-2);
 }
 
@@ -1065,7 +1308,7 @@
   --name-grow: 1.125;
   justify-self: start;
   max-width: calc(100% / var(--name-grow));
-  font-size: 32px; line-height: normal; font-weight: 500;
+  font-size: var(--fs-subhead); line-height: normal; font-weight: 500;
   letter-spacing: .64px;
   color: var(--text-1);
   transform-origin: left center;
@@ -1120,12 +1363,21 @@
 .subsvc__row:active .subsvc__go { transform: rotate(45deg) scale(.92); }
 
 /* Why choose us (Figma 597:1351) -------------------------------------------- */
-.why { padding-block: var(--sp-12) 56px; background: var(--values-bg); }
+/* At least one screen tall under the sticky nav, content centred: scrolled
+   into place, the section has the screen to itself, with no edge of the next
+   section showing beneath it. */
+.why {
+  display: flex; flex-direction: column; justify-content: center;
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100svh - var(--nav-h));
+  padding-block: var(--sp-12) 56px;
+  background: var(--values-bg);
+}
 .why__head { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .why__title {
   margin-top: 14px;
-  font-size: var(--fs-h2); line-height: 52px; font-weight: 600;
-  letter-spacing: .8px;
+  font-size: var(--fs-title); line-height: 60px; font-weight: 600;
+  letter-spacing: .96px;
   color: var(--text-1);
 }
 .why__grid {
@@ -1139,7 +1391,7 @@
 .why__icon img { width: 48px; height: 48px; object-fit: contain; }
 .why__name {
   margin-top: var(--sp-2);
-  font-size: 32px; line-height: normal; font-weight: 500;
+  font-size: var(--fs-subhead); line-height: normal; font-weight: 500;
   letter-spacing: .64px;
   color: var(--text-1);
 }
@@ -1153,8 +1405,11 @@
   .why__item:hover .why__icon { transform: translateY(-4px) rotate(-4deg); }
 }
 
-/* Our recent work (Figma 599:1511, 1440 x 824) ------------------------------ */
-.work { padding-block: var(--sp-12); background: var(--bg-dark); color: var(--white); --title-lead: var(--title-lead-on-dark); }
+/* Our recent work - two layouts drawn for the MD to choose between (Figma
+   756:2243): with photos (869:1293, 1440 x 854) and words only (756:2104,
+   1440 x 692, .work--words). Both share the head: the tag 48px down, the
+   title 48/64, and the jobs well clear of the title (96px; 128px words). */
+.work { padding-block: var(--sp-12) 92px; background: var(--bg-dark); color: var(--white); --title-lead: var(--title-lead-on-dark); }
 .work__head {
   display: grid;
   grid-template-columns: minmax(0, 703fr) minmax(0, 529fr);
@@ -1162,8 +1417,8 @@
 }
 .work__title {
   margin-top: var(--sp-3);
-  font-size: 44px; line-height: normal; font-weight: 600;
-  letter-spacing: .88px;
+  font-size: var(--fs-title); line-height: 64px; font-weight: 600;
+  letter-spacing: .96px;
   color: var(--white);
 }
 /* Each line is its own mask for the entrance; descenders stay inside it. */
@@ -1171,12 +1426,12 @@
 .work__line > span { display: block; }
 .work__lead {
   margin-top: var(--sp-12);
-  font-size: var(--fs-sm); line-height: 28px;
-  letter-spacing: .28px;
+  font-size: var(--fs-body); line-height: 28px;
+  letter-spacing: .32px;
   color: rgba(255, 255, 255, .85);
 }
-
-.work__item { margin-top: var(--sp-12); }
+/* One job, or several one under another (a trade with more than one). */
+.works { display: grid; row-gap: var(--sp-16); margin-top: var(--sp-24); }
 .work__stage {
   display: grid;
   grid-template-columns: 324px minmax(0, 1fr);
@@ -1185,58 +1440,199 @@
 }
 /* The card is 10px shorter than the photo and shares its bottom edge. */
 .work__card-slot { grid-column: 1; grid-row: 1; align-self: end; }
-.work-review {
-  width: 100%;
+/* Review card (Figma 821:1259): 324 wide, stars, the trade in brand blue,
+   the quote, and the customer with their initial in a tile. 430px tall to
+   stay 10px short of the photo (440px, raised from the design's 374 at the
+   owner's request so the photo fills more of the band). */
+.wcard {
+  display: flex; flex-direction: column;
+  height: 430px;
+  margin: 0;
+  padding: var(--sp-6);
+  border: 1px solid var(--review-line);
+  border-radius: 16px;
+  background: var(--bg-1);
+  color: var(--text-1);
+  box-shadow: 0 12px 13.5px rgba(148, 148, 148, .02), 0 49px 24.5px rgba(148, 148, 148, .02), 0 110px 33px rgba(148, 148, 148, .01);
   transition: transform var(--dur-slow) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out);
 }
-.work__media {
-  grid-column: 2; grid-row: 1;
+.wcard__stars { display: flex; gap: var(--sp-1); }
+.wcard__stars img { width: 20px; height: 20px; }
+.wcard__service {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-body-title); line-height: 28px; font-weight: 600;
+  color: var(--brand-1);
+}
+.wcard__quote { width: 24px; height: 24px; margin-top: var(--sp-4); transform: scaleX(-1); }
+/* 16px (the design draws 14) so the review fills the taller card. */
+.wcard__text {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-body); line-height: 28px;
+  color: var(--text-1);
+}
+.wcard__client { display: flex; align-items: center; gap: var(--sp-2); margin-top: auto; padding-top: var(--sp-4); }
+.wcard__avatar {
+  display: grid; place-items: center; flex: none;
+  width: 40px; height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--review-avatar);
+  font-size: var(--fs-lead); font-weight: 400;
+  color: var(--white);
+}
+/* Name over building type, centred on the 40px tile (Figma 866:1510). */
+.wcard__who { display: flex; flex-direction: column; justify-content: center; min-height: 40px; min-width: 0; }
+.wcard__name { font-size: var(--fs-sm); line-height: 21px; font-weight: 500; color: var(--text-1); }
+.wcard__role { font-size: var(--fs-xs); line-height: 18px; color: var(--text-3); }
+/* Before/after slider (Figma 866:1468): 884 x 374, both photos filling the
+   frame with the same crop, so the line crosses one scene. Without JS it
+   rests at the design's split, the line 452px into 884 (51%); service-page.js
+   adds .is-live and moves the clip, line and AFTER chip in px from there. */
+/* The frame (.ba-slider) is shared with the home Before & After. */
+.ba-slider {
   position: relative;
-  height: 374px;
   margin: 0;
   border-radius: 16px;
   overflow: hidden;
   background: var(--bg-dark-soft);
+  isolation: isolate;
+  touch-action: pan-y;               /* vertical swipes still scroll the page */
+  -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.work__zoom { width: 100%; height: 100%; }
-.work__media img {
+.work__media { grid-column: 2; grid-row: 1; height: 440px; }
+.ba__zoom { position: relative; width: 100%; height: 100%; }
+.ba__img {
+  position: absolute; inset: 0;
   width: 100%; height: 100%;
-  object-fit: cover; object-position: center 35%;
-  transform: scale(var(--crop, 1));
-  transition: transform 900ms var(--ease-out);
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
-.work__media img.is-cropped { object-position: 0 0; transform-origin: 0 0; }
-.work__badge {
-  position: absolute; left: var(--sp-6); top: var(--sp-6);
-  padding: var(--sp-2);
-  border-radius: var(--r-xl);
-  background: rgba(28, 28, 30, .75);
-  backdrop-filter: blur(12.5px);
-  font-size: var(--fs-sm); line-height: 28px; font-weight: 600;
+.ba__before {
+  position: absolute; inset: 0;
+  clip-path: inset(0 49% 0 0);
+}
+/* The design lowers the before photo's exposure. */
+.ba__before .ba__img { filter: brightness(.8) saturate(.9); }
+.ba__line {
+  position: absolute; top: 0; bottom: 0; left: calc(51% - 3px);
+  width: 6px;
+  background: var(--bg-1);
+  box-shadow: 0 8px 8px 2px #0964e4;
+  pointer-events: none;
+}
+/* Brightens with the line's speed (service-page.js sets its opacity). */
+.ba__glow {
+  position: absolute; top: 0; bottom: 0; left: -24px; right: -24px;
+  background: linear-gradient(90deg, rgba(9, 100, 228, 0), rgba(9, 100, 228, .55) 50%, rgba(9, 100, 228, 0));
+  opacity: 0;
+}
+.ba__chip {
+  position: absolute; left: 16px; top: 16px;
+  padding: 12px;
+  border: 1px solid #f7f7f7;
+  border-radius: 36px;
+  background: rgba(255, 255, 255, .25);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font-size: var(--fs-sm); line-height: normal; font-weight: 700;
   letter-spacing: .28px; text-transform: uppercase;
-  color: var(--white);
+  color: var(--text-2);
+  pointer-events: none;
+}
+.ba__chip--after { left: calc(51% + 28px); color: var(--brand-1); }
+.ba-slider.is-live .ba__line,
+.ba-slider.is-live .ba__chip--after { left: 0; will-change: transform; }
+.ba-slider.is-live .ba__before { will-change: clip-path; }
+/* Keyboard and screen-reader control: present, focusable, not drawn. The
+   frame shows its focus. */
+.ba__range {
+  position: absolute; width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  opacity: 0;
+}
+.ba-slider:has(.ba__range:focus-visible) { outline: 2px solid var(--white); outline-offset: 4px; }
+.ba .ba-slider:has(.ba__range:focus-visible) { outline-color: var(--brand-1); }
+@media (hover: hover) and (pointer: fine) {
+  .ba-slider { cursor: ew-resize; }
 }
 
-/* 30px under the photo; the section ends 48px below the description. */
-.work__meta {
-  display: flex; justify-content: space-between; gap: var(--sp-4);
-  margin-top: 30px;
-  font-size: var(--fs-sm); line-height: 28px;
-  letter-spacing: .28px; text-transform: uppercase;
-  color: rgba(255, 255, 255, .85);
+/* 32px under the photo: the job on the left, "AREA, SINGAPORE | MON, YEAR"
+   on the right. */
+.work__foot {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4);
+  margin-top: 32px;
 }
 .work__name {
-  margin-top: var(--sp-1);
-  font-size: 32px; line-height: normal; font-weight: 500;
+  font-size: var(--fs-subhead); line-height: normal; font-weight: 500;
   letter-spacing: .64px;
   color: var(--white);
 }
-.work__desc {
-  margin-top: var(--sp-2);
+.work__meta {
+  display: flex; align-items: center; gap: var(--sp-3); flex: none;
   font-size: var(--fs-sm); line-height: 28px;
-  letter-spacing: .28px;
+  letter-spacing: .28px; text-transform: uppercase;
   color: rgba(255, 255, 255, .85);
 }
+.work__sep { width: 1px; height: 17px; background: rgba(255, 255, 255, .5); }
+
+/* Words only (Figma 756:2104) ----------------------------------------------
+   No photos. A 266px column - stars, the trade, the customer, then the
+   month and area at its foot - a 1px rule, and the sub-service with the
+   review set large. The column sits centred on the rule; the rule runs
+   20px past the review top and bottom. */
+/* The owner wants the review to have the screen to itself: once it is
+   scrolled into place, neither the title above nor the next section should
+   show. So the review sits centred in a stage one screen tall under the
+   navbar, and the section ends where the stage ends. The stage's top half
+   is also the gap under the title (159px on a 696px-tall screen, never
+   under 64px). svh, with a vh fallback, so mobile toolbars don't cut it. */
+/* Two classes, so the phone rule .work { padding-bottom: 56px } can't add a band under the stage. */
+.work.work--words { padding-bottom: 0; }
+.work--words .work__tag { border-color: rgba(235, 239, 245, .5); color: rgba(255, 255, 255, .85); }
+.work--words .work__lead { font-size: var(--fs-body); line-height: 28px; letter-spacing: .32px; }
+.work--words .works {
+  margin-top: 0;
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100svh - var(--nav-h));
+  align-content: center;
+  padding-block: var(--sp-16);
+}
+
+.wword { display: flex; align-items: center; }
+.wword__aside {
+  display: flex; flex-direction: column; justify-content: space-between;
+  flex: none; width: 266px; min-height: 286px;
+}
+.wword__top { display: flex; flex-direction: column; gap: var(--sp-3); }
+.wword__stars { display: flex; gap: 5.8px; }
+.wword__stars img { width: 28px; height: 28px; }
+.wword__service { font-size: var(--fs-subhead); line-height: 28px; font-weight: 500; color: var(--white); }
+.wword__client { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-8); }
+.wword__avatar {
+  display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px;
+  border-radius: var(--r-sm);
+  background: #2f2f32;               /* Figma avatar tile on the dark band */
+  font-size: var(--fs-body); line-height: 1; font-weight: 500;
+  color: var(--white);
+}
+.wword__who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* The name is a byline under the trade, not a second heading. */
+.wword__name { font-size: var(--fs-lead); line-height: 24px; font-weight: 400; color: var(--white); }
+.wword__role { font-size: var(--fs-sm); line-height: 21px; font-weight: 500; color: var(--text-3); }
+.wword__meta {
+  display: flex; flex-direction: column; gap: var(--sp-1);
+  font-size: var(--fs-sm); line-height: 28px;
+  letter-spacing: .28px; text-transform: uppercase;
+  color: rgba(255, 255, 255, .85);
+}
+.wword__rule { flex: none; align-self: stretch; width: 1px; margin-left: var(--sp-6); background: rgba(255, 255, 255, .5); }
+.wword__body { flex: 1; min-width: 0; padding: 20px 0 20px var(--sp-12); }
+.wword__job { font-size: var(--fs-lead); line-height: normal; font-weight: 400; letter-spacing: .36px; color: var(--white); }
+.wword__quote { display: block; width: 36px; height: 36px; margin-top: var(--sp-6); transform: scaleX(-1); }
+/* 32px at the owner's request (the frame draws 36); the line height keeps the 1.5 ratio. */
+.wword__text { margin-top: var(--sp-4); font-size: var(--fs-subhead); line-height: 48px; font-weight: 500; color: var(--white); }
 
 /* Entrance - plays each time the section comes into view (.is-in, set by
    initWorkReveal) and resets once the section has fully left the screen.
@@ -1244,22 +1640,19 @@
    every part carries its own delay; the reset is quick, undelayed and
    off-screen. The photo wipes open left to right while its picture settles
    from 1.15x, the title lines rise out of their masks, the card rises into
-   place, and the job details follow. */
+   place, and the job details follow. The wipe is quick and undelayed (700ms)
+   because the slider's first sweep waits for it, and the owner wants that
+   sweep to play while the photo is still scrolling in. */
 .js-reveal .work:not(.is-in) .work__tag,
 .js-reveal .work:not(.is-in) .work__lead,
 .js-reveal .work:not(.is-in) .work__card-slot,
-.js-reveal .work:not(.is-in) .work__badge,
-.js-reveal .work:not(.is-in) .work__meta,
-.js-reveal .work:not(.is-in) .work__name,
-.js-reveal .work:not(.is-in) .work__desc { opacity: 0; }
+.js-reveal .work:not(.is-in) .ba__chip,
+.js-reveal .work:not(.is-in) .work__foot { opacity: 0; }
 .js-reveal .work:not(.is-in) .work__tag,
 .js-reveal .work:not(.is-in) .work__lead,
-.js-reveal .work:not(.is-in) .work__meta,
-.js-reveal .work:not(.is-in) .work__name,
-.js-reveal .work:not(.is-in) .work__desc { transform: translateY(16px); }
+.js-reveal .work:not(.is-in) .work__foot { transform: translateY(16px); }
 .js-reveal .work:not(.is-in) .work__line > span { transform: translateY(105%); }
 .js-reveal .work:not(.is-in) .work__card-slot  { transform: translateY(56px); }
-.js-reveal .work:not(.is-in) .work__badge      { transform: translateY(-8px); }
 .js-reveal .work:not(.is-in) .work__media      { clip-path: inset(0 100% 0 0 round 16px); }
 .js-reveal .work:not(.is-in) .work__zoom       { transform: scale(1.15); }
 
@@ -1267,13 +1660,14 @@
 .js-reveal .work .work__lead,
 .js-reveal .work .work__line > span,
 .js-reveal .work .work__card-slot,
-.js-reveal .work .work__badge,
-.js-reveal .work .work__meta,
-.js-reveal .work .work__name,
-.js-reveal .work .work__desc,
+.js-reveal .work .work__foot,
 .js-reveal .work .work__zoom {
   transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
 }
+/* The chips move by JS transform, so only their fade transitions. The line
+   needs no entrance: it opens parked at the frame's edge, faded out
+   (service-page.js), and the first sweep draws it in. */
+.js-reveal .work .ba__chip { transition: opacity var(--dur) var(--ease-out); }
 .js-reveal .work .work__media {
   clip-path: inset(0 0 0 0 round 16px);
   transition: clip-path var(--dur) var(--ease-out);
@@ -1283,42 +1677,65 @@
 .js-reveal .work.is-in .work__line > span   { transition: transform 900ms var(--ease-out) 80ms; }
 .js-reveal .work.is-in .work__line + .work__line > span { transition-delay: 160ms; }
 .js-reveal .work.is-in .work__lead          { transition: opacity 700ms var(--ease-out) 240ms, transform 700ms var(--ease-out) 240ms; }
-.js-reveal .work.is-in .work__media         { transition: clip-path 1000ms var(--ease-in-out) 200ms; }
-.js-reveal .work.is-in .work__zoom          { transition: transform 1400ms var(--ease-out) 200ms; }
+.js-reveal .work.is-in .work__media         { transition: clip-path 700ms var(--ease-in-out); }
+.js-reveal .work.is-in .work__zoom          { transition: transform 1200ms var(--ease-out); }
 .js-reveal .work.is-in .work__card-slot     { transition: opacity 700ms var(--ease-out) 450ms, transform 900ms var(--ease-out) 450ms; }
-.js-reveal .work.is-in .work__badge         { transition: opacity 500ms var(--ease-out) 900ms, transform 500ms var(--ease-out) 900ms; }
-.js-reveal .work.is-in .work__meta          { transition: opacity 600ms var(--ease-out) 700ms, transform 600ms var(--ease-out) 700ms; }
-.js-reveal .work.is-in .work__name          { transition: opacity 600ms var(--ease-out) 780ms, transform 600ms var(--ease-out) 780ms; }
-.js-reveal .work.is-in .work__desc          { transition: opacity 600ms var(--ease-out) 860ms, transform 600ms var(--ease-out) 860ms; }
+.js-reveal .work.is-in .ba__chip            { transition: opacity 400ms var(--ease-out) 500ms; }
+.js-reveal .work.is-in .work__foot          { transition: opacity 600ms var(--ease-out) 700ms, transform 600ms var(--ease-out) 700ms; }
+
+/* Words only: the rule draws down from the top, the customer's column
+   rises beside it, then the sub-service, quote mark and review follow. */
+.js-reveal .work:not(.is-in) .wword__aside,
+.js-reveal .work:not(.is-in) .wword__job,
+.js-reveal .work:not(.is-in) .wword__quote,
+.js-reveal .work:not(.is-in) .wword__text  { opacity: 0; }
+.js-reveal .work:not(.is-in) .wword__aside { transform: translateY(24px); }
+.js-reveal .work:not(.is-in) .wword__job,
+.js-reveal .work:not(.is-in) .wword__text  { transform: translateY(16px); }
+.js-reveal .work:not(.is-in) .wword__quote { transform: scaleX(-1) translateY(16px); }
+.js-reveal .work:not(.is-in) .wword__rule  { transform: scaleY(0); }
+.wword__rule { transform-origin: top; }
+
+.js-reveal .work .wword__aside,
+.js-reveal .work .wword__job,
+.js-reveal .work .wword__quote,
+.js-reveal .work .wword__text,
+.js-reveal .work .wword__rule {
+  transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+.js-reveal .work.is-in .wword__rule  { transition: transform 900ms var(--ease-in-out) 200ms; }
+.js-reveal .work.is-in .wword__aside { transition: opacity 700ms var(--ease-out) 320ms, transform 900ms var(--ease-out) 320ms; }
+.js-reveal .work.is-in .wword__job   { transition: opacity 600ms var(--ease-out) 440ms, transform 700ms var(--ease-out) 440ms; }
+.js-reveal .work.is-in .wword__quote { transition: opacity 600ms var(--ease-out) 520ms, transform 700ms var(--ease-out) 520ms; }
+.js-reveal .work.is-in .wword__text  { transition: opacity 700ms var(--ease-out) 600ms, transform 900ms var(--ease-out) 600ms; }
 
 /* Reduced motion: main.js never sets .js-reveal, so the section simply sits
    in its rest state - the site-wide rule for scroll reveals. */
 
 /* Hover - pointer devices: the card lifts off the page and drifts while the
-   pointer stays, and the photo eases closer. The badge keeps its colour. */
+   pointer stays on it. Hovering the photos scrubs the slider instead
+   (service-page.js), so the card keeps still then. */
 @media (hover: hover) and (pointer: fine) {
-  .work__item:hover .work-review {
+  .work__card-slot:hover .wcard {
     transform: translateY(-14px);
     box-shadow: 0 28px 48px rgba(0, 0, 0, .38), 0 8px 16px rgba(0, 0, 0, .18);
     animation: work-float 3.4s ease-in-out 420ms infinite;
   }
-  .work__item:hover .work__media img { transform: scale(calc(var(--crop, 1) * 1.05)); }
 }
 @keyframes work-float {
   0%, 100% { transform: translateY(-14px); }
   50%      { transform: translateY(-22px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .work__item:hover .work-review { animation: none; }
-  .work__item:hover .work__media img { transform: scale(var(--crop, 1)); }
+  .work__card-slot:hover .wcard { animation: none; }
 }
 
 /* Other services (Figma 1:2017) --------------------------------------------- */
 .other-svc { padding-top: var(--sp-12); }
 .other-svc .section-head { margin-bottom: 42px; }
 .other-svc__title {
-  font-size: 44px; line-height: 60px; font-weight: 600;
-  letter-spacing: .88px;
+  font-size: var(--fs-title); line-height: 60px; font-weight: 600;
+  letter-spacing: .96px;
   color: var(--text-1);
 }
 
@@ -1328,7 +1745,6 @@
 [data-field="related"] .service-card { height: 396px; }
 [data-field="related"] .service-card__actions { opacity: 1; transform: none; }
 [data-field="related"] .service-card__body { transform: none; }
-[data-field="related"] .pill-btn { height: 36px; }
 
 /* Service feature list ---------------------------------------------------- */
 .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--grid-gap); }
@@ -1341,7 +1757,7 @@
 }
 .feature:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: transparent; }
 .feature__num { font-size: var(--fs-sm); font-weight: 700; color: var(--brand-2); }
-.feature__title { margin-top: var(--sp-3); font-size: var(--fs-lead); font-weight: 600; }
+.feature__title { margin-top: var(--sp-3); font-size: var(--fs-lead); font-weight: 400; }
 .feature__desc { margin-top: var(--sp-2); font-size: var(--fs-sm); line-height: 22px; color: var(--text-2); }
 
 /* --------------------------------------------------------------------------
@@ -1356,8 +1772,8 @@
 }
 .legal-hero__title {
   margin-top: var(--sp-4);
-  font-size: var(--fs-h2); line-height: 1.2; font-weight: 600;
-  letter-spacing: .8px; color: var(--text-1);
+  font-size: var(--fs-title); line-height: 1.2; font-weight: 600;
+  letter-spacing: .96px; color: var(--text-1);
 }
 .legal-hero__meta {
   margin-top: var(--sp-3);
@@ -1368,8 +1784,8 @@
 .legal > p:first-child { font-size: var(--fs-lead); line-height: 30px; color: var(--text-1); }
 .legal h2 {
   margin-top: var(--sp-12); margin-bottom: var(--sp-4);
-  font-size: 22px; line-height: 30px; font-weight: 600;
-  letter-spacing: .3px; color: var(--text-1);
+  font-size: var(--fs-body-title); line-height: 28px; font-weight: 600;
+  letter-spacing: .4px; color: var(--text-1);
 }
 .legal h3 {
   margin-top: var(--sp-6); margin-bottom: var(--sp-2);
@@ -1411,8 +1827,9 @@
    Fact timeline (Figma 697:2998 home, 437:1464 About) - R['facts']
    A rail across the content with a 16px square over each fact; the label
    sits 40px under the rail's top, the figure 24px under the label. Columns
-   start at 0 / 352 / 704 / 1086 of the 1232 frame. --facts-* recolour it on
-   the dark band.
+   start at 0 / 352 / 704 / ~1086 of the 1232 frame. The last column takes
+   its content's width so "Safety Certified" never runs past the rail; the
+   other three share what is left. --facts-* recolour it on the dark band.
    -------------------------------------------------------------------------- */
 .facts {
   --facts-line: #dce0e6;
@@ -1420,7 +1837,7 @@
   --facts-value: var(--brand-2);
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 352fr) minmax(0, 352fr) minmax(0, 382fr) minmax(0, 146fr);
+  grid-template-columns: minmax(0, 352fr) minmax(0, 352fr) minmax(0, 382fr) max-content;
   margin: 0; padding: 0;
   list-style: none;
 }
@@ -1446,11 +1863,12 @@
 }
 .facts__value {
   margin-top: var(--sp-6);
-  font-size: 72px; line-height: normal; font-weight: 600;
+  font-size: var(--fs-hero); line-height: normal; font-weight: 500;
   color: var(--facts-value);
 }
-/* The licence art sits 37px under its label (a 129px block in the frame). */
-.facts__license { width: 153px; max-width: none; height: auto; margin-top: 37px; opacity: .85; }
+/* The licence (the original bizSAFE STAR art, 64px tall) sits 37px under
+   its label (a 129px block in the frame). */
+.facts__license { width: 99px; max-width: none; height: auto; margin-top: 37px; }
 
 .facts--dark {
   --facts-line: #545353;
@@ -1458,12 +1876,18 @@
   --facts-value: #68a2f4;
 }
 .facts--dark .facts__label { font-size: var(--fs-lead); letter-spacing: .36px; }
-.facts--dark .facts__license { opacity: 1; }
+/* On the dark band the art sits in a small white frame, as it is drawn on white. */
+.facts--dark .facts__license {
+  width: 110px; margin-top: 33px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--white);
+}
 
 /* --------------------------------------------------------------------------
-   Home: About (Figma 697:2998, 1440 x 672)
+   Home: About (Figma 792:1807, 1440 x 804) - right under the hero
    -------------------------------------------------------------------------- */
-.about-intro { padding-block: var(--sp-12) 106px; background: var(--bg-1); }
+.about-intro { padding-block: var(--sp-12) 72px; background: #f2f5fa; }
 /* The frame's 32px chip: its stroke sits inside the 8px padding. */
 .about-intro .eyebrow { padding: 7px; line-height: 16px; }
 .about-intro__head {
@@ -1475,39 +1899,75 @@
 .about-intro__title {
   max-width: 902px;
   margin-top: var(--sp-3);
-  font-size: 44px; line-height: 54px; font-weight: 600;
-  letter-spacing: .88px;
+  font-size: var(--fs-title); line-height: 60px; font-weight: 600;
+  letter-spacing: .96px;
   color: var(--text-1);
 }
 .about-intro__lead {
   max-width: 804px;
   margin-top: var(--sp-6);
-  font-size: var(--fs-lead); line-height: 28px; font-weight: 500;
-  letter-spacing: .36px;
+  font-size: var(--fs-body); line-height: 28px; font-weight: 400;
+  letter-spacing: .32px;
   color: var(--text-2);
 }
 .about-intro .facts { margin-top: 96px; }
 
-/* "Discover Our Story" - 100px under the eyebrow's top, flush right. */
-.story-link {
-  display: inline-flex; align-items: center; gap: var(--sp-2);
-  margin-top: 100px;
-  padding: 7px;
-  border: 1px solid #c4c7cc;
-  border-radius: var(--r-md);
+/* "Trusted by Singapore Builders" (Figma 792:1807, top band): the claim,
+   a rule, then the builders' names drifting left on a loop. A rule under
+   the band, 48px clear each side, separates it from the intro. The rail
+   fades at both ends so names enter and leave softly; it pauses while
+   pointed at or focused so a name can be read. */
+.trusted {
+  display: flex; align-items: center;
+  padding-bottom: var(--sp-12);
+  margin-bottom: var(--sp-12);
+  border-bottom: 1px solid #d4deec;
+}
+.trusted__intro {
+  flex: none;
+  display: flex; flex-direction: column; justify-content: center; gap: 7px;
+  width: 314px; min-height: 73px;
+  padding-right: var(--sp-4);
+  margin-right: var(--sp-6);
+  border-right: 1px solid #d3ddeb;
+  text-align: left;
+}
+.trusted__title { font-size: var(--fs-body-title); line-height: normal; font-weight: 600; letter-spacing: .4px; color: var(--text-1); white-space: nowrap; }
+.trusted__note  { font-size: var(--fs-sm); line-height: normal; letter-spacing: .28px; color: var(--text-3); }
+.trusted__rail {
+  flex: 1; min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 90%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 6%, #000 90%, transparent);
+}
+.trusted__rail:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 4px; }
+.trusted__track {
+  display: flex; width: max-content;
+  animation: trusted-loop var(--trusted-duration, 30s) linear infinite;
+}
+.trusted__rail:hover .trusted__track,
+.trusted__rail:focus-within .trusted__track { animation-play-state: paused; }
+.trusted__set { display: flex; gap: var(--sp-3); padding: 0 var(--sp-3) 0 0; margin: 0; list-style: none; }
+.trusted__name {
+  padding: var(--sp-6);
+  border-radius: var(--r-sm);
   background: var(--white);
-  font-size: var(--fs-body); font-weight: 600; line-height: normal;
-  color: var(--cta-fill);
+  font-size: var(--fs-body); line-height: normal;
+  letter-spacing: .32px;
+  color: var(--text-1);
   white-space: nowrap;
-  transition: border-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease-out);
 }
-.story-link img { transform: rotate(-90deg); transition: transform var(--dur) var(--ease-out); }
-.story-link:active { transform: scale(.97); }
-.story-link:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) {
-  .story-link:hover { border-color: var(--cta-fill); }
-  .story-link:hover img { transform: rotate(-90deg) translateY(3px); }
+@keyframes trusted-loop { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .trusted__track { animation: none; }
+  .trusted__set[aria-hidden] { display: none; }
+  .trusted__rail { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
 }
+
+/* "Discover Our Story" (guide 883:1500) - 100px under the eyebrow's top,
+   flush right, on a firmer hairline than the other outline buttons. */
+.about-intro__cta { margin-top: 100px; }
+.about-intro__cta .btn { --btn-line: #c4c7cc; }
 
 /* --------------------------------------------------------------------------
    About page: hero (Figma 665:1421, 1440 x 734)
@@ -1526,7 +1986,7 @@
   position: absolute; left: 0; top: 8px;
   display: flex; align-items: flex-end; gap: 17px;
 }
-.about-hero__badge img { width: 153px; max-width: none; height: auto; flex: none; }
+.about-hero__badge img { width: 99px; max-width: none; height: auto; flex: none; }
 .about-hero__tagline { display: flex; flex-direction: column; line-height: 27px; font-weight: 500; }
 .about-hero__team { font-size: var(--fs-sm); color: var(--text-2); }
 .about-hero__solutions { font-size: var(--fs-body); color: #000; white-space: nowrap; }
@@ -1536,7 +1996,7 @@
   text-indent: 388px;
   /* 64px at the design width; between 1280 and ~1400 it eases down so the
      two lines still fit beside the CTA (the longer second line sets it). */
-  font-size: min(64px, calc((100vw - 500px) / 14.6)); line-height: normal; font-weight: 600;
+  font-size: min(var(--fs-headline), calc((100vw - 500px) / 14.6)); line-height: normal; font-weight: 700;
   letter-spacing: 1.28px;
   color: var(--text-1);
 }
@@ -1574,7 +2034,7 @@
 .md-words__body { margin: var(--sp-1) 0 0; }
 .md-words__quote {
   margin: 0;
-  font-size: 32px; line-height: 44px; font-weight: 500;
+  font-size: var(--fs-subhead); line-height: 44px; font-weight: 500;
   color: var(--white);
 }
 .md-words__by {
@@ -1680,14 +2140,14 @@
 
 .faq__title {
   margin-top: var(--sp-3);
-  font-size: var(--fs-h2); font-weight: 500; line-height: 54px;
+  font-size: var(--fs-title); font-weight: 600; line-height: 60px;
   color: var(--text-1);
   text-wrap: balance;
 }
 
 .faq__lead {
   margin-top: var(--sp-2);
-  font-size: var(--fs-sm); line-height: 27px;
+  font-size: var(--fs-body); line-height: 27px;
   color: var(--text-3);
   text-wrap: pretty;
 }
@@ -1796,36 +2256,25 @@
   background: var(--md-orange);
   color: var(--white);
 }
-.faq-cta__title { font-size: 36px; font-weight: 500; line-height: 49px; }
+.faq-cta__title { font-size: var(--fs-subhead); font-weight: 500; line-height: 44px; }
 .faq-cta__text  { margin-top: var(--sp-3); font-size: var(--fs-sm); line-height: 19px; }
-.faq-cta__btn   { margin-top: var(--sp-8); }
 
 /* Service-page variant (Figma 603:1600): a kicker line, the MD's greeting and
    a white "Ask Your Doubt" pill. */
 .faq-cta__kicker { font-size: var(--fs-sm); line-height: normal; font-weight: 600; }
 .faq-cta--md .faq-cta__title {
   margin-top: var(--sp-2);
-  font-size: 24px; line-height: normal; font-weight: 500;
+  font-size: var(--fs-body-title); line-height: normal; font-weight: 600;
   /* Tracking eased from the design's .48px: web Noto Sans runs wider than the
      Display cut, and this keeps the greeting on one line as designed. */
   letter-spacing: -.25px;
 }
 .faq-cta--md .faq-cta__text { color: rgba(255, 255, 255, .9); }
+/* The guide's medium pill in white, its label at 14px (883:1342). */
 .faq-cta__ask {
-  display: inline-flex; align-items: center; gap: var(--sp-2);
   margin-top: var(--sp-8);
-  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
-  border-radius: var(--r-xl);
-  background: var(--white);
-  font-size: var(--fs-body); line-height: normal; font-weight: 600;
-  color: var(--text-1);
-  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur) var(--ease);
-}
-.faq-cta__ask svg { transition: transform var(--dur) var(--ease-out); }
-.faq-cta__ask:active { transform: scale(.97); }
-@media (hover: hover) and (pointer: fine) {
-  .faq-cta__ask:hover { box-shadow: 0 8px 20px rgba(0, 0, 0, .16); }
-  .faq-cta__ask:hover svg { transform: translateX(3px); }
+  font-size: var(--fs-sm);
+  --btn-lift: 0px; --btn-shadow-on: 0 8px 20px rgba(0, 0, 0, .16);
 }
 
 /* Fewer, gentler: the answers still open, without the slide. */
@@ -1839,9 +2288,10 @@
    Contact Us - home (Figma 750:1234)
    ========================================================================== */
 /* A 1232px tinted panel on white, 96px clear above and below, 48px inside
-   all round. Two independent stacks: left, the title with the contact lines
-   48px under it and the QR below; right, the lead (15px lower than the
-   title) with the form card 42px under it. */
+   all round. Left: the title with its one-line lead right under it (one
+   group, read together), then 48px down the contact lines and the QR.
+   Right: the form card, its top level with the title's, spanning both rows
+   so the left stack never pushes it down. */
 .reach { padding-block: var(--sp-24); }
 .reach__panel {
   position: relative;        /* offsetParent for the columns, which main.js measures */
@@ -1852,13 +2302,18 @@
 .reach__grid {
   display: grid;
   grid-template-columns: minmax(0, 442px) minmax(0, 666px);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "head form" "details form";
   justify-content: space-between;
-  column-gap: 28px;
+  column-gap: 28px; row-gap: var(--sp-12);
   align-items: start;
   padding: var(--sp-12);
 }
-/* #enquiry (the right stack) is where the FAQ button lands: with the panel
-   just pinned, title, lead and the top of the card all in view.
+.reach__col--head    { grid-area: head; }
+.reach__col--form    { grid-area: form; }
+.reach__col--details { grid-area: details; }
+/* #enquiry (the form column) is where the FAQ button lands: with the panel
+   just pinned, the title and the top of the card in view side by side.
    html's scroll-padding (nav + 16) + 56 = nav + the 24px pin gap + the
    panel's 48px top padding. */
 .reach #enquiry { scroll-margin-top: 56px; }
@@ -1872,22 +2327,21 @@
 .reach.is-pinned .reach__col { will-change: transform; }
 
 .reach__title {
-  font-size: var(--fs-h2); font-weight: 600; line-height: 54px; letter-spacing: .8px;
+  font-size: var(--fs-title); font-weight: 600; line-height: 60px; letter-spacing: .96px;
   color: var(--text-1);
 }
 .reach__lead {
-  padding-top: 15px;
-  font-size: var(--fs-lead); line-height: 25px; letter-spacing: .36px;
+  margin-top: var(--sp-4);
+  font-size: var(--fs-body); line-height: 28px; letter-spacing: .32px;
   color: var(--text-2);
+  text-wrap: pretty;
 }
-.reach .form-card { margin-top: 42px; }
 /* Voice Input sits in the bottom corner here (the contact page has it at the
    top), so the text takes the full width and stops clear above it. */
 .reach .field--inline textarea.field__control { padding: 12px 14px 56px; }
 .reach .field--inline .voice-btn { top: auto; bottom: 14px; }
 
 /* A rule under each line, none above the first. */
-.reach__list { margin-top: var(--sp-12); }
 .reach__list li { border-bottom: 1px solid var(--stroke-divider); }
 
 /* 16px above each line, and 16px below it counting the 1px rule - except the

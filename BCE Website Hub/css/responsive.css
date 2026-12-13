@@ -13,18 +13,12 @@
   :root {
     --page-margin: 64px;
     --section-pad-y: 80px;
-    --fs-hero: 48px;  --lh-hero: 62px;
-    --fs-hero-sub: 26px; --lh-hero-sub: 30px;
-    --fs-h2: 40px;    --lh-h2: 50px;
-    --fs-h3: 32px;    --lh-h3: 44px;
-    --fs-card: 30px;  --lh-card: 40px;
+    /* Type scale, step 1 of 3 down from the Figma sizes (72/64/48/32). */
+    --fs-hero: 64px;  --fs-headline: 56px;  --fs-title: 44px;  --fs-subhead: 28px;
   }
 
-  .hero__banner { height: auto; min-height: 150px; padding: var(--sp-4) var(--sp-6); }
-  /* The banner is auto height here, so the logo takes its full 48px instead of
-     overlapping the tighter padding above or the tagline below it. */
-  .hero__certified img { margin: 0; }
-  /* Title stays on one line here - the cqi rule shrinks it to fit the banner. */
+  .hero__city--left  { left: calc(50% - 648px); }   /* box 72px further in than at 1440 */
+  .hero__city--right { left: max(calc(100% - 190px), calc(50% + 390px)); }
 
   .nav-menu { margin-left: var(--sp-6); gap: var(--sp-5); }
   .nav-search { width: 220px; }
@@ -33,28 +27,27 @@
   .contact { grid-template-columns: 380px 1fr; gap: var(--sp-16); }
   /* 1024px leaves ~460px for the form once the panel keeps 32px sides. */
   .reach__grid { grid-template-columns: minmax(0, 340px) minmax(0, 666px); padding-inline: var(--sp-8); }
-  .connect__grid { grid-template-columns: minmax(0, 380fr) minmax(0, 666fr); column-gap: var(--sp-16); }
+  .connect__grid { grid-template-columns: minmax(0, 400fr) minmax(0, 658fr); column-gap: var(--sp-16); }
   /* Sized to its column (64px per 446px in the design), so "Our Journey"
      always holds one line. */
-  .connect__title { font-size: min(56px, calc((100vw - 192px) * .052)); line-height: 1.25; }
-  .connect__photo { height: 520px; }
+  .connect__title { font-size: min(var(--fs-headline), calc((100vw - 192px) * .052)); line-height: 1.25; }
 
   /* Banner keeps the design ratio but scales with the container. */
-  .cta-banner__inner { height: 380px; padding: 56px 44px; }
+  .cta-banner__inner { height: 380px; padding: 64px 44px; }
   .cta-banner__eyebrow { font-size: var(--fs-body); line-height: 24px; }
+  .cta-banner__title { font-size: 36px; }   /* clear of the couple */
   .cta-banner__photo { width: 620px; height: 420px; margin-left: 0; }
 
   .service-hero { min-height: 520px; }
   /* Before & After: a narrower lead keeps the title on one line. */
   .ba__head { grid-template-columns: minmax(0, 1fr) minmax(0, 480px); }
   .service-hero__inner { padding-block: 80px var(--sp-16); }
-  .service-hero__title { font-size: 56px; letter-spacing: 1px; }
+  .service-hero__title { font-size: var(--fs-hero); letter-spacing: 1px; }
 
   /* Service page: the name column narrows with the container; the timeline
      and work stage tighten their gutters. */
   /* Title over lead from here, so the title keeps the full width. */
   .subsvc__head { grid-template-columns: 1fr; row-gap: var(--sp-4); }
-  .subsvc__title { font-size: 40px; }
   .subsvc__title { white-space: normal; }
   .subsvc__lead { margin-top: 0; }
   .subsvc__row { grid-template-columns: 41px minmax(0, 480px) minmax(0, 1fr) 32px; }
@@ -62,12 +55,17 @@
      bizSAFE line moves above the title and the CTA follows it. */
   .about-hero__head { grid-template-columns: 1fr; }
   .about-hero__badge { position: static; margin-bottom: var(--sp-4); }
-  .about-hero__title { text-indent: 0; font-size: 56px; }
+  .about-hero__title { text-indent: 0; font-size: var(--fs-headline); }
   .about-hero__cta { justify-self: start; margin: var(--sp-6) 0 0; }
   .steps__body { column-gap: 72px; }
-  .why__name { font-size: 28px; }
   .work__stage { grid-template-columns: 300px minmax(0, 1fr); }
-  .mapview__card { left: var(--sp-8); }
+  /* Words only: the review steps down a size so lines stay a readable length. */
+  .wword__text { line-height: 42px; }
+  /* Location: the call / email panel moves under the map, which keeps the
+     full width so the card still fits on it beside the pin. */
+  .visit__body { grid-template-columns: 1fr; row-gap: var(--sp-6); }
+  .direct { margin-top: 0; padding-bottom: var(--sp-8); }
+  .direct__cta { align-self: flex-start; margin-top: var(--sp-10); }
   .footer-grid { grid-template-columns: 1.4fr .8fr .8fr 1.2fr; gap: var(--sp-8); }
   /* Narrower column: shrink the name rather than let nowrap overflow. */
   .footer-brand__name { font-size: var(--fs-body); }
@@ -77,19 +75,26 @@
 /* --------------------------------------------------------------------------
    Tablet  (768 – 1023)
    -------------------------------------------------------------------------- */
+/* Three cards to a row on a small laptop: the pair of buttons needs the room. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .service-card__body { padding: var(--sp-5); }
+  .service-card__badge { top: var(--sp-5); right: var(--sp-5); }
+  .service-card__actions { gap: var(--sp-2); }
+  .service-card .btn--sm { padding-inline: 11px; }
+}
+
 @media (max-width: 1023px) {
   :root {
     --page-margin: 40px;
     --section-pad-y: 64px;
     --grid-gap: 24px;
-    --fs-hero: 40px;  --lh-hero: 52px;
-    --fs-h2: 34px;    --lh-h2: 44px;
-    --fs-title: 36px;
+    /* Type scale, step 2. */
+    --fs-hero: 52px;  --fs-headline: 48px;  --fs-title: 36px;
   }
 
   /* Two card columns of ~330px: the card titles drop to 26px so
      "High-Rise & Mixed-Use" stays on one line. */
-  .type-card__title { font-size: 26px; letter-spacing: .5px; }
+  .type-card__title { font-size: var(--fs-subhead); letter-spacing: .5px; }
 
   /* Columns stack here, so sideways reveals would push full-width blocks 32px
      past the screen edge (iOS lets the page pan into that). Rise instead. */
@@ -108,26 +113,14 @@
   .utility-bar__inner { justify-content: center; }
   .utility-bar__contacts { gap: var(--sp-4); }
 
-  .hero { padding-top: var(--sp-8); }
-  /* relative, not static: it must keep its z-index to sit above the skylines. */
-  .hero__tagline { position: relative; top: auto; left: auto; transform: none; text-align: center; white-space: normal; margin-bottom: var(--sp-2); }
-  .hero__titles { justify-content: center; text-align: center; flex-wrap: nowrap; }
-  .hero__certified { justify-content: center; }
-  .hero__banner { text-align: center; }
-  /* Skylines stay, sized to the banner: anchored to the bottom corners, as
-     tall as the banner up to the design's 172px (so the taller phone banner
-     is not filled edge to edge), each capped at 38% of the width so the pair
-     never meets behind the title. Past the cap they crop from the inner edge,
-     keeping the outer towers whole. */
-  .hero__skyline {
-    top: auto; bottom: 0;
-    height: min(100%, 172px); width: auto; max-width: 38%;
-    /* The renders were exported with the banner's top border baked into
-       their top edge. Here they sit lower than the border, so trim it. */
-    clip-path: inset(2px 0 0 0);
-  }
-  .hero__skyline--left  { left: 0;  object-position: left bottom; }
-  .hero__skyline--right { right: 0; object-position: right bottom; }
+  /* Hero: the title keeps one line down to here; the drawings tuck in. */
+  .hero__canvas { padding-block: 60px var(--sp-10); }
+  .hero__city--left  { left: calc(50% - 508px); --city-top: 220px; }
+  .hero__city--right { left: calc(50% + 330px); --city-top: 220px; }
+
+  /* Stepped form: tighter card padding on tablets. */
+  .form-card--steps { padding: var(--sp-6); }
+  .sf__bar { top: -25px; }
 
   /* Two-up grids */
   .grid-3,
@@ -135,7 +128,6 @@
   .works-grid { grid-template-columns: repeat(2, 1fr); }
   /* Testimonials: the strip starts at the content edge once the design's
      1440 offset no longer applies. */
-  .reviews__title { font-size: 40px; }
   .reviews.is-marquee .reviews__track { margin-left: var(--page-margin); }
 
   /* Bento collapses to two columns; the third column's cards follow on. */
@@ -145,7 +137,7 @@
   /* How it works: photo above, timeline below. */
   .steps__body { grid-template-columns: 1fr; row-gap: var(--sp-10); }
   .steps__photo { height: 380px; }
-  .steps__title { font-size: 36px; max-width: none; }
+  .steps__title { max-width: none; }
 
   /* About: facts pair up, each pair on its own rail. */
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-12) var(--sp-6); }
@@ -155,67 +147,68 @@
     height: 1px; background: var(--facts-line);
   }
   .facts__item:nth-child(2n)::after { right: 0; }
-  .facts__value { font-size: 56px; }
   .about-intro { padding-bottom: var(--sp-16); }
   .about-intro__head { grid-template-columns: 1fr; }
-  .about-intro__title { font-size: 36px; line-height: 46px; }
+  .about-intro__title { line-height: 46px; }
   .about-intro .facts { margin-top: 64px; }
-  .story-link { justify-self: start; margin-top: var(--sp-6); }
-  .about-hero__title { font-size: 48px; }
+  .about-intro__cta { margin-top: var(--sp-6); }
   .about-hero__photos { margin-top: var(--sp-10); }
   .about-hero__photo { height: 320px; }
   .md-words { padding-top: 64px; }
-  .md-words__quote { font-size: 26px; }
   .md-words .facts { margin-top: 64px; }
 
   .contact { grid-template-columns: 1fr; gap: var(--sp-12); }
   /* Stacked: no pinning below 1024 (see initReachScene), so the panel is
-     just a card and the form follows the details. */
+     just a card: title and lead, the form straight after, then the details. */
   .reach { padding-block: var(--sp-16); }
-  .reach__grid { grid-template-columns: 1fr; row-gap: var(--sp-12); padding: var(--sp-10) var(--sp-8); }
-  .reach__list { margin-top: var(--sp-8); }
-  .reach__lead { padding-top: 0; }
-  .reach .form-card { margin-top: var(--sp-6); }
-  /* Nothing pins here, so the jump just lands on the lead. */
+  .reach__grid {
+    grid-template-columns: 1fr; grid-template-rows: none;
+    grid-template-areas: "head" "form" "details";
+    row-gap: var(--sp-8); padding: var(--sp-10) var(--sp-8);
+  }
+  /* Nothing pins here, so the jump just lands on the card. */
   .reach #enquiry { scroll-margin-top: 0; }
   .faq { --bld-s: .8; }
   .location { grid-template-columns: 1fr; gap: var(--sp-10); }
 
+  /* Stacked: the title, the form (the point of the page), then the photo
+     with its quote. */
   .connect__grid {
     grid-template-columns: 1fr;
-    grid-template-areas: "title" "lead" "form" "photo";
+    grid-template-areas: "title" "form" "photo";
+    grid-template-rows: none;
     row-gap: var(--sp-8);
   }
-  .connect__title { font-size: 48px; line-height: 60px; }
-  .connect__lead { margin-top: calc(var(--sp-4) * -1); max-width: none; }
-  .connect__photo { position: static; height: 380px; }   /* stacked: nothing to hold beside */
-  .visit__title { font-size: 34px; line-height: 44px; }
+  .connect__title { font-size: var(--fs-headline); line-height: 60px; }
+  .connect__photo { aspect-ratio: auto; height: 380px; }
+  .visit__title { line-height: 44px; }
   .visit__head { grid-template-columns: 1fr; row-gap: var(--sp-3); }
   .visit__lead { margin-top: 0; }
+  .visit__body { margin-top: var(--sp-8); }
   .mapview { --map-h: 480px; }
-  /* The card moves under the map, clear of Google's layer switch; the live
-     map still floats it on the pin where it fits (initGoogleMap). */
-  .mapview__card { position: static; width: auto; margin-top: var(--sp-4); padding-bottom: var(--sp-4); box-shadow: none; }
+  /* The card moves under the map, clear of Google's layer switch, and its
+     pointer goes; the live map still floats it on the pin where it fits
+     (initGoogleMap). The pin then sits mid-map. */
+  .mapview__card { position: static; width: auto; margin-top: var(--sp-4); }
+  .mapview__card:not(.is-floating) .mapview__tip { display: none; }
   .mapview__photo { height: 190px; }
-  .mapview__rows { gap: var(--sp-4); margin-top: var(--sp-4); }
 
-  .compare { height: 420px; }
   /* Before & After: lead under the title. */
   .ba__head { grid-template-columns: 1fr; }
   .ba__lead { margin-top: var(--sp-4); }
-  .ba .compare { margin-top: var(--sp-10); }
+  .ba .ba__slider { height: 380px; margin-top: var(--sp-10); }
 
   /* Photo drops out below the banner's two-column width; copy takes the panel. */
   .cta-banner__inner { height: auto; padding: var(--sp-10); }
   .cta-banner__copy { max-width: 100%; }
   .cta-banner__photo { display: none; }
-  .cta-banner__title { line-height: 1.2; }
+  .cta-banner__title { margin-top: var(--sp-4); font-size: var(--fs-title); line-height: 1.2; }
   .cta-banner__eyebrow { font-size: var(--fs-sm); line-height: 22px; }
 
   .service-hero { min-height: 440px; }
   .service-hero__inner { padding-block: 64px var(--sp-12); }
   .service-hero__lead { text-align: left; }
-  .service-hero__title { font-size: 44px; letter-spacing: .8px; }
+  .service-hero__title { font-size: var(--fs-hero); letter-spacing: .8px; }
 
   /* Sub-services: number, then name over description, arrow on the right. */
   .subsvc__head { grid-template-columns: 1fr; row-gap: var(--sp-4); }
@@ -228,7 +221,7 @@
   }
   .subsvc__group--commercial { margin-top: 80px; }
   .subsvc__num  { grid-column: 1; grid-row: 1; align-self: start; padding-top: 10px; }
-  .subsvc__name { grid-column: 2; grid-row: 1; font-size: 28px; }
+  .subsvc__name { grid-column: 2; grid-row: 1; font-size: var(--fs-subhead); }
   .subsvc__desc { grid-column: 2; grid-row: 2; padding: 0 var(--sp-4) 0 0; }
   .subsvc__go   { grid-column: 3; grid-row: 1 / span 2; }
 
@@ -245,7 +238,23 @@
     width: min(100% - 48px, 360px);
     margin: -72px 0 0 var(--sp-6);
   }
-  .work-review { min-height: 0; }
+  .wcard { height: auto; min-height: 0; }
+  .work__foot { margin-top: var(--sp-6); }
+  .works { margin-top: var(--sp-16); }
+  /* Words only: the customer runs across the top, the rule turns
+     horizontal, and the review sits under it. */
+  .wword { flex-direction: column; align-items: stretch; }
+  .wword__aside {
+    width: auto; min-height: 0;
+    flex-direction: row; flex-wrap: wrap; align-items: flex-end;
+    gap: var(--sp-6) var(--sp-10);
+  }
+  .wword__client { margin-top: 0; }
+  .wword__meta { margin-left: auto; text-align: right; }
+  .wword__rule { width: auto; height: 1px; margin: var(--sp-8) 0 0; transform-origin: left; }
+  .js-reveal .work:not(.is-in) .wword__rule { transform: scaleX(0); }
+  .wword__body { padding: var(--sp-8) 0 0; }
+  .wword__text { font-size: var(--fs-subhead); line-height: 42px; }
 
   .other-buildings { flex-direction: column; align-items: flex-start; gap: var(--sp-6); }
 
@@ -264,13 +273,9 @@
     --page-margin: 20px;
     --section-pad-y: 48px;
     --grid-gap: 16px;
-    --fs-hero: 30px;  --lh-hero: 40px;  --ls-hero: .5px;
-    --fs-hero-sub: 18px; --lh-hero-sub: 24px;
-    --fs-h2: 26px;    --lh-h2: 34px;
-    --fs-title: 30px;
-    --fs-h3: 24px;    --lh-h3: 32px;
-    --fs-card: 24px;  --lh-card: 32px;
-    --fs-stat: 30px;
+    /* Type scale, step 3 (phones). Body sizes 16/14/12 hold. */
+    --fs-hero: 36px;  --fs-headline: 32px;  --fs-title: 28px;  --fs-subhead: 22px;
+    --fs-body-title: 18px;
     --fs-lead: 16px;  --lh-lead: 24px;
     --nav-h: 64px;
   }
@@ -280,50 +285,82 @@
 
   .brand__mark { width: 44px; height: 42px; }
 
-  .hero__lead { margin-top: var(--sp-4); }
-  .hero__actions { flex-direction: column; align-items: stretch; margin-top: var(--sp-6); }
+  /* Hero at phone width: the name wraps (it would shrink past readability
+     on one line) and centres in its guide lines, bizSAFE on the top one and
+     the suffix under it; the actions stack, and the photo gives the quick
+     card the full width. The drawings rise from behind the card, either side
+     of the 96px above it (initHeroScene places them). */
+  .hero__canvas { padding-block: 60px var(--sp-10); }
+  .hero__sky { -webkit-mask-image: linear-gradient(to top, transparent, #000 32px); mask-image: linear-gradient(to top, transparent, #000 32px); }
+  .hero__city--left  { --city-rise: 104px; left: -6px; width: 190px; }
+  .hero__city--right { --city-rise: 156px; left: auto; right: -14px; width: 126px; }
+  .hero__brand { --run-y: 14px; font-size: clamp(32px, 9.4vw, 42px); padding: var(--sp-2) 0 0; }
+  .hero__bizsafe { left: 50%; width: 52px; margin-left: -26px; }
+  .hero__title { display: block; line-height: 1.15; letter-spacing: .005em; white-space: normal; text-align: center; text-wrap: balance; }
+  .hero__suffix { display: block; margin: var(--sp-2) 0 0; font-size: var(--fs-sm); line-height: 20px; }
+  .hero__lead { margin-top: var(--sp-8); font-size: var(--fs-body); line-height: 26px; text-wrap: pretty; }
+  .hero__actions { flex-direction: column; align-items: stretch; gap: var(--sp-3); margin-top: var(--sp-6); }
   .hero__actions .btn { width: 100%; }
-  .hero__glyph { display: none; }
-  .hero__slide { width: 170px; height: 250px; }
+  .hero__stage { margin-top: var(--sp-24); }
+  .hero__photo { display: none; }
+  .hero__stage > .quick { flex: 1 1 auto; }
+  .quick { min-height: 0; padding: var(--sp-5); }
+  .quick__bar { left: var(--sp-5); right: var(--sp-5); }
+  .quick__head { flex-direction: column; gap: var(--sp-1); }
+  .quick__chips { gap: var(--sp-2); }
 
-  /* Below tablet a single line would shrink the name past readability, so the
-     row is allowed to wrap here - the only breakpoint where it does. */
-  .hero__titles { flex-wrap: wrap; white-space: normal; font-size: var(--fs-hero); }
-  .hero__title { white-space: normal; }
+  /* Stepped form at phone width: one column of cards, smaller question,
+     the submit takes the room beside Back. */
+  .form-card--steps { padding: var(--sp-5); }
+  .sf__bar { top: -21px; }
+  .sf__title { font-size: var(--fs-subhead); letter-spacing: .3px; }
+  .sf__opts { grid-template-columns: 1fr; }
+  .opt { padding: 13px 14px; }
+  .sf__nav { padding-top: var(--sp-6); }
+  /* The last step's button needs the full width here: it takes its own
+     row and Back sits under it (wrap-reverse stacks the rows upward). */
+  .sf__step[data-step-panel="3"] .sf__nav { flex-wrap: wrap-reverse; row-gap: var(--sp-3); }
+  .sf__submit { flex: 1 1 100%; }
+  .sf__fields { gap: var(--sp-5); }
+  /* Too narrow for the label and the counter on one line: the counter
+     moves down beside Voice Input and stays there. */
+  .field__count { top: auto; bottom: 22px; left: 14px; right: auto; }
+  .field--inline:focus-within .field__count,
+  .field--inline.is-filled .field__count { transform: none; }
+  /* One column makes step 1 far taller than step 3, so on phones each step
+     takes its own height: only the current one is laid out, and it rises
+     in as it appears. */
+  .sf__step:not(.is-current) { display: none; }
+  .sf__step.is-current { animation: sf-rise 420ms var(--ease-out) both; }
 
-  /* Phone hierarchy: small tagline label -> large company name -> quiet legal
-     suffix -> readable lead. The name scales with the screen (~36px at 375)
-     so it reads as the headline; tighter leading and tracking suit display
-     sizes. Banner padding drops to 16 so "Construction" keeps clear of the edge. */
-  .hero__banner { padding-inline: var(--sp-4); }
-  .hero__tagline { font-size: 13px; line-height: 20px; letter-spacing: .04em; text-wrap: balance; }
-  .hero__titles { font-size: clamp(30px, 9.6vw, 42px); justify-content: center; row-gap: var(--sp-1); }
-  .hero__title { line-height: 1.12; letter-spacing: -.005em; text-wrap: balance; }
-  .hero__suffix { flex-basis: 100%; font-size: var(--fs-sm); line-height: 20px; letter-spacing: .04em; }
-  .hero__lead { line-height: 26px; text-wrap: pretty; }
+  /* Builders strip: the claim above, the names running full width. */
+  .trusted { flex-direction: column; align-items: stretch; gap: var(--sp-5); padding-bottom: var(--sp-8); margin-bottom: var(--sp-8); }
+  .trusted__intro { width: auto; min-height: 0; padding: 0; margin: 0; border: 0; }
+  .trusted__name { padding: var(--sp-4) var(--sp-5); font-size: var(--fs-sm); }
 
   /* Single column everywhere */
   .grid-3,
   .grid-2,
   .feature-grid,
   .works-grid { grid-template-columns: 1fr; }
-  .reviews__title { font-size: 32px; letter-spacing: .5px; }
+  .reviews__title { letter-spacing: .5px; }
 
   /* About blocks at phone width */
   .facts { column-gap: var(--sp-4); }
   .facts__item::after { right: calc(-1 * var(--sp-4)); }
-  .facts__label { font-size: 13px; line-height: 20px; white-space: normal; }
-  .facts--dark .facts__label { font-size: 13px; }
-  .facts__value { margin-top: var(--sp-3); font-size: 44px; }
-  .facts__license { width: 128px; margin-top: var(--sp-3); }
-  .about-intro__title { font-size: 30px; line-height: 40px; letter-spacing: .5px; }
+  .facts__label { font-size: var(--fs-xs); line-height: 20px; white-space: normal; }
+  .facts--dark .facts__label { font-size: var(--fs-xs); }
+  .facts__value { margin-top: var(--sp-3); font-size: var(--fs-hero); }
+  .facts__license { width: 84px; margin-top: var(--sp-3); }
+  .facts--dark .facts__license { width: 96px; }
+  .about-intro__title { line-height: 38px; letter-spacing: .5px; }
   .about-intro__lead { font-size: var(--fs-body); line-height: 26px; }
-  .about-hero__badge img { width: 120px; }
-  .about-hero__title { font-size: 34px; letter-spacing: .5px; }
+  .about-hero__badge img { width: 78px; }
+  .about-hero__title { letter-spacing: .5px; }
   .about-hero__photos { grid-template-columns: 1fr; gap: var(--sp-4); }
   .about-hero__photo { height: 240px; }
   .md-words { padding-block: var(--sp-12) var(--sp-10); }
-  .md-words__quote { font-size: 20px; line-height: 30px; }
+  .md-words__quote { line-height: 32px; }
   .grid-3 { gap: var(--sp-10); }
 
   .services-bento { grid-template-columns: 1fr; }
@@ -332,15 +369,14 @@
   /* The always-on state for touch now lives in components.css under
      @media (hover: none), so it covers tablets too, not just phone widths. */
   .type-grid { grid-template-columns: 1fr; gap: var(--sp-10); }
-  .type-card__title { font-size: 26px; letter-spacing: .5px; }
+  .type-card__title { font-size: var(--fs-subhead); letter-spacing: .5px; }
   .type-card__desc { line-height: 24px; }
   .type-card__body { margin-bottom: var(--sp-4); }
-  .type-card__link { font-size: 16px; }
+  .type-card__link { font-size: var(--fs-body); }
 
   .section-head { margin-bottom: var(--sp-10); }
 
   /* How it works: narrower rail, smaller titles. */
-  .steps__title { font-size: 28px; }
   .steps__photo { height: 240px; }
   .steps__track { padding-left: 36px; }
   .steps__dot { left: -36px; top: 8px; }
@@ -349,7 +385,7 @@
   /* Narrow column: a gentler lift keeps the text inside the screen edge. */
   .steps__item.is-current .steps__name,
   .steps__item.is-current .steps__desc { transform: scale(1.04); }
-  .steps__name { font-size: 22px; line-height: 32px; letter-spacing: .3px; }
+  .steps__name { font-size: var(--fs-subhead); line-height: 32px; letter-spacing: .3px; }
   .steps__desc { font-size: var(--fs-sm); }
 
   .cta-banner__actions,
@@ -357,11 +393,8 @@
   .cta-banner__actions .btn,
   .service-hero__actions .btn { width: 100%; }
 
-  .compare { height: 300px; border-radius: var(--r-md); }
   .ba__lead { font-size: var(--fs-body); }
-  .ba .compare { margin-top: var(--sp-8); }
-  .compare__badge { top: var(--sp-4); font-size: var(--fs-sm); padding: var(--sp-2); }
-  .compare__grip { top: 40px; }
+  .ba .ba__slider { height: 260px; margin-top: var(--sp-8); }
 
   .form-card { padding: var(--sp-5); }
   .form-card--inline .form-grid { gap: var(--sp-5); }
@@ -374,20 +407,17 @@
   /* FAQ + Contact Us (home). The skyline shrinks so the drawings still read
      as a street, not as one building filling the screen. */
   .faq { --bld-s: .56; }
-  .faq__title { font-size: 28px; line-height: 36px; }
+  .faq__title { font-size: var(--fs-title); line-height: 36px; }
   .faq__lead { line-height: 24px; }
   .faq__list { margin-top: var(--sp-8); gap: var(--sp-4); }
   .faq-cta { margin-top: var(--sp-10); padding: var(--sp-5); border-radius: var(--r-lg); }
-  .faq-cta__title { font-size: 26px; line-height: 34px; }
+  .faq-cta__title { font-size: var(--fs-subhead); line-height: 30px; }
   .faq-cta__text { line-height: 20px; }
-  .faq-cta__btn { width: 100%; }
   .reach { padding-block: var(--section-pad-y); }
   .reach__panel { border-radius: var(--r-lg); }
-  .reach__grid { row-gap: var(--sp-8); padding: var(--sp-6) var(--sp-4); }
-  .reach__title { font-size: 30px; line-height: 40px; letter-spacing: .4px; }
-  .reach__list { margin-top: var(--sp-6); }
-  .reach__lead { font-size: var(--fs-body); line-height: 24px; letter-spacing: .32px; }
-  .reach .form-card { margin-top: var(--sp-5); }
+  .reach__grid { row-gap: var(--sp-6); padding: var(--sp-6) var(--sp-4); }
+  .reach__title { font-size: var(--fs-title); line-height: 36px; letter-spacing: .4px; }
+  .reach__lead { margin-top: var(--sp-2); font-size: var(--fs-body); line-height: 24px; letter-spacing: .32px; }
   .reach-line__value--address { max-width: none; }
 
   /* Background rules read as noise at phone width. */
@@ -402,43 +432,65 @@
      rather than wrapping if a narrow phone still can't fit them. */
   .subsvc__tabs { flex-wrap: nowrap; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; }
   .subsvc__tabs::-webkit-scrollbar { display: none; }
-  .subsvc__tab { padding: 6px; font-size: 12px; gap: 6px; }
+  .subsvc__tab { padding: 6px; font-size: var(--fs-xs); gap: 6px; }
   .subsvc__tab.is-active .subsvc__tab-dot { width: 14px; }
   .subsvc__tab-dot { height: 14px; margin-right: -6px; }
   .subsvc__group { scroll-margin-top: calc(var(--nav-h) + 60px); }
   .subsvc__group--commercial { margin-top: 64px; }
   .subsvc__row { grid-template-columns: 28px minmax(0, 1fr) 32px; padding: 40px 0; }
   .subsvc__num { padding-top: 5px; font-size: var(--fs-xs); }
-  .subsvc__name { font-size: 22px; letter-spacing: .3px; }
-  .subsvc__desc { font-size: 13px; line-height: 20px; }
+  .subsvc__name { font-size: var(--fs-subhead); letter-spacing: .3px; }
+  .subsvc__desc { font-size: var(--fs-sm); line-height: 22px; }
 
-  .why__title { font-size: 26px; line-height: 34px; }
+  .why__title { font-size: var(--fs-title); line-height: 36px; }
   .why__grid { grid-template-columns: 1fr; gap: var(--sp-8); margin-top: var(--sp-10); }
-  .why__name { font-size: 24px; }
+  .why__name { font-size: var(--fs-subhead); }
 
-  .work__title { font-size: 30px; }
+  .work { padding-bottom: 56px; }
+  .work__title { font-size: var(--fs-title); line-height: 38px; letter-spacing: .6px; }
+  .works { margin-top: var(--sp-10); }
+  .work--words .works { padding-block: var(--sp-12); }
+  .work--words .work__lead { font-size: var(--fs-body); line-height: 28px; letter-spacing: .3px; }
+  .wword__aside { flex-direction: column; align-items: flex-start; gap: var(--sp-5); }
+  .wword__stars img { width: 24px; height: 24px; }
+  .wword__service { font-size: var(--fs-subhead); line-height: 30px; }
+  .wword__avatar { width: 40px; height: 40px; font-size: var(--fs-sm); }
+  .wword__name { font-size: var(--fs-body); line-height: 22px; }
+  .wword__meta { flex-direction: row; flex-wrap: wrap; gap: 0 var(--sp-3); margin-left: 0; text-align: left; font-size: var(--fs-xs); }
+  .wword__rule { margin-top: var(--sp-6); }
+  .wword__body { padding-top: var(--sp-6); }
+  .wword__job { font-size: var(--fs-lead); letter-spacing: .36px; }
+  .wword__quote { width: 28px; height: 28px; margin-top: var(--sp-4); }
+  .wword__text { margin-top: var(--sp-3); font-size: var(--fs-subhead); line-height: 34px; }
   .work__media { height: 240px; }
+  .ba__chip { top: 12px; left: 12px; padding: 7px 10px; font-size: var(--fs-xs); }
+  .ba__chip--after { left: calc(51% + 28px); }
   .work__card-slot { width: auto; margin: -48px var(--sp-4) 0; }
-  .work-review { padding: var(--sp-5); }
-  .work__name { font-size: 24px; }
+  .wcard { padding: var(--sp-5); }
+  .work__foot { flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+  .work__name { font-size: var(--fs-subhead); }
   .work__meta { font-size: var(--fs-xs); }
 
-  .other-svc__title { font-size: 30px; line-height: 40px; }
-  .cta-banner__inner { padding: var(--sp-6); border-radius: var(--r-md); }
-  .connect__photo { height: 280px; }
-  .connect__title { font-size: 36px; line-height: 46px; letter-spacing: .6px; }
-  .connect__lead { font-size: var(--fs-body); }
-  .visit__title { font-size: 26px; line-height: 34px; }
+  .other-svc__title { font-size: var(--fs-title); line-height: 38px; }
+  .cta-banner__inner { --cta-round: var(--r-md); padding: var(--sp-6); }
+  .connect__photo { height: 320px; }
+  .connect__title { font-size: var(--fs-headline); line-height: 44px; letter-spacing: .6px; }
+  .connect__quote { padding: var(--sp-6); font-size: var(--fs-body); line-height: 24px; }
+  .visit__title { line-height: 36px; }
   /* The card leaves the map and follows it. */
   .mapview { --map-h: 320px; }
   .mapview__map { border-radius: var(--r-md); }
-  .mapview__card { position: static; width: auto; margin-top: var(--sp-4); padding-bottom: var(--sp-5); box-shadow: none; }
+  .mapview__card { position: static; width: auto; margin-top: var(--sp-4); padding-bottom: var(--sp-5); }
   .mapview__photo { height: 220px; }
-  .mapview__value { max-width: none; }
+  .mapview__address { max-width: none; }
+  .direct { padding: var(--sp-6) var(--sp-5) var(--sp-8); }
+  .direct__list { gap: var(--sp-6); margin-top: var(--sp-6); }
+  .direct__cta { align-self: stretch; margin-top: var(--sp-8); }
+  .direct__skyline { width: 160px; height: 199px; bottom: -18px; }
 
   .service-hero { min-height: 0; }
   .service-hero__inner { padding-block: 48px; }
-  .service-hero__title { font-size: 32px; line-height: 42px; padding-left: 16px; border-left-width: 3px; }
+  .service-hero__title { font-size: var(--fs-headline); line-height: 44px; padding-left: 16px; border-left-width: 3px; }
   .service-hero__lead { font-size: var(--fs-body); line-height: 26px; }
   .service-hero__actions { margin-top: var(--sp-8); }
 
@@ -452,7 +504,7 @@
   .site-footer__inner { padding: var(--sp-6); }
   .footer-grid { grid-template-columns: 1fr; gap: var(--sp-8); }
   .footer-stamp { width: 88px; }
-  .footer-bizsafe { width: 128px; }
+  .footer-bizsafe { width: 96px; }
   .footer-legal { flex-wrap: wrap; gap: var(--sp-4); }
 
   /* The float sits 24px in so its outer halo clears the screen edge; the
@@ -467,7 +519,7 @@
   .gt__item--location { margin-top: var(--sp-5); }
   .gt__qr { margin-top: var(--sp-5); }
   .gt__skyline { display: none; }
-  .gt__title { font-size: 24px; }
+  .gt__title { font-size: var(--fs-subhead); }
   .gt__close { right: var(--sp-5); top: var(--sp-5); }
 
 }
@@ -476,7 +528,10 @@
    Very small phones
    -------------------------------------------------------------------------- */
 @media (max-width: 400px) {
+  .service-card__actions { gap: var(--sp-2); }
   :root { --page-margin: 16px; }
-  .hero__slide { width: 148px; height: 220px; }
   .subsvc__tab { padding-inline: 5px; }
 }
+
+@keyframes sf-rise { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .sf__step.is-current { animation: none; } }

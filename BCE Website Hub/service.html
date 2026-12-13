@@ -10,13 +10,17 @@
 <link rel="apple-touch-icon" sizes="180x180" href="images/brand/favicon-180.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/sections.css">
 <link rel="stylesheet" href="css/responsive.css">
 <script>try{var f='bce-intro',s=sessionStorage.getItem(f)==='1',x=/[?&]intro=1/.test(location.href);if(s&&!x){document.documentElement.classList.add('intro-seen')}else{sessionStorage.setItem(f,'1')}}catch(e){}</script>
+<!-- Arrived by the home hero photo's zoom: paint its last frame (that photo,
+     full screen) before anything else, so the pages meet without a seam.
+     main.js (BCE.heroZoomLand) takes it from there. -->
+<script>try{var z=JSON.parse(sessionStorage.getItem('bce-zoom')||'null'),d=document.documentElement;if(z&&z.src&&z.slug===new URLSearchParams(location.search).get('s')&&Date.now()-z.t<5000&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('zoom-land');d.style.setProperty('--zoom-src','url("'+z.src+'")')}}catch(e){}</script>
 </head>
 <body data-active-nav="Services">
 
@@ -41,7 +45,7 @@
        One column: the title beside a 4px white rule, the lead under it,
        then Book Now. Photo, a 90% veil with a 7.5px blur, dashed rules. -->
   <section class="service-hero" data-svc-hero>
-    <img class="service-hero__photo" data-field="heroImage" src="images/misc/service-hero.webp" alt="">
+    <img class="service-hero__photo" data-field="heroImage" src="images/services/hero/aircon.webp" alt="">
     <span class="service-hero__veil" aria-hidden="true"></span>
     <img class="service-hero__grid" src="images/misc/grid-lines-hero.svg" alt="" aria-hidden="true">
     <div class="container service-hero__inner">
@@ -49,8 +53,8 @@
       <p class="service-hero__lead" data-field="heroLead" data-reveal style="--reveal-delay:90ms"></p>
       <div class="service-hero__actions" data-reveal style="--reveal-delay:180ms">
         <a class="btn btn--brand" data-field="bookLink" href="contact.html">
-          <span class="btn__icon btn__icon--sm" data-icon="star-fall"></span>
-          <span>Book Now</span>
+          <span class="btn__label" data-label="Book Now">Book Now</span>
+          <span class="btn__icon btn__icon--arrow" data-icon="arrow" aria-hidden="true"></span>
         </a>
       </div>
     </div>
@@ -126,10 +130,13 @@
     </div>
   </section>
 
-  <!-- ===== Our recent work (Figma 599:1511) ============================== -->
-  <!-- Plays its entrance each time it is scrolled into view and resets once
-       it has left the screen (initWorkReveal in js/main.js); each title line
-       rises out of its own mask. -->
+  <!-- ===== Our recent work (Figma 866:1464) ==============================
+       This service's own recent job (BCE.recentWorks, filtered in
+       service-page.js): the customer's review card beside a before/after
+       slider that sweeps from the before photo to the after photo on its
+       own, with the sub-service, area and month under them. The section
+       plays its entrance each time it is scrolled into view (initWorkReveal
+       in js/main.js); the slider starts once that has played. -->
   <section class="work" aria-labelledby="work-title" data-field="workSection" data-work-reveal>
     <div class="container">
       <div class="work__head">
@@ -171,11 +178,9 @@
           <p class="faq-cta__text">
             Can&rsquo;t find the answer you&rsquo;re looking for? Share your requirements with us, and our team will be happy to help.
           </p>
-          <a class="faq-cta__ask" data-field="askLink" href="contact.html#enquiry">
-            <span>Ask Your Doubt</span>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-              <path d="M9.5 6.5L15 12l-5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+          <a class="btn btn--md btn--pill btn--light faq-cta__ask" data-field="askLink" href="contact.html#enquiry">
+            <span class="btn__label" data-label="Ask Your Doubt">Ask Your Doubt</span>
+            <span class="btn__icon btn__icon--arrow" data-icon="arrow" aria-hidden="true"></span>
           </a>
         </div>
       </div>

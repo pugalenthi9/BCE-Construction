@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="images/brand/favicon-180.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components.css">
@@ -37,84 +37,107 @@
 
 <main id="main">
 
-  <!-- ===== Our Journey Begins Here (Figma "Grid lines" 734:1202) =========
-       Title | lead on one line; the 446px photo | the 666px form card under
-       them, 120px apart. The form takes its labels inside the fields
-       (data-form-style="inline"). -->
+  <!-- ===== Our Journey Begins Here (Figma "Grid lines" 797:2452) ========
+       Left: the two-tone title over a photo that carries the intro as a
+       quote, on a dark fade with a progressive blur. Right: the three-step
+       enquiry form (renderers.js "enquiry-steps", stepped in forms.js). -->
   <section class="connect has-grid">
     <div class="container connect__grid">
-      <h1 class="connect__title" data-reveal>Our Journey <span class="connect__title-tail">Begins Here</span></h1>
-      <p class="connect__lead" data-reveal style="--reveal-delay:90ms">
-        Share a few details about the work you need. Our team will get in touch to fix a convenient
-        time, visit your site and give you a clear quotation.
-      </p>
+      <h1 class="connect__title" data-reveal><span class="title-lead">Our Journey</span> Begins Here</h1>
       <figure class="connect__photo" data-reveal="left">
-        <img src="images/misc/contact-site-office.webp"
-             alt="A BCE coordinator taking a call at the site office" loading="lazy">
+        <img src="images/misc/contact-site-office-wide.webp" width="720" height="652"
+             alt="A BCE coordinator taking a call at the site office" loading="eager">
+        <figcaption class="connect__quote">
+          <span class="connect__mark" aria-hidden="true">&ldquo;</span>
+          Share a few details about the work you need. Our team will get in touch to fix a convenient
+          time, visit your site and give you a clear quotation.
+        </figcaption>
       </figure>
-      <div class="form-card form-card--inline" id="enquiry" data-reveal="right">
+      <div class="form-card form-card--steps" id="enquiry" data-reveal="right">
         <form data-enquiry-form novalidate>
-          <div data-render="enquiry-fields" data-form-scope="contact" data-form-style="inline"></div>
+          <div data-render="enquiry-steps" data-form-scope="contact"></div>
         </form>
       </div>
     </div>
   </section>
 
-  <!-- ===== Visit us at our location (Figma 637:1556) ====================
-       A live Google map, set up by initGoogleMap (main.js):
+  <!-- ===== Get in touch with us - phone or email (Figma 908:1425) =================
+       The office does not take walk-in visitors (MD, Dec 2026), so this
+       section leads with phone and email; the map stays to show where BCE is.
+       Left: the map, dimmed until the pointer or focus is on it, with the
+       location card pointing at the office pin. initGoogleMap (main.js):
        - with a Maps JavaScript API key (BCE.maps.apiKey in site.js), the
-         details card rides beside the office pin and the map can't be panned
-         far enough to lose them;
-       - without one, Google's keyless embed below, framed so the pin sits in
-         the open space beside the card.
-       Either way the Map / Satellite switch is Google's own control. -->
+         card and pin ride on the map and it can't be panned to lose them;
+       - without one, Google's keyless embed, framed so Google's own marker
+         sits under our pin, just right of the card.
+       Right: call and email, and the way into the enquiry form above. -->
   <section class="visit" aria-labelledby="visit-title">
     <div class="container">
       <div class="visit__head">
-        <h2 class="visit__title" id="visit-title" data-reveal><span class="title-lead">Visit us at</span> our location</h2>
+        <h2 class="visit__title" id="visit-title" data-reveal><span>Get in touch</span> <span class="visit__title-muted">with us</span></h2>
         <p class="visit__lead" data-reveal style="--reveal-delay:90ms">
-          Find us at Suntec Tower One, a short walk from Promenade MRT. Prefer a site visit? Our team comes to you anywhere in Singapore.
+          For enquiries, quotations or project advice, contact our team directly by phone or email.
         </p>
       </div>
 
-      <div class="mapview" data-reveal="scale">
-        <div class="mapview__map" data-gmap>
-          <iframe class="mapview__frame"
-                  src="https://maps.google.com/maps?q=Suntec+Tower+One%2C+7+Temasek+Boulevard%2C+Singapore+038987&amp;t=m&amp;z=17&amp;output=embed"
-                  title="Google map of the BCE office at Suntec Tower One, Singapore"
-                  loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-        </div>
-        <div class="mapview__card">
-          <figure class="mapview__photo">
-            <img src="images/contact/suntec-tower.webp" alt="Suntec Tower One at night, where the BCE office is" loading="lazy">
-            <!-- Google Maps directions to the office; initDirections adds the
-                 visitor's own position as the start point when they allow it. -->
-            <a class="mapview__open" data-directions href="https://www.google.com/maps/dir/?api=1&amp;destination=Suntec+Tower+One%2C+7+Temasek+Boulevard%2C+Singapore+038987"
-               target="_blank" rel="noopener">
-              <img src="images/icons/google-maps.svg" alt="" width="24" height="24">
-              <span>Get Directions</span>
-              <svg class="mapview__open-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </a>
-          </figure>
-
-          <div class="mapview__rows">
-            <p class="mapview__row">
-              <span class="mapview__icon"><img src="images/icons/contact-building.svg" alt=""></span>
-              <span>
-                <span class="mapview__label">Location</span>
-                <span class="mapview__value" data-company="address">7 Temasek Boulevard #12-07 Suntec Tower One, Singapore - 038987</span>
-              </span>
-            </p>
-            <p class="mapview__row">
-              <span class="mapview__icon"><img src="images/icons/contact-building.svg" alt=""></span>
-              <span>
-                <span class="mapview__label">Working Days</span>
-                <span class="mapview__value" data-company="hours">MON - SAT 9:00 AM - 7:00 PM</span>
-              </span>
-            </p>
+      <div class="visit__body">
+        <div class="mapview" data-reveal="scale">
+          <div class="mapview__map" data-gmap>
+            <iframe class="mapview__frame"
+                    src="https://maps.google.com/maps?q=Suntec+Tower+One%2C+7+Temasek+Boulevard%2C+Singapore+038987&amp;t=m&amp;z=17&amp;output=embed"
+                    title="Google map of the BCE office at Suntec Tower One, Singapore"
+                    loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            <span class="mapview__tint" aria-hidden="true"></span>
+            <span class="mapview__pin" aria-hidden="true"><img src="images/icons/building-white.svg" alt="" width="32" height="32"></span>
           </div>
+
+          <div class="mapview__card">
+            <img class="mapview__tip" src="images/icons/card-pointer.svg" alt="" aria-hidden="true">
+            <figure class="mapview__photo">
+              <img src="images/contact/suntec-tower.webp" alt="Suntec Tower One at night, where the BCE office is" loading="lazy">
+              <!-- Google Maps directions to the office; initDirections adds the
+                   visitor's own position as the start point when they allow it. -->
+              <a class="btn btn--light mapview__open" data-directions href="https://www.google.com/maps/dir/?api=1&amp;destination=Suntec+Tower+One%2C+7+Temasek+Boulevard%2C+Singapore+038987"
+                 target="_blank" rel="noopener">
+                <span class="btn__label" data-label="Get Directions">Get Directions</span>
+                <img class="mapview__dir" src="images/icons/direction-right.svg" alt="" width="20" height="20">
+              </a>
+            </figure>
+            <p class="mapview__place">
+              <span class="mapview__icon"><img src="images/icons/contact-building.svg" alt="" width="32" height="32"></span>
+              <span class="mapview__name"><span class="mapview__label">Location</span> Suntec Tower One</span>
+            </p>
+            <p class="mapview__address"><span data-company="address">7 Temasek Boulevard #12-07 Suntec Tower One, Singapore - 038987</span> Reg No: <span data-company="uen">202413369H</span></p>
+          </div>
+        </div>
+
+        <div class="direct" data-reveal style="--reveal-delay:120ms">
+          <p class="direct__intro">Enquiries and free quotations.</p>
+          <ul class="direct__list">
+            <li>
+              <a class="direct__row" href="tel:+6598945223" data-company-href="phoneHref">
+                <img class="direct__icon" src="images/icons/arrow-circle.svg" alt="" width="48" height="48">
+                <span class="direct__text">
+                  <span class="direct__label">Call us</span>
+                  <span class="direct__value" data-company="phone">+65 98945223</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="direct__row" href="mailto:balaceplsg@gmail.com" data-company-href="emailHref">
+                <img class="direct__icon" src="images/icons/arrow-circle.svg" alt="" width="48" height="48">
+                <span class="direct__text">
+                  <span class="direct__label">Email us</span>
+                  <span class="direct__value" data-company="email">balaceplsg@gmail.com</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+          <a class="btn btn--primary direct__cta" href="#enquiry">
+            <span class="btn__label" data-label="Talk to an Expert">Talk to an Expert</span>
+            <span class="btn__icon btn__icon--arrow" data-icon="arrow" aria-hidden="true"></span>
+          </a>
+          <img class="direct__skyline" src="images/contact/reach-skyline.webp" alt="" aria-hidden="true" loading="lazy">
         </div>
       </div>
     </div>
