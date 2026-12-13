@@ -18,8 +18,9 @@
    scene sticks where it starts, from the first pixel of scroll: the
    drawings, the bizSAFE badge and the title stay put while the photo and
    the card rise to the quote's place, covering the actions on the way; the
-   quote and the actions fade as the card reaches them. Scrolling back
-   reverses it.
+   quote and the actions fade as the card reaches them. In the short hold
+   before the scene moves on, the drawings fade and sink, so their cut edge
+   never rises into view. Scrolling back reverses it.
 
    The drawings are Figma's own exports of the two layers (3x, the design's
    crop and 50% strength baked in as dark ink on transparent, which renders
@@ -50,7 +51,7 @@
 /* The query container for the title's size (cqi = 1% of the content width). */
 .hero__inner { position: relative; z-index: 1; text-align: center; container-type: inline-size; }
 /* The parts the stage rises over, and the stage itself above them. */
-.hero.is-pinned :is(.hero__brand, .hero__lead, .hero__actions) { will-change: opacity, transform; }
+.hero.is-pinned :is(.hero__brand, .hero__lead, .hero__actions, .hero__sky) { will-change: opacity, transform; }
 .hero__stage { position: relative; z-index: 2; }
 
 /* ---- The title block (Figma 892:2716-2772) -------------------------------

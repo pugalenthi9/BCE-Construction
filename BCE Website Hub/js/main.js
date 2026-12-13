@@ -302,7 +302,12 @@
     var desk = window.matchMedia('(min-width: 1024px)');
     var phone = window.matchMedia('(max-width: 767px)');
     var HOLD = 160, LEAD = 32, CLEAR = 2;
+    /* The drawings go during the hold, over FADE px of scroll ending EARLY px
+       before the scene moves: once it moves, their cut edge would rise with it
+       and leave them floating over white, so they are gone by then. */
+    var FADE = 120, EARLY = 16;
     var on = false, from = 0, rise = 0, run = 1, pin = 0, cur = 0, target = 0, raf = 0, last = 0;
+    var lcur = 0, ltarget = 0;
 
     function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function smooth(v) { v = clamp(v); return v * v * (3 - 2 * v); }
@@ -321,19 +326,30 @@
         if (gone !== q.gone) { q.gone = gone; q.el.style.visibility = gone ? 'hidden' : ''; }
       });
     }
+    /* f: 0 with the drawings in place, 1 once they have faded and sunk 24px
+       behind the sky's lower edge. */
+    function leave(f) {
+      if (sky) sky.style.opacity = f ? (1 - f).toFixed(3) : '';
+      cities.forEach(function (c) { c.el.style.translate = f ? '0 ' + (24 * f).toFixed(2) + 'px' : ''; });
+    }
+    function leaveAt(top) { return smooth((pin - top - (run + HOLD - EARLY - FADE)) / FADE); }
     function tick(now) {
       raf = 0;
       var k = 1 - Math.pow(1 - .18, Math.min(last ? now - last : 16.7, 64) / 16.7);
       last = now;
       cur += (target - cur) * k;
       if (Math.abs(target - cur) < .0005) cur = target;
-      apply(cur);
-      if (cur !== target) raf = requestAnimationFrame(tick); else last = 0;
+      lcur += (ltarget - lcur) * k;
+      if (Math.abs(ltarget - lcur) < .0005) lcur = ltarget;
+      apply(cur); leave(lcur);
+      if (cur !== target || lcur !== ltarget) raf = requestAnimationFrame(tick); else last = 0;
     }
     function read() {
       if (!on) return;
-      target = clamp((pin - hero.getBoundingClientRect().top) / run);
-      if (!raf && target !== cur) raf = requestAnimationFrame(tick);
+      var top = hero.getBoundingClientRect().top;
+      target = clamp((pin - top) / run);
+      ltarget = leaveAt(top);
+      if (!raf && (target !== cur || ltarget !== lcur)) raf = requestAnimationFrame(tick);
     }
 
     /* edge: design px from the canvas top where the hero stops being visible. */
@@ -361,6 +377,7 @@
           on = false;
           hero.classList.remove('is-pinned'); hero.style.height = ''; hero.style.removeProperty('--hero-pin');
           cur = target = 0; apply(0);
+          lcur = ltarget = 0; leave(0);
         }
         /* Cut at the hero's own bottom edge; on a phone, at the top of the card. */
         if (hero.getClientRects().length) placeSky(phone.matches ? stage.offsetParent.offsetTop + stage.offsetTop : canvas.offsetHeight);
@@ -380,8 +397,11 @@
       hero.style.height = (scene.offsetHeight + run + HOLD) + 'px';
       placeSky((document.documentElement.clientHeight - pin) / z);       /* the bottom of the screen */
       on = true;
-      target = clamp((pin - hero.getBoundingClientRect().top) / run);
+      var top = hero.getBoundingClientRect().top;
+      target = clamp((pin - top) / run);
+      ltarget = leaveAt(top);
       cur = target; apply(cur);                     /* place it at once after a layout change */
+      lcur = ltarget; leave(lcur);
     }
 
     measure();
