@@ -1876,6 +1876,114 @@
     });
   }
 
+  /* ---- Search engines ----------------------------------------------------
+     Two things Google reads from a page once it has run the scripts:
+
+     The canonical address - the one URL Google should list for this page,
+     so index.html and "/", or contact.html?service=aircon and contact.html,
+     count as one page rather than copies. A service page keeps its ?s=,
+     because each trade is its own page.
+
+     Structured data - the business written out as facts (name, address,
+     phone, hours, area served) for Google's business panel and Maps, and a
+     breadcrumb trail ("Home > Aircon") on the pages below the home page.
+     All of it comes from site.js, so it cannot drift from what the page says.
+
+     Built from the address the site is served from, so it needs no domain
+     written in. Skipped when the page is opened from disk and in the
+     single-file preview, whose file name is none of the pages below. */
+  function initSeo() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    var file = location.pathname.split('/').pop() || 'index.html';
+    var pages = ['index.html', 'about.html', 'contact.html', 'service.html', 'privacy.html', 'terms.html'];
+    if (pages.indexOf(file) < 0) return;
+
+    var C = BCE.company || {};
+    var base = location.origin + location.pathname.replace(/[^\/]*$/, '');
+    var service = file === 'service.html' ? BCE.pageService : null;
+    var canonical = file === 'index.html' ? base
+      : base + file + (service ? '?s=' + encodeURIComponent(service.slug) : '');
+
+    var link = document.querySelector('link[rel="canonical"]') || document.createElement('link');
+    link.rel = 'canonical';
+    link.href = canonical;
+    if (!link.parentNode) document.head.appendChild(link);
+    var ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute('content', canonical);
+
+    var business = {
+      '@type': 'GeneralContractor',
+      '@id': base + '#business',
+      name: 'Bala Construction & Engineering',
+      legalName: C.name,
+      alternateName: C.shortName,
+      url: base,
+      logo: base + 'images/brand/favicon-180.png',
+      image: base + 'images/services/hero/renovation.webp',
+      telephone: C.phone,
+      email: C.email,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: C.street,
+        addressLocality: 'Singapore',
+        postalCode: C.postal,
+        addressCountry: 'SG'
+      },
+      areaServed: { '@type': 'Country', name: 'Singapore' },
+      identifier: { '@type': 'PropertyValue', propertyID: 'UEN', value: C.uen }
+    };
+    if (C.geo) business.geo = { '@type': 'GeoCoordinates', latitude: C.geo.lat, longitude: C.geo.lng };
+    if (C.open) business.openingHoursSpecification = [{
+      '@type': 'OpeningHoursSpecification', dayOfWeek: C.open.days, opens: C.open.from, closes: C.open.to
+    }];
+    business.hasOfferCatalog = {
+      '@type': 'OfferCatalog',
+      name: 'Building services',
+      itemListElement: (BCE.services || []).map(function (s) {
+        return { '@type': 'Offer', itemOffered: {
+          '@type': 'Service', name: s.title, url: base + 'service.html?s=' + s.slug } };
+      })
+    };
+
+    var label = { 'about.html': 'About Us', 'contact.html': 'Contact Us',
+                  'privacy.html': 'Privacy Policy', 'terms.html': 'Terms of Use' };
+    var graph = [];
+    if (file === 'index.html') {
+      graph.push(business, {
+        '@type': 'WebSite', '@id': base + '#website', url: base,
+        name: 'Bala Construction & Engineering', alternateName: C.shortName,
+        publisher: { '@id': base + '#business' }
+      });
+    } else if (file === 'contact.html') {
+      graph.push(business);
+    }
+    if (service) {
+      graph.push({
+        '@type': 'Service',
+        name: service.title + ' services',
+        serviceType: service.title,
+        description: service.seoDesc || service.heroLead,
+        url: canonical,
+        areaServed: { '@type': 'Country', name: 'Singapore' },
+        provider: { '@type': 'GeneralContractor', '@id': base + '#business', name: C.name, url: base, telephone: C.phone }
+      });
+    }
+    if (file !== 'index.html') {
+      graph.push({
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: base },
+          { '@type': 'ListItem', position: 2, name: service ? service.title : label[file], item: canonical }
+        ]
+      });
+    }
+
+    var script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.text = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+    document.head.appendChild(script);
+  }
+
   /* ---- Back to top ------------------------------------------------------ */
 
   function initToTop() {
@@ -2279,6 +2387,7 @@
     initCtaBanner();
     initSubsvc();
     initCompanyFields();
+    initSeo();
     initToTop();
     initWhatsApp();
     initSectionBadge();

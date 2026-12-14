@@ -29,6 +29,12 @@ BCE.company = {
      and the office's position, so it can frame the pin beside the card. */
   mapsQuery: 'Suntec Tower One, 7 Temasek Boulevard, Singapore 038987',
   geo:       { lat: 1.29532, lng: 103.85855 },
+  /* The same details in the parts search engines read (initSeo writes them
+     into the page as structured data). Keep them matching `address` and
+     `hours` above, and the Google Business Profile, word for word. */
+  street:    '7 Temasek Boulevard, #12-07 Suntec Tower One',
+  postal:    '038987',
+  open:      { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], from: '09:00', to: '19:00' },
   /* Footer blurb - kept short; no year count by owner request. */
   blurb:     'Proven experience delivering residential, commercial and industrial ' +
              'projects across Singapore.'
@@ -109,7 +115,10 @@ BCE.nav = [
    picture into the page it opens. heroPos is how far across that small
    frame crops it (Figma 792:1752 holds the aircon one at 26%).
    A service may add `thumb` to point the mega-menu at a smaller image; when
-   absent the card image is reused. */
+   absent the card image is reused.
+   seoTitle and seoDesc are what Google shows for the service page: the blue
+   link (keep it under 60 characters) and the grey line under it (under 160).
+   They name only work listed in that service's rows below. */
 BCE.services = [
   {
     slug: 'aircon',
@@ -118,6 +127,8 @@ BCE.services = [
     heroPos: '26%',
     heroImage: 'images/services/hero/aircon.webp',
     menuDesc: 'Servicing, installation and repairs for home and office units.',
+    seoTitle: 'Aircon Servicing, Installation & Repair in Singapore | BCE',
+    seoDesc:  'Aircon servicing, chemical wash, gas top-up, repair and installation for Singapore homes, plus ACMV and VRF work for businesses. Get a free quote.',
     heroTitle: 'Aircon - Services & Solutions',
     heroLead: "In Singapore\u2019s hot and humid climate, regular servicing is essential to maintain " +
               'cooling performance, prevent sudden breakdowns, and extend the lifespan of your unit.',
@@ -148,6 +159,8 @@ BCE.services = [
     heroPos: '72%',
     heroImage: 'images/services/hero/demolition.webp',
     menuDesc: 'Controlled strip-out and structural demolition with full disposal.',
+    seoTitle: 'Demolition, Hacking & Strip-Out Contractor Singapore | BCE',
+    seoDesc:  'Wall and floor hacking, carpentry dismantling, strip-out and reinstatement in Singapore, with permits, dust control and licensed disposal. Free quote.',
     heroTitle: 'Demolition - Services & Solutions',
     heroLead: 'Safe, controlled demolition carried out to Singapore site standards, with hoarding, ' +
               'dust control and certified debris disposal handled end to end.',
@@ -174,6 +187,8 @@ BCE.services = [
     heroPos: '31%',
     heroImage: 'images/services/hero/electrical.webp',
     menuDesc: 'Licensed wiring, DB upgrades, lighting and fault finding.',
+    seoTitle: 'Electrical Wiring, DB Upgrade & Repair in Singapore | BCE',
+    seoDesc:  'Rewiring, DB box and RCCB upgrades, lighting, power points and fault finding for Singapore homes, offices and factories. Every circuit tested. Free quote.',
     heroTitle: 'Electrical - Services & Solutions',
     heroLead: 'Licensed electrical work for homes, offices and industrial units, from new circuits ' +
               'and distribution boards to fault finding and lighting upgrades.',
@@ -202,6 +217,8 @@ BCE.services = [
     heroPos: '76%',
     heroImage: 'images/services/hero/painting.webp',
     menuDesc: 'Interior and exterior painting with proper surface prep.',
+    seoTitle: 'Interior & Exterior Painting Services Singapore | BCE',
+    seoDesc:  'Interior and exterior painting, anti-mould treatment, feature walls and epoxy flooring in Singapore, with proper surface preparation. Get a free quote.',
     heroTitle: 'Painting - Services & Solutions',
     heroLead: 'Interior and exterior painting done the way it lasts: proper preparation, quality ' +
               'coatings, protected furnishings and a genuinely clean finish.',
@@ -227,6 +244,8 @@ BCE.services = [
     heroPos: '50%',
     heroImage: 'images/services/hero/renovation.webp',
     menuDesc: 'Full renovation managed from design through to handover.',
+    seoTitle: 'HDB, Condo & Office Renovation Contractor Singapore | BCE',
+    seoDesc:  'HDB and condo renovation, kitchens, bathrooms, carpentry and office fit-outs in Singapore, run by one team from measurement to handover. Free quote.',
     heroTitle: 'Renovation - Services & Solutions',
     heroLead: 'Complete renovation for homes and workplaces, managed by one team from first ' +
               'measurement through to the final walkthrough.',
@@ -253,6 +272,8 @@ BCE.services = [
     heroPos: '66%',
     heroImage: 'images/services/hero/waterproofing.webp',
     menuDesc: 'Leak tracing and membrane systems for wet areas and roofs.',
+    seoTitle: 'Waterproofing & Leak Repair Services Singapore | BCE',
+    seoDesc:  'Leak investigation and waterproofing for toilets, roofs, balconies and planters in Singapore. We trace the source, seal it and test the repair. Free quote.',
     heroTitle: 'Waterproofing - Services & Solutions',
     heroLead: 'Leak investigation and waterproofing for bathrooms, balconies, roofs and planters: ' +
               'treating the cause, not just the stain.',

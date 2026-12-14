@@ -1,0 +1,6 @@
+# Search engines may read every page of the site.
+User-agent: *
+Allow: /
+
+# Once the site has its address, the sitemap line goes here, e.g.
+# Sitemap: https://www.example.com.sg/sitemap.xml

@@ -216,9 +216,22 @@
       if (el) el.innerHTML = html;
     }
 
-    document.title = service.title + ' Services in Singapore — Bala Construction & Engineering';
-    var meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute('content', service.heroLead);
+    /* What search results show for this service (site.js seoTitle/seoDesc).
+       The share tags follow for crawlers that run scripts; WhatsApp and
+       Facebook read the page's static head, so they see the generic text.
+       initSeo (main.js) reads BCE.pageService for the canonical address and
+       the structured data. */
+    BCE.pageService = service;
+    var seoTitle = service.seoTitle || service.title + ' Services in Singapore | BCE';
+    var seoDesc  = service.seoDesc || service.heroLead;
+    document.title = seoTitle;
+    [['meta[name="description"]', seoDesc],
+     ['meta[property="og:title"]', seoTitle], ['meta[property="og:description"]', seoDesc],
+     ['meta[name="twitter:title"]', seoTitle], ['meta[name="twitter:description"]', seoDesc]
+    ].forEach(function (m) {
+      var el = document.querySelector(m[0]);
+      if (el) el.setAttribute('content', m[1]);
+    });
 
     /* Hero ----------------------------------------------------------------- */
     /* "Painting - Services & Solutions": when the title needs two lines it
