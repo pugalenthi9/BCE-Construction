@@ -2003,7 +2003,7 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
   border-right: 1px solid #d3ddeb;
   text-align: left;
 }
-.trusted__title { font-size: var(--fs-body-title); line-height: normal; font-weight: 600; letter-spacing: .4px; color: var(--text-1); white-space: nowrap; }
+.trusted__title { font-size: var(--fs-body-title); line-height: normal; font-weight: 600; letter-spacing: .4px; color: var(--brand-1); white-space: nowrap; }
 .trusted__note  { font-size: var(--fs-sm); line-height: normal; letter-spacing: .28px; color: var(--text-3); }
 .trusted__rail {
   flex: 1; min-width: 0;
