@@ -15,12 +15,18 @@
    and to the screen edges.
 
    On desktop the hero also grows a scroll runway (initHeroScene) and the
-   scene sticks where it starts, from the first pixel of scroll: the
-   drawings, the bizSAFE badge and the title stay put while the photo and
-   the card rise to the quote's place, covering the actions on the way; the
-   quote and the actions fade as the card reaches them. In the short hold
-   before the scene moves on, the drawings fade and sink, so their cut edge
-   never rises into view. Scrolling back reverses it.
+   scene sticks where it starts, from the first pixel of scroll. It then
+   plays in layers of depth (trial): the photo and the card rise to the
+   quote's place in front; the loading screen's skyline rises from the
+   hero's foot behind them; the drawings stay on the sides and grow taller,
+   straight up, never leaning; and the title, the quote and the actions sink
+   and recede behind the buildings and under the card, each fading as the
+   card reaches it. Meanwhile the ground settles from white to --bg-hero
+   and the buildings to 45% (the veil). Pinned, the scene is exactly the
+   part of the hero on screen, so the buildings stand on the hero's own
+   bottom edge and leave
+   with it, the next section's band rising under them. Scrolling back
+   reverses it.
 
    The drawings are Figma's own exports of the two layers (3x, the design's
    crop and 50% strength baked in as dark ink on transparent, which renders
@@ -48,11 +54,68 @@
 .hero__city--left  { --city-top: 164px; left: min(0px, calc(50% - 723px)); width: 316px; }
 .hero__city--right { --city-top: 160px; left: max(calc(100% - 190px), calc(50% + 530px)); width: 190px; }
 
-/* The query container for the title's size (cqi = 1% of the content width). */
-.hero__inner { position: relative; z-index: 1; text-align: center; container-type: inline-size; }
-/* The parts the stage rises over, and the stage itself above them. */
-.hero.is-pinned :is(.hero__brand, .hero__lead, .hero__actions, .hero__sky) { will-change: opacity, transform; }
-.hero__stage { position: relative; z-index: 2; }
+.hero__inner { position: relative; z-index: 1; text-align: center; }
+/* The query container for the title's size (cqi = 1% of the content width):
+   a wrapper of its own, as a size container is always a stacking context. */
+.hero__head { container-type: inline-size; }
+/* The parts the stage rises over, and the stage itself above them (and
+   above the veil, below). */
+.hero.is-pinned :is(.hero__brand, .hero__lead, .hero__actions) { will-change: opacity, transform; }
+.hero__stage { position: relative; z-index: 3; }
+
+/* The veil: as the card comes up over the buildings, the hero settles from
+   white to --bg-hero and the buildings to 1 - --dim strength (45%), both
+   with one layer between them and the stage. Its colour is the one that,
+   at --dim opacity over white, gives exactly #f5f7fa (245 247 250): each
+   channel 255 - (255 - c) / --dim. So the buildings' white bodies turn the
+   same tint as the ground around them and stay solid (nothing behind them
+   shows through), while their lines fade toward it. It reaches up past the
+   scene's top by the pin, so the band between the navbar and the stuck
+   scene tints too; the hero's own edge clips the rest. main.js sets its
+   opacity (0 to --dim) with the scroll. */
+.hero__veil {
+  --dim: .55;
+  display: none;
+  position: absolute; z-index: 2;
+  left: 0; right: 0; bottom: 0; top: calc(var(--hero-pin, 0px) * -1);
+  background: rgb(calc(255 - 10 / var(--dim)) calc(255 - 8 / var(--dim)) calc(255 - 5 / var(--dim)));
+  opacity: 0;
+  pointer-events: none;
+}
+.hero.is-pinned .hero__veil { display: block; will-change: opacity; }
+
+/* Pinned, the layers stack by depth: the title, the quote and the actions at
+   the back (.hero__inner no longer groups them), the buildings over them, the
+   stage in front. The drawings grow straight up from their feet on the ground
+   line (below the cut), height only. They are left off the compositor on
+   purpose: the sky is a layer of its own and each frame repaints them into
+   it from their 3x source, so they stay as sharp stretched as at rest (a
+   layer of their own would be rasterised once and blur as it grows). Their
+   white bodies, the drawings' own skyline filled, hide what passes behind;
+   over the white hero they don't show. */
+.hero.is-pinned .hero__inner { z-index: auto; }
+.hero.is-pinned .hero__sky { z-index: 1; will-change: transform; }
+.hero.is-pinned .hero__city { background: 0 0 / 100% 100% no-repeat; }
+.hero.is-pinned .hero__city--left  { transform-origin: 50% 379px; background-image: url("../images/hero/city-left-fill.webp"); }
+.hero.is-pinned .hero__city--right { transform-origin: 50% 416px; background-image: url("../images/hero/city-right-fill.webp"); }
+
+/* The loading screen's skyline (Figma 438:1536), in front of the drawings:
+   the same three panels, cut out with white bodies of their own, the ground
+   line cropped off, at --near of their size there. Each keeps the loader's
+   place - a fraction of the canvas width (capped at 1440, as the loader's
+   stage is) set from the centre. Pinned only: it waits below the cut and
+   rises with the scroll; panels slide, never scale, so a layer each stays sharp. */
+.hero__sky { --near: .72; --near-w: min(100%, 1440px); }
+.hero__near { display: none; }
+.hero.is-pinned .hero__near {
+  display: block; position: absolute; bottom: 0;
+  max-width: none; height: auto;
+  transform: translate3d(0, 100%, 0);
+  will-change: transform;
+}
+.hero__near--a { left: calc(50% - var(--near-w) * .5459 * var(--near)); width: calc(var(--near-w) * .5214 * var(--near)); }
+.hero__near--b { left: calc(50% - var(--near-w) * .0243 * var(--near)); width: calc(var(--near-w) * .2104 * var(--near)); }
+.hero__near--c { left: calc(50% + var(--near-w) * .1858 * var(--near)); width: calc(var(--near-w) * .36 * var(--near)); }
 
 /* ---- The title block (Figma 892:2716-2772) -------------------------------
    The name is one line at every desktop width, from the left margin to the
@@ -282,7 +345,7 @@
   to   { opacity: 1; transform: none; clip-path: inset(0 round var(--r-xl)); }
 }
 @keyframes hero-zoom-in { from { transform: scale(1.15); } }
-@keyframes city-in { from { opacity: 0; transform: translateY(40px); } }
+@keyframes city-in { from { opacity: 0; translate: 0 40px; } }   /* translate: the scroll owns their transform */
 @keyframes quick-fill { from { transform: scaleX(0); } }
 .hero-in { animation: hero-in 800ms var(--ease-out) backwards; animation-delay: calc(100ms + var(--in, 0) * 90ms); }
 .hero__photo.hero-in { animation-name: hero-photo-in; animation-duration: 1000ms; }
@@ -740,7 +803,7 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
 .connect {
   position: relative;
   padding-block: var(--sp-12);
-  background: #f5f7fa;
+  background: var(--bg-hero);
 }
 
 /* Background rules come from the shared `has-grid` utility in base.css. */
@@ -1983,7 +2046,7 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
    the right of that line; the second line takes the full width. The photos
    follow 44px below.
    -------------------------------------------------------------------------- */
-.about-hero { padding-block: var(--sp-12); background: var(--bg-1); }
+.about-hero { padding-block: var(--sp-12); background: var(--bg-hero); }
 .about-hero__head { position: relative; display: grid; }
 .about-hero__heading { position: relative; }
 .about-hero__badge { position: absolute; left: 0; top: 8px; display: flex; }

@@ -56,29 +56,39 @@
        (initHeroZoom). -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__scene">
+      <!-- Desktop scroll only: fades in over the buildings, under the card (initHeroScene). -->
+      <div class="hero__veil" aria-hidden="true"></div>
       <div class="hero__canvas">
         <div class="hero__sky" aria-hidden="true">
           <img class="hero__city hero__city--left"  src="images/hero/city-left.webp"  alt="" width="316" height="408">
           <img class="hero__city hero__city--right" src="images/hero/city-right.webp" alt="" width="190" height="448">
+          <!-- The loading screen's skyline, cut out and shortened: on desktop it
+               rises from the hero's foot with the scroll, in front of the
+               drawings above (initHeroScene). Hidden, so not fetched, elsewhere. -->
+          <img class="hero__near hero__near--a" src="images/hero/near-a.webp" alt="" width="1200" height="972" loading="lazy" decoding="async">
+          <img class="hero__near hero__near--b" src="images/hero/near-b.webp" alt="" width="485" height="859" loading="lazy" decoding="async">
+          <img class="hero__near hero__near--c" src="images/hero/near-c.webp" alt="" width="830" height="1015" loading="lazy" decoding="async">
         </div>
         <div class="container hero__inner">
           <!-- Each word sits in a mask (.hw) and rises into it: once as the page
                opens, then with the scroll (initHeroTitle). -->
-          <div class="hero__brand" data-hero-title>
-            <span class="hero__guide" aria-hidden="true">
-              <span class="hero__rule hero__rule--t"></span><span class="hero__rule hero__rule--r"></span><span class="hero__rule hero__rule--b"></span><span class="hero__rule hero__rule--l"></span>
-              <span class="hero__node hero__node--tl"></span><span class="hero__node hero__node--tr"></span><span class="hero__node hero__node--br"></span><span class="hero__node hero__node--bl"></span>
-            </span>
-            <img class="hero__bizsafe hero-in" style="--in:3" src="images/brand/bizsafe-star.webp" alt="bizSAFE STAR certified" width="59" height="38">
-            <h1 class="hero__title" id="hero-title">
-              <span class="hero__name">
-                <span class="hw" style="--i:0"><span>Bala</span></span>
-                <span class="hw" style="--i:1"><span>Construction</span></span>
-                <span class="hw" style="--i:2"><span>&amp;</span></span>
-                <span class="hw" style="--i:3"><span>Engineering</span></span>
+          <div class="hero__head">
+            <div class="hero__brand" data-hero-title>
+              <span class="hero__guide" aria-hidden="true">
+                <span class="hero__rule hero__rule--t"></span><span class="hero__rule hero__rule--r"></span><span class="hero__rule hero__rule--b"></span><span class="hero__rule hero__rule--l"></span>
+                <span class="hero__node hero__node--tl"></span><span class="hero__node hero__node--tr"></span><span class="hero__node hero__node--br"></span><span class="hero__node hero__node--bl"></span>
               </span>
-              <span class="hero__suffix hw" style="--i:4"><span>Pte Ltd</span></span>
-            </h1>
+              <img class="hero__bizsafe hero-in" style="--in:3" src="images/brand/bizsafe-star.webp" alt="bizSAFE STAR certified" width="59" height="38">
+              <h1 class="hero__title" id="hero-title">
+                <span class="hero__name">
+                  <span class="hw" style="--i:0"><span>Bala</span></span>
+                  <span class="hw" style="--i:1"><span>Construction</span></span>
+                  <span class="hw" style="--i:2"><span>&amp;</span></span>
+                  <span class="hw" style="--i:3"><span>Engineering</span></span>
+                </span>
+                <span class="hero__suffix hw" style="--i:4"><span>Pte Ltd</span></span>
+              </h1>
+            </div>
           </div>
 
           <p class="hero__lead hero-in" style="--in:2">

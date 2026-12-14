@@ -262,26 +262,42 @@
      Desktop (1024 and up), not under reduced motion. The hero grows a runway
      below its scene, and the scene sticks where it starts - under the
      utility bar and navbar - from the first pixel of scroll, so nothing in
-     it moves until the runway is used up. Over the runway the stage (photo
-     + card) rises to the quote's place, just under the title; the title and
-     the bizSAFE badge stay as they are. The quote fades, lifting and
-     blurring a little, as the card's top edge reaches it; the actions it
-     passes over fade the same way and leave the tab order once covered. A
-     short hold keeps the finished state (title, photo, card) on screen, then
-     the hero scrolls away as usual. Scrolling back plays it in reverse.
+     it moves until the runway is used up. Over the runway it plays in layers
+     of depth (trial), front to back: the stage (photo + card) rises to the
+     quote's place - or, on a short screen, to the middle of the space under
+     the navbar, as the title is gone by then; the loading screen's skyline
+     rises from the hero's foot behind it, its three panels a beat apart,
+     filling the space under the card; the drawings stay on the sides and
+     grow taller, straight up from their feet; and at the back the title
+     (with the bizSAFE badge), the quote and the actions sink together and
+     recede, passing behind the buildings and under the card. Each fades as
+     the card's top edge reaches it (the quote blurring a little too); the
+     actions leave the tab order once covered. Over the first VEIL of the
+     runway the veil fades in between the buildings and the stage, so the
+     hero's ground settles from white to #f5f7fa and the buildings to 45%
+     strength (the CSS has the arithmetic). A short hold keeps the
+     finished state on screen, then the hero scrolls away as usual, the
+     buildings with it. Scrolling back plays it in reverse: the skyline sinks
+     away, the towers come back down and the title rises back into place.
      Distances are read in the canvas's own (design) px from offsetTop, which
      ignores transforms, and applied as transforms in the same px. The runway
      is the rise in screen px (x zoom) x 1.3, plus the hold. Progress eases
      toward the scroll position each frame (frame-rate independent), so wheel
      steps don't jump; only transform, opacity and filter change. The picture
-     inside the photo drifts up with it.
+     inside the photo drifts up with it. While pinned the sky layer sits
+     between the back layer and the stage, and every building carries a solid
+     white body (its own skyline, filled), so what passes behind is hidden.
 
-     The drawings: each sits at its design place or lower, low enough that its
-     ground line falls just below where the hero stops being visible - the
-     bottom of the screen while the scene is pinned, the hero's bottom edge
-     otherwise - and the sky layer is cut at that edge. So the line is never
-     on screen at any size, and the buildings stand on the screen's edge. On
-     a phone only their tops show, rising from behind the card. */
+     Pinned, the scene is exactly the part of the hero on screen (from its
+     pin to the bottom of the window), so its bottom edge is the screen's
+     while it holds and the hero's own once it moves on. The sky layer is cut
+     at that edge, and the buildings stand on it: each drawing sits at its
+     design place or lower, low enough that its ground line falls just past
+     the edge, and the skyline has its line cropped off. So no ground line is
+     ever on screen, and when the hero leaves, the buildings leave standing
+     on its edge with the next section right under them. Unpinned, the edge
+     is the hero's bottom; on a phone only the drawings' tops show, rising
+     from behind the card. */
   function initHeroScene() {
     var hero = document.querySelector('.hero');
     var scene = hero && hero.querySelector('.hero__scene');
@@ -290,69 +306,82 @@
     var stage = hero.querySelector('.hero__stage');
     var reel = hero.querySelector('.hero__reel');
     var lead = hero.querySelector('.hero__lead');
+    var inner = hero.querySelector('.hero__inner');
     var sky = hero.querySelector('.hero__sky');
     /* [element, design px from its top to its ground line (Figma export rows 1138 / 1248 at 3x)] */
     var cities = [['.hero__city--left', 379], ['.hero__city--right', 416]]
       .map(function (c) { return { el: hero.querySelector(c[0]), line: c[1] }; })
       .filter(function (c) { return c.el; });
-    var parts = [['.hero__lead', true, false], ['.hero__actions', false, true]]
-      .map(function (p) { return { el: hero.querySelector(p[0]), blur: p[1], hide: p[2], top: 0, bottom: 0, gone: false }; })
+    /* The back layer: [element, blurs as it goes, leaves the tab order once covered, recedes] */
+    var parts = [['.hero__brand', false, false, true], ['.hero__lead', true, false, false], ['.hero__actions', false, true, false]]
+      .map(function (p) { return { el: hero.querySelector(p[0]), blur: p[1], hide: p[2], shrink: p[3], top: 0, bottom: 0, gone: false }; })
       .filter(function (p) { return p.el; });
-    if (!stage || !lead || !parts.length) return;
+    /* The skyline's panels: [element, progress at which it starts to rise] -
+       the loader's own order, a beat apart. Each rises over NEAR of the runway. */
+    var near = [['.hero__near--a', 0], ['.hero__near--b', .06], ['.hero__near--c', .12]]
+      .map(function (n) { return { el: hero.querySelector(n[0]), at: n[1] }; })
+      .filter(function (n) { return n.el; });
+    var NEAR = .88;
+    var veil = hero.querySelector('.hero__veil');
+    var VEIL = .6, dim = .55;                  /* dim: the veil's full opacity, read from its CSS --dim */
+    if (!stage || !lead || !inner || !parts.length) return;
     var desk = window.matchMedia('(min-width: 1024px)');
     var phone = window.matchMedia('(max-width: 767px)');
     var HOLD = 160, LEAD = 32, CLEAR = 2;
-    /* The drawings go during the hold, over FADE px of scroll ending EARLY px
-       before the scene moves: once it moves, their cut edge would rise with it
-       and leave them floating over white, so they are gone by then. */
-    var FADE = 120, EARLY = 16;
-    var on = false, from = 0, rise = 0, run = 1, pin = 0, cur = 0, target = 0, raf = 0, last = 0;
-    var lcur = 0, ltarget = 0;
+    /* Depth, at the end of the runway: the back layer has sunk SINK px and
+       shrunk by RECEDE; the drawings stand GROW taller (height only). */
+    var SINK = 140, RECEDE = .08, GROW = .32;
+    var on = false, from = 0, rise = 0, run = 1, pin = 0, sink = SINK, cur = 0, target = 0, raf = 0, last = 0;
 
     function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function smooth(v) { v = clamp(v); return v * v * (3 - 2 * v); }
 
     function apply(p) {
       var y = rise * p, top = from + y;      /* design px; the card's top edge now */
+      var d = sink * p;                      /* how far the back layer has sunk */
       stage.style.transform = p ? 'translate3d(0,' + y.toFixed(2) + 'px,0)' : '';
       if (reel) reel.style.transform = p ? 'translate3d(0,' + (-40 * p).toFixed(2) + 'px,0)' : '';
       parts.forEach(function (q) {
-        /* 0 while the card is more than LEAD px below the part; 1 once its top reaches the part's top. */
-        var f = smooth((q.bottom + LEAD - top) / (q.bottom + LEAD - q.top));
+        /* 0 while the card is more than LEAD px below the part (where it has
+           sunk to); 1 once the card's top reaches the part's top. */
+        var f = smooth((q.bottom + d + LEAD - top) / (q.bottom + LEAD - q.top));
         q.el.style.opacity = f ? (1 - f).toFixed(3) : '';
-        q.el.style.transform = f ? 'translate3d(0,' + (-16 * f).toFixed(2) + 'px,0)' : '';
+        q.el.style.transform = p ? 'translate3d(0,' + d.toFixed(2) + 'px,0)' + (q.shrink ? ' scale(' + (1 - RECEDE * p).toFixed(4) + ')' : '') : '';
         q.el.style.filter = q.blur && f ? 'blur(' + (6 * f).toFixed(2) + 'px)' : '';
         var gone = q.hide && f > .995;
         if (gone !== q.gone) { q.gone = gone; q.el.style.visibility = gone ? 'hidden' : ''; }
       });
+      /* Height only, from the foot: no lean, no change of width. */
+      cities.forEach(function (c) {
+        c.el.style.transform = p ? 'scale(1,' + (1 + GROW * p).toFixed(4) + ')' : '';
+      });
+      /* Each panel slides up out of the cut by its own height, settling
+         (ease-out) as it lands; at 0 it waits just below the edge. */
+      near.forEach(function (n) {
+        var q = clamp((p - n.at) / NEAR);
+        q = 1 - (1 - q) * (1 - q);
+        n.el.style.transform = 'translate3d(0,' + ((1 - q) * 100).toFixed(3) + '%,0)';
+      });
+      if (veil) { var v = smooth(p / VEIL); veil.style.opacity = v ? (dim * v).toFixed(3) : ''; }
     }
-    /* f: 0 with the drawings in place, 1 once they have faded and sunk 24px
-       behind the sky's lower edge. */
-    function leave(f) {
-      if (sky) sky.style.opacity = f ? (1 - f).toFixed(3) : '';
-      cities.forEach(function (c) { c.el.style.translate = f ? '0 ' + (24 * f).toFixed(2) + 'px' : ''; });
-    }
-    function leaveAt(top) { return smooth((pin - top - (run + HOLD - EARLY - FADE)) / FADE); }
     function tick(now) {
       raf = 0;
       var k = 1 - Math.pow(1 - .18, Math.min(last ? now - last : 16.7, 64) / 16.7);
       last = now;
       cur += (target - cur) * k;
       if (Math.abs(target - cur) < .0005) cur = target;
-      lcur += (ltarget - lcur) * k;
-      if (Math.abs(ltarget - lcur) < .0005) lcur = ltarget;
-      apply(cur); leave(lcur);
-      if (cur !== target || lcur !== ltarget) raf = requestAnimationFrame(tick); else last = 0;
+      apply(cur);
+      if (cur !== target) raf = requestAnimationFrame(tick); else last = 0;
     }
     function read() {
       if (!on) return;
-      var top = hero.getBoundingClientRect().top;
-      target = clamp((pin - top) / run);
-      ltarget = leaveAt(top);
-      if (!raf && (target !== cur || ltarget !== lcur)) raf = requestAnimationFrame(tick);
+      target = clamp((pin - hero.getBoundingClientRect().top) / run);
+      if (!raf && target !== cur) raf = requestAnimationFrame(tick);
     }
 
     /* edge: design px from the canvas top where the hero stops being visible. */
+    /* design px from the top of .hero__inner, through any wrapper; ignores transforms. */
+    function topIn(el) { var t = 0; for (; el && el !== inner; el = el.offsetParent) t += el.offsetTop; return t; }
     function placeSky(edge) {
       if (!sky || !cities.length || !cities[0].el.offsetWidth) return;
       sky.style.height = edge.toFixed(1) + 'px';
@@ -375,33 +404,43 @@
       if (!want) {
         if (on) {
           on = false;
-          hero.classList.remove('is-pinned'); hero.style.height = ''; hero.style.removeProperty('--hero-pin');
+          hero.classList.remove('is-pinned'); hero.style.height = ''; scene.style.height = ''; hero.style.removeProperty('--hero-pin');
           cur = target = 0; apply(0);
-          lcur = ltarget = 0; leave(0);
         }
         /* Cut at the hero's own bottom edge; on a phone, at the top of the card. */
         if (hero.getClientRects().length) placeSky(phone.matches ? stage.offsetParent.offsetTop + stage.offsetTop : canvas.offsetHeight);
         return;
       }
-      from = stage.offsetTop;
-      rise = lead.offsetTop - from;                 /* up to the quote's place */
-      parts.forEach(function (q) { q.top = q.el.offsetTop; q.bottom = q.top + q.el.offsetHeight; });
-      run = Math.max(1, Math.round(-rise * z * 1.3));
       /* Stick where it starts: the hero's own top on the page. Read from the
          offsets, which ignore transforms, so a page or view entrance still
          running can't skew it (the hero itself never sticks). */
       pin = 0;
       for (var el = hero; el; el = el.offsetParent) pin += el.offsetTop;
+      parts.forEach(function (q) { q.top = topIn(q.el); q.bottom = q.top + q.el.offsetHeight; });
+      /* Up to the quote's place, or higher to sit midway between the navbar's
+         foot and the bottom of the screen, but never above the title's place. */
+      var nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72;
+      var ch = document.documentElement.clientHeight;
+      var mid = ((nav - pin) + (ch - pin)) / (2 * z) - inner.offsetTop - stage.offsetHeight / 2;
+      from = topIn(stage);
+      var end = Math.min(topIn(lead), Math.max(parts[0].top, mid));
+      rise = end - from;
+      /* The title sinks at least far enough to end under the card. */
+      sink = Math.max(SINK, end + 16 - parts[0].top);
+      run = Math.max(1, Math.round(-rise * z * 1.3));
       hero.style.setProperty('--hero-pin', pin + 'px');
       hero.classList.add('is-pinned');
-      hero.style.height = (scene.offsetHeight + run + HOLD) + 'px';
-      placeSky((document.documentElement.clientHeight - pin) / z);       /* the bottom of the screen */
+      if (veil) dim = parseFloat(getComputedStyle(veil).getPropertyValue('--dim')) || dim;
+      /* The scene is the hero on screen, from its pin to the window's foot
+         (the canvas may run on below it; nothing visible is left there by
+         the time the scene moves). */
+      var vis = Math.max(1, ch - pin);
+      scene.style.height = vis + 'px';
+      hero.style.height = (vis + run + HOLD) + 'px';
+      placeSky(vis / z);                            /* the scene's, and so the screen's, foot */
       on = true;
-      var top = hero.getBoundingClientRect().top;
-      target = clamp((pin - top) / run);
-      ltarget = leaveAt(top);
+      target = clamp((pin - hero.getBoundingClientRect().top) / run);
       cur = target; apply(cur);                     /* place it at once after a layout change */
-      lcur = ltarget; leave(lcur);
     }
 
     measure();

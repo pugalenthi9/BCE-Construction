@@ -40,6 +40,7 @@
   --bg-2:               #ebf3ff;  /* [figma] Bg Color 2 — tinted sections */
   --bg-field:           #ffffff;  /* [figma] Text Field - BG */
   --bg-utility:         #f7faff;  /* top contact bar */
+  --bg-hero:            #f5f7fa;  /* About and Contact heroes; the home hero once scrolled */
   --bg-nav:             #fcfdff;
   --bg-dark:            #1c1c1e;  /* Service Providing section */
   --bg-footer:          #19191e;  /* [figma] Footer surface */
