@@ -142,6 +142,12 @@
     }).join('');
   }
 
+  /* The office in Google Maps. It stands in for the QR code on phones and
+     tablets (.map-link in responsive.css): no one can scan the screen they
+     are holding. */
+  var MAP_LINK = '<a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=' +
+                 encodeURIComponent(C.mapsQuery) + '" target="_blank" rel="noopener">Open in Google Maps</a>';
+
   BCE.templates = {
     header: function (active) {
       return '' +
@@ -167,7 +173,7 @@
                 '<img src="' + url('images/icons/search.svg') + '" alt="">' +
                 '<input type="search" id="site-search" placeholder="Search services" autocomplete="off" aria-label="Search services">' +
               '</div>' +
-              '<div class="search-results" id="search-results" role="listbox"></div>' +
+              '<div class="search-results" id="search-results"></div>' +
             '</div>' +
             BCE.button({ label: 'Get a Free Quote', icon: 'pulse', variant: 'btn--primary', extra: 'btn--sm', href: url('contact.html') }) +
             '<button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false">' +
@@ -300,11 +306,11 @@
                 '<p class="footer-address">' +
                   '<span class="footer-address__icon"><img src="' + url('images/icons/pin.svg') + '" alt=""></span>' +
                   /* UEN is already shown under the company name above. */
-                  '<span>' + esc(C.address) + '</span>' +
+                  '<span>' + esc(C.address) + MAP_LINK + '</span>' +
                 '</p>' +
                 '<div class="footer-qr">' +
                   '<img src="' + url('images/brand/footer-qr.svg') + '" alt="QR code to office location">' +
-                  '<span>Scan me to see office location</span>' +
+                  '<span>Scan for our office location</span>' +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -369,7 +375,7 @@
 
           '<div class="gt__head">' +
             '<h2 class="gt__title" id="gt-title">Get in Touch</h2>' +
-            '<p class="gt__sub">Feel free to get in touch, our experts will guide you and fix your issues</p>' +
+            '<p class="gt__sub">Our experts will guide you and help fix the problem.</p>' +
           '</div>' +
 
           '<div class="gt__contacts">' +
@@ -380,11 +386,11 @@
           '</div>' +
 
           /* UEN deliberately omitted - it lives in the footer only. */
-          row('contact-building.svg', 'Location', esc(C.address), 'gt__item--location') +
+          row('contact-building.svg', 'Location', esc(C.address) + MAP_LINK, 'gt__item--location') +
 
           '<div class="gt__qr">' +
             '<img src="' + url('images/modal/qr-code.svg') + '" alt="QR code to the BCE office location">' +
-            '<p>(Scan me for exact location)</p>' +
+            '<p>Scan for our office location</p>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -411,17 +417,15 @@
             '<span class="sc__glow" aria-hidden="true"></span>' +
             '<img class="sc__tick" src="' + url('images/icons/tick-square.svg') + '" alt="">' +
             '<h2 class="sc__title" id="success-title">Submitted Successfully</h2>' +
-            '<p class="sc__sub">We have received your query.</p>' +
+            '<p class="sc__sub">We have received your request.</p>' +
           '</div>' +
 
-          '<p class="sc__body">Take a breath, our respective team will contact you within 1 hour ' +
-            'and we will fix your query.</p>' +
+          '<p class="sc__body">Our team will contact you within 24 hours.</p>' +
 
-          /* The ID arrives when the send resolves (forms.js showReference);
-             until then a shimmer holds its place. Clicking it copies it. */
+          /* Filled in by forms.js (showReference). Clicking it copies it. */
           '<div class="sc__ref">' +
             '<p class="sc__ref-label" id="sc-ref-label">This is your reference ID</p>' +
-            '<button class="sc__ref-id is-pending" type="button" aria-describedby="sc-ref-label" disabled>' +
+            '<button class="sc__ref-id" type="button" aria-describedby="sc-ref-label">' +
               '<span class="sc__ref-value">BCE000000</span>' +
               '<span class="sc__ref-copy" aria-hidden="true">' +
                 '<svg viewBox="0 0 24 24" width="16" height="16" fill="none">' +
@@ -432,7 +436,6 @@
               '<span class="sc__ref-done" role="status" aria-live="polite"></span>' +
             '</button>' +
           '</div>' +
-          '<p class="sc__fallback" hidden></p>' +
           BCE.button({ label: 'Close', variant: 'btn--outline', extra: 'btn--md sc__close', attrs: 'data-close-modal' }) +
 
           '<img class="sc__art sc__art--a" src="' + url('images/modal/skyline-art.webp') + '" alt="" aria-hidden="true">' +

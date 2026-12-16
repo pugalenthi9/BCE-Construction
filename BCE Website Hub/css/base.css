@@ -129,7 +129,7 @@ a { color: inherit; text-decoration: none; }
   color: rgba(255, 255, 255, .75);
 }
 
-/* Outlined chip on the dark bands ("Our Recent Work", "Words From MD").
+/* Outlined chip on the dark bands ("Our Recent Work", "Words From Our MD").
    32px tall: Figma draws the stroke inside its 8px padding, so 7 + 1 here. */
 .chip-dark {
   display: inline-flex; align-items: center;

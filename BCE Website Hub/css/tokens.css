@@ -102,7 +102,8 @@
 
   /* About page bands (Figma 437:1151) */
   --values-bg:  #f8f8f8;   /* "Your reliable partner"  437:1221 */
-  --md-orange:  #ff5b1b;   /* "Meet our MD"            437:1464 */
+  /* Darker than the design's #ff5b1b, so white text reads better on it. */
+  --md-orange:  #de4104;   /* "Meet our MD"            437:1464 */
 
   /* Review cards (Figma 616:2590 home strip, 599:1511 Recent Work) */
   --reviews-bg:    #f8f8f8;
@@ -121,7 +122,7 @@
   --teal:            #047793;  /* commercial accent: pill, row hover    609:2189 */
   --subsvc-line:     #e1e5eb;  /* rule under each sub-service row       609:2171 */
   --subsvc-tab-line: #dce0e5;  /* idle pill outline                     609:2180 */
-  --steps-orange:    #ff5b1b;  /* How it works: lit step, rail fill     599:1405 */
+  --steps-orange:    var(--md-orange);  /* How it works: lit step, rail fill 599:1405 */
   --steps-line:      #f5d5c8;  /* How it works: rail                    599:1433 */
   --steps-dot:       #f5eeeb;  /* How it works: unlit square            599:1433 */
 

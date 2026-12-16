@@ -18,10 +18,10 @@ BCE.company = {
   email:     'balaceplsg@gmail.com',
   emailHref: 'mailto:balaceplsg@gmail.com',
   region:    'Singapore',
-  address:   '7 Temasek Boulevard #12-07 Suntec Tower One, Singapore - 038987',
+  address:   '7 Temasek Boulevard #12-07 Suntec Tower One, Singapore 038987',
   regNo:     'UEN NO: 202413369H',   /* shown in the footer only, under the company name */
   uen:       '202413369H',
-  tagline:   'Quality - Innovation - Team Work - Passion',
+  tagline:   'Quality - Innovation - Teamwork - Passion',
   /* Shown on the contact page's location card (Figma 637:1556). Taken from
      the design - confirm with the office before launch. */
   hours:     'MON - SAT 9:00 AM - 7:00 PM',
@@ -116,6 +116,9 @@ BCE.nav = [
    frame crops it (Figma 792:1752 holds the aircon one at 26%).
    A service may add `thumb` to point the mega-menu at a smaller image; when
    absent the card image is reused.
+   keywords are the everyday words people type in the site search for this
+   service (initSearch in main.js). Its title, menu line and the rows below are
+   searched as well, so only words missing from those need adding.
    seoTitle and seoDesc are what Google shows for the service page: the blue
    link (keep it under 60 characters) and the grey line under it (under 160).
    They name only work listed in that service's rows below. */
@@ -127,6 +130,7 @@ BCE.services = [
     heroPos: '26%',
     heroImage: 'images/services/hero/aircon.webp',
     menuDesc: 'Servicing, installation and repairs for home and office units.',
+    keywords: 'air conditioner ac cooling not cold dripping compressor split unit ducted refrigerant cleaning',
     seoTitle: 'Aircon Servicing, Installation & Repair in Singapore | BCE',
     seoDesc:  'Aircon servicing, chemical wash, gas top-up, repair and installation for Singapore homes, plus ACMV and VRF work for businesses. Get a free quote.',
     heroTitle: 'Aircon - Services & Solutions',
@@ -159,6 +163,7 @@ BCE.services = [
     heroPos: '72%',
     heroImage: 'images/services/hero/demolition.webp',
     menuDesc: 'Controlled strip-out and structural demolition with full disposal.',
+    keywords: 'hacking tear down remove removal dismantle debris rubbish toilet bathroom kitchen',
     seoTitle: 'Demolition, Hacking & Strip-Out Contractor Singapore | BCE',
     seoDesc:  'Wall and floor hacking, carpentry dismantling, strip-out and reinstatement in Singapore, with permits, dust control and licensed disposal. Free quote.',
     heroTitle: 'Demolition - Services & Solutions',
@@ -187,6 +192,7 @@ BCE.services = [
     heroPos: '31%',
     heroImage: 'images/services/hero/electrical.webp',
     menuDesc: 'Licensed wiring, DB upgrades, lighting and fault finding.',
+    keywords: 'electrician electric wire power trip tripping blackout socket switch plug light lamp fan ceiling fan water heater circuit breaker fuse led db box',
     seoTitle: 'Electrical Wiring, DB Upgrade & Repair in Singapore | BCE',
     seoDesc:  'Rewiring, DB box and RCCB upgrades, lighting, power points and fault finding for Singapore homes, offices and factories. Every circuit tested. Free quote.',
     heroTitle: 'Electrical - Services & Solutions',
@@ -217,6 +223,7 @@ BCE.services = [
     heroPos: '76%',
     heroImage: 'images/services/hero/painting.webp',
     menuDesc: 'Interior and exterior painting with proper surface prep.',
+    keywords: 'painter paint repaint wall ceiling mould mold wallpaper epoxy floor coating texture varnish colour color facade gate',
     seoTitle: 'Interior & Exterior Painting Services Singapore | BCE',
     seoDesc:  'Interior and exterior painting, anti-mould treatment, feature walls and epoxy flooring in Singapore, with proper surface preparation. Get a free quote.',
     heroTitle: 'Painting - Services & Solutions',
@@ -244,6 +251,7 @@ BCE.services = [
     heroPos: '50%',
     heroImage: 'images/services/hero/renovation.webp',
     menuDesc: 'Full renovation managed from design through to handover.',
+    keywords: 'reno remodel interior design hdb bto condo landed kitchen bathroom toilet carpentry carpenter cabinet wardrobe tile tiling flooring vinyl partition false ceiling plumbing office shop door',
     seoTitle: 'HDB, Condo & Office Renovation Contractor Singapore | BCE',
     seoDesc:  'HDB and condo renovation, kitchens, bathrooms, carpentry and office fit-outs in Singapore, run by one team from measurement to handover. Free quote.',
     heroTitle: 'Renovation - Services & Solutions',
@@ -272,6 +280,7 @@ BCE.services = [
     heroPos: '66%',
     heroImage: 'images/services/hero/waterproofing.webp',
     menuDesc: 'Leak tracing and membrane systems for wet areas and roofs.',
+    keywords: 'water leak leaking seepage damp drip toilet bathroom roof balcony basement ceiling stain crack grout membrane wall window',
     seoTitle: 'Waterproofing & Leak Repair Services Singapore | BCE',
     seoDesc:  'Leak investigation and waterproofing for toilets, roofs, balconies and planters in Singapore. We trace the source, seal it and test the repair. Free quote.',
     heroTitle: 'Waterproofing - Services & Solutions',
@@ -485,7 +494,7 @@ BCE.maps = {
 /* The fact timeline (Figma 697:2998 home About, 437:1464 About page MD block).
    Each count ticks up to its value on view; the bizSAFE licence closes the row. */
 BCE.facts = [
-  { label: 'Satisfied Customer',  count: 100 },
+  { label: 'Satisfied Customers', count: 100 },
   { label: 'Successful Projects', count: 20 },
   { label: 'Expert Team Members', count: 10 }
 ];
@@ -495,7 +504,7 @@ BCE.facts = [
 BCE.whyChoose = [
   { title: 'Quality',    icon: 'images/why/quality.png',
     desc: 'We maintain high standards of workmanship, using quality materials and careful attention to detail in every project.' },
-  { title: 'Team Work',  icon: 'images/why/teamwork.png',
+  { title: 'Teamwork',   icon: 'images/why/teamwork.png',
     desc: 'Our team coordinates every stage of the project to ensure smooth communication and efficient delivery.' },
   { title: 'Innovation', icon: 'images/why/innovation.png',
     desc: 'We adopt practical methods and suitable technologies to deliver effective, lasting solutions.' },

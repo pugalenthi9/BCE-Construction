@@ -13,10 +13,9 @@
      provider: 'formspree'  endpoint: '<url>'    - free tier, no backend
      provider: 'custom'     endpoint: '<url>'    - your own API / serverless fn
 
-   With none configured the submission still succeeds and is stored locally,
-   and the visitor is offered a prefilled draft in their own mail app so the
-   details are not lost. That fallback needs no setup but relies on the person
-   pressing Send, so it is a stopgap, not a delivery guarantee.
+   If a send fails - no connection, the relay is down or too slow, or none is
+   configured - forms.js says so, keeps everything the visitor typed, and
+   offers the same details prefilled in WhatsApp and in their own mail app.
    ========================================================================== */
 
 (function (BCE) {
@@ -189,6 +188,19 @@
     return { ref: ref, subject: subject, text: text, html: html };
   };
 
+  /* The answers as short "Label: value" lines, typed into a WhatsApp chat
+     with the office, for when the form itself could not send. */
+  BCE.enquiryWaUrl = function (record) {
+    if (!BCE.whatsapp) return '';
+    var lines = ['Hello BCE, I would like to request a service.', ''];
+    groupsFor(record).forEach(function (g) {
+      g.names.forEach(function (n) {
+        if (n === 'service' || record[n]) lines.push(labelFor(n).replace('Choose ', '') + ': ' + valueFor(n, record));
+      });
+    });
+    return 'https://wa.me/' + BCE.whatsapp.number + '?text=' + encodeURIComponent(lines.join('\n'));
+  };
+
   /* Opens the visitor's own mail client with everything prefilled. */
   BCE.enquiryMailtoUrl = function (mail) {
     var cfg = BCE.mail || {};
@@ -196,6 +208,11 @@
            '?subject=' + encodeURIComponent(mail.subject) +
            '&body=' + encodeURIComponent(mail.text);
   };
+
+  /* Always resolves: { ok, via, mail }. A connection that neither answers nor
+     fails is given up on after SEND_TIMEOUT, so the visitor is never left
+     watching "Sending". */
+  var SEND_TIMEOUT = 20000;
 
   BCE.sendEnquiry = function (record) {
     var cfg  = BCE.mail || {};
@@ -235,12 +252,25 @@
 
     if (!url) return Promise.resolve({ ok: false, via: 'misconfigured', mail: mail });
 
+    var ctrl  = window.AbortController ? new AbortController() : null;
+    var timer = ctrl && window.setTimeout(function () { ctrl.abort(); }, SEND_TIMEOUT);
+
     return fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: ctrl ? ctrl.signal : undefined
     })
-      .then(function (r) { return { ok: r.ok, via: cfg.provider, mail: mail }; })
-      .catch(function () { return { ok: false, via: cfg.provider, mail: mail }; });
+      .then(function (r) {
+        /* Web3Forms can also say no in the body ({ success: false }). */
+        return r.json().catch(function () { return {}; }).then(function (body) {
+          return r.ok && !(body && body.success === false);
+        });
+      })
+      .catch(function () { return false; })
+      .then(function (ok) {
+        window.clearTimeout(timer);
+        return { ok: ok, via: cfg.provider, mail: mail };
+      });
   };
 })(window.BCE);

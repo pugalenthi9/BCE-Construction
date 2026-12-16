@@ -463,7 +463,7 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
 .steps__item.is-current .steps__name,
 .steps__item.is-current .steps__n { color: var(--steps-orange); }
 .steps__item.is-current .steps__name,
-.steps__item.is-current .steps__desc { transform: scale(1.06); }
+.steps__item.is-current .steps__desc { transform: scale(var(--lift, 1.06)); }
 .steps__item.is-current .steps__desc { color: var(--text-1); }
 @media (prefers-reduced-motion: reduce) {
   .steps__name, .steps__desc { transition: color var(--dur) var(--ease); }
@@ -623,13 +623,14 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
 .cta-banner.has-floor .cta-banner__grid { display: none; }
 
 .cta-banner__copy { position: relative; z-index: 2; max-width: 800px; }
-/* Supporting line, not a second headline: regular weight, 75% white and well
-   under the title's size, so the eye lands on the title first. */
+/* Supporting line, not a second headline: regular weight and well under the
+   title's size, so the eye lands on the title first. Solid white: any
+   see-through in it is too faint to read on the orange. */
 .cta-banner__eyebrow {
   font-size: var(--fs-lead); font-weight: 400; line-height: 24px; letter-spacing: .36px;
-  color: rgba(255, 255, 255, .75);
+  color: var(--white);
 }
-/* All white, 20px under the tagline. Section Title size from 1440 up, where
+/* 20px under the tagline. Section Title size from 1440 up, where
    the longer line (775px at 48px) fits the 800px column clear of the couple;
    between 1280 and 1440 the photo comes closer, so the size eases to 44px. */
 .cta-banner__title {
@@ -1243,7 +1244,8 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
 /* --------------------------------------------------------------------------
    Service page - service badge (Figma 734:1350)
    Top centre, 12px under the navbar, naming the service, for as long as the
-   hero is out of view (initSectionBadge in main.js).
+   hero is out of view (initSectionBadge in main.js). Below 1024 it sits in
+   the navbar's empty middle instead, clear of the text (responsive.css).
    Frosted rather than solid: a 12px blur behind a 60% fill. 60% is the
    lightest fill that keeps the white 12px label above 4.5:1 even over a
    plain white section; the hairline edge keeps the shape on dark sections.
@@ -2322,7 +2324,7 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
 .faq-cta__text  { margin-top: var(--sp-3); font-size: var(--fs-sm); line-height: 19px; }
 
 /* Service-page variant (Figma 603:1600): a kicker line, the MD's greeting and
-   a white "Ask Your Doubt" pill. */
+   a white "Ask a Question" pill. */
 .faq-cta__kicker { font-size: var(--fs-sm); line-height: normal; font-weight: 600; }
 .faq-cta--md .faq-cta__title {
   margin-top: var(--sp-2);
@@ -2331,7 +2333,6 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
      Display cut, and this keeps the greeting on one line as designed. */
   letter-spacing: -.25px;
 }
-.faq-cta--md .faq-cta__text { color: rgba(255, 255, 255, .9); }
 /* The guide's medium pill in white, its label at 14px (883:1342). */
 .faq-cta__ask {
   margin-top: var(--sp-8);
@@ -2398,10 +2399,6 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
   color: var(--text-2);
   text-wrap: pretty;
 }
-/* Voice Input sits in the bottom corner here (the contact page has it at the
-   top), so the text takes the full width and stops clear above it. */
-.reach .field--inline textarea.field__control { padding: 12px 14px 56px; }
-.reach .field--inline .voice-btn { top: auto; bottom: 14px; }
 
 /* A rule under each line, none above the first. */
 .reach__list li { border-bottom: 1px solid var(--stroke-divider); }

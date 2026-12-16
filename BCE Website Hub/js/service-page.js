@@ -304,8 +304,8 @@
         '<div class="service-card__body">' +
           '<h3 class="service-card__title">Others</h3>' +
           '<div class="service-card__actions">' +
+            /* One action: there is no page about "Others" for a Know more to open. */
             '<a class="btn btn--sm btn--card" href="contact.html?service=other">' + BCE.buttonFace('Book Now', 'arrow') + '</a>' +
-            '<a class="btn btn--sm btn--card-line" href="contact.html">' + BCE.buttonFace('Know more') + '</a>' +
           '</div>' +
         '</div>' +
       '</article>');

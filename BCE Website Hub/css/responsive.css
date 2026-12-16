@@ -31,6 +31,10 @@
   /* Sized to its column (64px per 446px in the design), so "Our Journey"
      always holds one line. */
   .connect__title { font-size: min(var(--fs-headline), calc((100vw - 192px) * .054)); }
+  /* The quote takes more lines in this narrower column, so the photo stands
+     taller and the text stays below the man's face. */
+  .connect__photo { aspect-ratio: 400 / 480; }
+  .connect__quote { padding: var(--sp-6); font-size: var(--fs-body); line-height: 26px; }
 
   /* Banner keeps the design ratio but scales with the container. */
   .cta-banner__inner { height: 380px; padding: 64px 44px; }
@@ -56,7 +60,10 @@
   .about-hero__badge { position: static; margin-bottom: var(--sp-4); }
   .about-hero__title { text-indent: 0; font-size: min(var(--fs-headline), calc((100vw - 2 * var(--page-margin)) / 17.8)); }
   .about-hero__cta { position: static; justify-self: start; margin: var(--sp-6) 0 0; }
-  .steps__body { column-gap: 72px; }
+  .steps__body { grid-template-columns: minmax(0, 560fr) minmax(0, 468fr); column-gap: 56px; }
+  /* The current step grows; its text wraps that much earlier so the larger
+     lines still end inside the margin. */
+  .steps__name, .steps__desc { max-width: calc(100% / var(--lift, 1.06)); }
   .work__stage { grid-template-columns: 300px minmax(0, 1fr); }
   /* Words only: the review steps down a size so lines stay a readable length. */
   .wword__text { line-height: 42px; }
@@ -129,8 +136,10 @@
      1440 offset no longer applies. */
   .reviews.is-marquee .reviews__track { margin-left: var(--page-margin); }
 
-  /* Bento collapses to two columns; the third column's cards follow on. */
+  /* Bento collapses to two columns. Its three column wrappers step out, so
+     the six cards fill a plain 2 x 3 with no gap where a column ran out. */
   .services-bento { grid-template-columns: repeat(2, 1fr); }
+  .services-bento__col { display: contents; }
   .service-card { height: 360px; }
 
   /* How it works: photo above, timeline below. */
@@ -203,6 +212,9 @@
   .cta-banner__photo { display: none; }
   .cta-banner__title { margin-top: var(--sp-4); font-size: var(--fs-title); line-height: 1.2; }
   .cta-banner__eyebrow { font-size: var(--fs-sm); line-height: 22px; }
+
+  /* The service badge rides in the navbar, between the logo and the menu. */
+  .svc-badge { top: calc((var(--nav-h) - 32px) / 2); z-index: 101; }
 
   .service-hero { min-height: 440px; }
   .service-hero__inner { padding-block: 64px var(--sp-12); }
@@ -320,10 +332,11 @@
      row and Back sits under it (wrap-reverse stacks the rows upward). */
   .sf__step[data-step-panel="3"] .sf__nav { flex-wrap: wrap-reverse; row-gap: var(--sp-3); }
   .sf__submit { flex: 1 1 100%; }
-  .sf__fields { gap: var(--sp-5); }
+  .sf__fields, .sf__fields .form-row { gap: var(--sp-5); }
+  .form-alert__ways > span { flex-basis: 100%; }
   /* Too narrow for the label and the counter on one line: the counter
      moves down beside Voice Input and stays there. */
-  .field__count { top: auto; bottom: 22px; left: 14px; right: auto; }
+  .field__count { top: auto; bottom: 22px; left: 8px; right: auto; }
   .field--inline:focus-within .field__count,
   .field--inline.is-filled .field__count { transform: none; }
   /* One column makes step 1 far taller than step 3, so on phones each step
@@ -382,8 +395,7 @@
   .steps__rail { top: 8px; }
   .steps__item + .steps__item { margin-top: var(--sp-8); }
   /* Narrow column: a gentler lift keeps the text inside the screen edge. */
-  .steps__item.is-current .steps__name,
-  .steps__item.is-current .steps__desc { transform: scale(1.04); }
+  .steps__list { --lift: 1.04; }
   .steps__name { font-size: var(--fs-subhead); line-height: 32px; letter-spacing: .3px; }
   .steps__desc { font-size: var(--fs-sm); }
 
@@ -396,11 +408,8 @@
   .ba .ba__slider { height: 260px; margin-top: var(--sp-8); }
 
   .form-card { padding: var(--sp-5); }
-  .form-card--inline .form-grid { gap: var(--sp-5); }
-  /* Voice Input drops to the bottom corner, so the text keeps the full width. */
-  .field--inline textarea.field__control { padding: 12px 14px 56px; }
-  .field--inline .voice-btn { top: auto; bottom: 14px; }
   .form-row { grid-template-columns: 1fr; }
+  .form-card--inline .form-grid, .form-card--inline .form-row { gap: var(--sp-5); }
   textarea.field__control { height: 140px; }
 
   /* FAQ + Contact Us (home). The skyline shrinks so the drawings still read
@@ -427,14 +436,13 @@
   .subsvc { padding-bottom: var(--sp-16); }
   .subsvc__title { letter-spacing: .5px; }
   .subsvc__bar { margin-top: var(--sp-6); padding-block: var(--sp-2); }
-  /* Both pills on one line: a little smaller, and the strip scrolls sideways
-     rather than wrapping if a narrow phone still can't fit them. */
+  /* Both pills on one line: the strip scrolls sideways rather than wrapping
+     if a narrow phone can't fit them. */
   .subsvc__tabs { flex-wrap: nowrap; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; }
   .subsvc__tabs::-webkit-scrollbar { display: none; }
-  .subsvc__tab { padding: 6px; font-size: var(--fs-xs); gap: 6px; }
+  .subsvc__tab { gap: 6px; }
   .subsvc__tab.is-active .subsvc__tab-dot { width: 14px; }
   .subsvc__tab-dot { height: 14px; margin-right: -6px; }
-  .subsvc__group { scroll-margin-top: calc(var(--nav-h) + 60px); }
   .subsvc__group--commercial { margin-top: 64px; }
   .subsvc__row { grid-template-columns: 28px minmax(0, 1fr) 32px; padding: 40px 0; }
   .subsvc__num { padding-top: 5px; font-size: var(--fs-xs); }
@@ -530,7 +538,83 @@
 @media (max-width: 400px) {
   .service-card__actions { gap: var(--sp-2); }
   :root { --page-margin: 16px; }
-  .subsvc__tab { padding-inline: 5px; }
+  .sc__title { font-size: min(var(--fs-body-title), 5vw); letter-spacing: 0; }
+}
+@media (max-width: 374px) {
+  /* The longest name, "More about your problem (optional)", stays whole: it
+     starts at the 12px it lifts to. */
+  .field--inline.field--area .field__label { font-size: var(--fs-xs); letter-spacing: 0; }
+  .field--inline.field--area:focus-within .field__label,
+  .field--inline.field--area.is-filled .field__label { transform: translateY(calc(-50% - 24px)); }
+  /* Submit stays inside the form, and the counter clear of Voice Input. */
+  .sf__submit { padding-inline: 11px; }
+  .field--inline .field__count { letter-spacing: 0; }
+  .field--inline .voice-btn { right: 10px; }
+}
+/* The smallest phones (320 wide). The whole example shows, and Voice Input and
+   Submit drop what they can spare: the label stays for screen readers. */
+@media (max-width: 350px) {
+  .field--inline.field--area:not(:focus-within) .field__control::placeholder { line-height: 16px; }
+  .field--inline .voice-btn:not(.is-recording) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sf__submit { gap: var(--sp-2); padding-inline: 7px; font-size: var(--fs-sm); letter-spacing: 0; }
+  .sf__submit .btn__icon { width: 20px; height: 20px; }
+}
+/* The two dropdowns are a pair. Where the longer prompt has no room beside
+   its name, both wait for the click, rather than one showing without the other. */
+@media (max-width: 358px), (min-width: 1024px) and (max-width: 1438px) {
+  .field--inline.field--combo .field__eg { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Touch: every tablet and phone width, and any larger screen worked by finger
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px), (hover: none) and (pointer: coarse) {
+  /* iPhones zoom the whole page into any field set smaller than 16px. */
+  .field__control,
+  .combo__input,
+  .nav-search input { font-size: 16px; }
+
+  /* No one can scan the screen they are holding: a link takes the QR's place. */
+  .footer-qr, .reach__qr-note, .reach__qr, .gt__qr { display: none; }
+  .map-link {
+    display: block; width: max-content; max-width: 100%;
+    padding-block: var(--sp-2);
+    font-size: var(--fs-sm); line-height: 28px; font-weight: 500;
+    color: var(--brand-2);
+    text-decoration: underline; text-underline-offset: 4px;
+  }
+  .site-footer .map-link { color: var(--white); }
+
+  /* The home form's expand icon and the service pills are drawn at 44px here,
+     the size a fingertip needs. The icon's middle stays where it was. */
+  .quick__expand { top: 12px; right: 12px; width: 44px; height: 44px; }
+  .quick__expand img { width: 20px; height: 20px; }
+  .quick__head { padding-right: 44px; }
+  .subsvc__tab { min-height: 44px; padding: 0 14px; font-size: var(--fs-sm); }
+  .subsvc__group { scroll-margin-top: calc(var(--nav-h) + 80px); }
+
+  /* Other small controls keep their drawn size and take taps from a little
+     outside it. */
+  .utility-bar .contact-chip::after,
+  .mapview__open::after,
+  .voice-btn::after,
+  .service-card .btn::after { content: ""; position: absolute; }
+  .voice-btn::after { inset: -6px; }
+  .utility-bar .contact-chip { position: relative; }
+  .utility-bar .contact-chip::after { inset: -8px -10px; }
+  .mapview__open::after { inset: -4px; }
+  .service-card .btn::after { inset: -4px 0; }
+}
+
+/* On a phone the two contact lines stack, so each reaches away from the other;
+   and the pill strip scrolls sideways, so it needs room for the focus ring. */
+@media (max-width: 767px) {
+  .utility-bar .contact-chip:first-child::after { inset: -8px -10px -2px; }
+  .utility-bar .contact-chip:last-child::after  { inset: -2px -10px -8px; }
+  .subsvc__tabs { margin-block: -4px; padding-block: 4px; }
+  /* The two pills share the line evenly; at 12px both fit from 360 up. */
+  .subsvc__tab { flex: 1 0 auto; justify-content: center; padding-inline: 7px; font-size: var(--fs-xs); }
+  .subsvc__group { scroll-margin-top: calc(var(--nav-h) + 72px); }
 }
 
 @keyframes sf-rise { from { opacity: 0; transform: translateY(10px); } }

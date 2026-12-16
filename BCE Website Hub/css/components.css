@@ -147,7 +147,7 @@
   --btn-fill-on: var(--brand-1); --btn-ink-on: var(--white); --btn-line-on: var(--brand-1);
 }
 
-/* White, no line -> brand blue ("Ask Your Doubt") */
+/* White, no line -> brand blue ("Ask a Question") */
 .btn--light { --btn-fill: var(--white); --btn-ink: var(--cta-fill); --btn-fill-on: var(--brand-1); --btn-ink-on: var(--white); }
 
 /* Solid brand blue ("Book Now", "Other Buildings") */
@@ -324,7 +324,10 @@
 }
 .search-results__item:hover { background: var(--bg-2); }
 .search-results__item img { width: 36px; height: 36px; border-radius: var(--r-sm); object-fit: cover; }
-.search-results__empty { padding: var(--sp-4); color: var(--text-3); font-size: var(--fs-sm); }
+.search-results__item strong { display: block; font-size: var(--fs-sm); font-weight: 500; line-height: 20px; }
+.search-results__job { display: block; font-size: var(--fs-xs); line-height: 16px; color: var(--text-3); }
+.search-results__empty { padding: var(--sp-4); color: var(--text-2); font-size: var(--fs-sm); line-height: 22px; }
+.search-results__empty a { color: var(--brand-2); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Burger (tablet / mobile) ------------------------------------------------ */
 .nav-toggle { display: none; width: 40px; height: 40px; place-items: center; border-radius: var(--r-sm); }
@@ -730,6 +733,21 @@
 .form-note { display: flex; gap: var(--sp-1); font-size: var(--fs-xs); font-style: italic; color: var(--text-2); }
 .form-note span { color: var(--danger); }
 
+/* The request did not go through (forms.js showSendError): what happened,
+   what to do, and three other ways to reach the office. */
+.form-alert {
+  margin-top: var(--sp-4);
+  padding: var(--sp-4);
+  border: 1px solid rgba(217, 48, 37, .35);
+  border-radius: var(--r-sm);
+  background: #fef6f5;
+  font-size: var(--fs-sm); line-height: 22px;
+  color: var(--text-1);
+}
+.form-alert__title { font-weight: 600; color: var(--danger); }
+.form-alert__ways { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-4); margin-top: var(--sp-2); }
+.form-alert a { padding-block: var(--sp-1); color: var(--brand-2); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+
 .form-grid { display: grid; gap: var(--sp-4); margin-top: var(--sp-4); }
 /* minmax(0, …): a bare 1fr won't shrink below the inputs' intrinsic width, so
    on a narrow card (home form at 1024-1279) the row spilled out of it. */
@@ -774,10 +792,14 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   border: .5px solid var(--stroke-filled);
 }
 
-.field__control::placeholder {
+/* The example in an empty field: 12px in the tertiary colour, so it never
+   passes for an answer. */
+.field__control::placeholder,
+.combo__input::placeholder {
   color: var(--text-3);
   font-size: var(--fs-xs);
   font-weight: 400;
+  opacity: 1;                   /* Firefox fades it otherwise */
 }
 
 /* Chrome paints autofilled inputs with its own pale blue wash that no normal
@@ -801,27 +823,13 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 }
 .field__control[readonly] { cursor: default; color: var(--text-2); }
 
-/* Current-location trigger on the address field */
-.field__geo {
-  position: absolute; right: var(--sp-3); top: 50%;
-  display: grid; place-items: center;
-  width: 30px; height: 30px;
-  margin-top: -15px;
-  border-radius: var(--r-sm);
-  transition: background-color var(--dur) var(--ease), transform var(--dur) var(--ease);
-}
-.field__geo img { width: 18px; height: 18px; }
-.field__geo:hover { background: rgba(0, 79, 191, .1); transform: scale(1.06); }
-.field__geo.is-busy { animation: geo-pulse 1s linear infinite; }
-.field__geo:disabled { opacity: .5; cursor: progress; }
-@keyframes geo-pulse { 50% { opacity: .35; } }
-.field__wrap:has(.field__geo) .field__control { padding-right: 46px; }
-
+/* How voice input is doing, under the message box (forms.js). */
 .field__hintline {
   margin-top: var(--sp-1);
-  font-size: var(--fs-xs);
-  color: var(--text-3);
+  font-size: var(--fs-xs); line-height: 18px;
+  color: var(--text-2);
 }
+.field__hintline:empty { margin: 0; }
 .field__hintline.is-error { color: var(--danger); }
 
 .field__error {
@@ -891,7 +899,6 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   font-size: var(--fs-sm);
   color: var(--text-1);
 }
-.combo__input::placeholder { color: var(--text-3); font-size: var(--fs-xs); }
 
 /* Clickable: it toggles the panel, so it must receive the pointer. */
 .combo .field__chevron {
@@ -985,11 +992,11 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 
 /* --------------------------------------------------------------------------
    Inline-label form - contact page (Figma 734:1214)
-   At rest each field shows only its name, inside the field, as drawn. On
-   focus or once filled the name lifts onto the top border (a small white
-   notch), so it stays readable while the visitor types; the example hint
-   appears in the field only while it has focus. The label is a real
-   <label> throughout - nothing depends on the placeholder.
+   At rest each field shows its name inside, as drawn, with an example beside
+   it. On focus or once filled the name lifts onto the top border (a small
+   white notch), so it stays readable while the visitor types, and the example
+   moves to where the typing starts. The name is a real <label> throughout -
+   nothing depends on the placeholder.
    -------------------------------------------------------------------------- */
 .form-card--inline {
   padding: var(--sp-8);
@@ -1008,9 +1015,14 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 
 .field--inline .field__label {
   position: absolute; left: 9px; top: 24px; z-index: 2;
+  /* Name and example on one line. An example with no room beside the name
+     wraps to a second line, which the fixed height hides: it is never cut
+     mid-word, and still shows once the field is clicked. */
+  display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-2);
+  height: 18px; max-width: calc(100% - 18px); overflow: hidden;
   margin: 0; padding: 0 4px;
   font-size: var(--fs-sm); line-height: 18px; letter-spacing: .28px;
-  color: var(--text-3);
+  color: var(--text-2);         /* a step darker than the example beside it */
   background: var(--white);
   border-radius: 2px;
   white-space: nowrap;
@@ -1019,6 +1031,8 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   pointer-events: none;
   transition: transform 180ms var(--ease-out), color var(--dur) var(--ease);
 }
+.field__eg { font-size: var(--fs-xs); letter-spacing: 0; color: var(--text-3); }
+.field--inline.field--combo .field__label { max-width: calc(100% - 36px); }   /* clear of the chevron */
 /* Lifted: centred on the top border at 12px. Filled is read from the class
    forms.js sets, and also from the control itself, so browser autofill
    (which may not announce an input event) lifts it too. */
@@ -1028,24 +1042,26 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 .field--inline:has(.field__control:-webkit-autofill) .field__label {
   transform: translateY(calc(-50% - 24px)) scale(.857);
 }
+.field--inline:focus-within .field__eg,
+.field--inline.is-filled .field__eg,
+.field--inline:has(.field__control:not(:placeholder-shown)) .field__eg,
+.field--inline:has(.field__control:-webkit-autofill) .field__eg { display: none; }
 /* :where() keeps this at one class, so the shared hover, focus, filled and
    error borders still win over the design's resting grey. */
 .field--inline :where(.field__control, .combo__control) { border-color: #dadfe5; }
 .field--inline .field__control { padding-inline: 12px; }
 .field--inline .combo__control { padding-left: 12px; }
-.field--inline .field__control::placeholder,
-.field--inline .combo__input::placeholder { color: transparent; transition: color var(--dur) var(--ease); }
-.field--inline:focus-within .field__control::placeholder,
-.field--inline:focus-within .combo__input::placeholder { color: var(--text-3); }
+/* At rest the name is where the placeholder would be. */
+.field--inline:not(.field--area):not(:focus-within) .field__control::placeholder,
+.field--inline:not(:focus-within) .combo__input::placeholder { color: transparent; }
 
 /* The design's 20px chevron points up; it turns down at rest, up when open. */
 .field--inline .combo .field__chevron {
-  right: 10px; top: 24px;
+  right: 4px; top: 24px;             /* its arrow ends 12px in, as the name starts */
   width: 28px; height: 28px; margin-top: -14px;
   transform: rotate(180deg);
 }
 .field--inline .combo.is-open .field__chevron { transform: none; }
-.field--inline .field__geo img { width: auto; height: auto; }
 
 /* Country is fixed: its name stays inside, with the value beside it. */
 .field--fixed { opacity: .75; }
@@ -1062,18 +1078,38 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   font-weight: 500; color: var(--text-1);
 }
 
-/* Message: name top-left, Voice Input top-right with its soft ring; the
-   text column stops short of the button. */
-.field--inline.field--area .field__label { top: 17px; left: 11px; }
-.field--inline.field--area:focus-within .field__label,
-.field--inline.field--area.is-filled .field__label,
-.field--inline.field--area:has(.field__control:not(:placeholder-shown)) .field__label {
-  transform: translateY(calc(-50% - 17px)) scale(.857);
+/* Message: the box is drawn on the wrapper, and the textarea sits inside it
+   above a strip kept for Voice Input. Long text scrolls in its own three
+   lines, so it never runs under the button or into the name on the border.
+   At rest the example starts on the line under the name. */
+.field--inline.field--area:not(:focus-within):not(.is-filled) textarea.field__control:placeholder-shown { padding-top: 24px; }
+.field--inline.field--area .field__wrap {
+  padding: 14px 0 54px;
+  cursor: text;
+  background: var(--bg-field);
+  border: 1px solid #dadfe5;
+  border-radius: var(--r-sm);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
+.field--inline.field--area .field__wrap:hover { border-color: var(--text-3); }
+.field--inline.field--area.is-filled .field__wrap { border: .5px solid var(--stroke-filled); }
+.field--inline.field--area .field__wrap:has(.field__control:focus) {
+  border-color: var(--brand-2);
+  box-shadow: 0 0 0 3px rgba(0, 79, 191, .12);
+}
+.field--inline.field--area.has-error .field__wrap { border: 1px solid var(--danger); }
+.field--inline.field--area.has-error .field__wrap:has(.field__control:focus) { box-shadow: 0 0 0 3px rgba(217, 48, 37, .12); }
 /* display:block - an inline textarea leaves a descender gap under itself. */
-.field--inline textarea.field__control { display: block; height: 174px; padding: 12px 136px 12px 14px; }
+.field--inline.field--area textarea.field__control,
+.field--inline.field--area textarea.field__control:focus {
+  display: block;
+  height: 72px; padding: 0 12px;
+  line-height: 24px;
+  border: 0; background: none; box-shadow: none;
+  resize: none;
+}
 .field--inline .voice-btn {
-  top: 15px; right: 14px; bottom: auto;
+  right: 14px; bottom: 14px;
   padding: 0 var(--sp-2);
   border-radius: 12px;
   background: #e1f5fa;
@@ -1082,29 +1118,32 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 }
 .field--inline .voice-btn:hover { background: #d2eef6; }
 .field--inline .voice-btn.is-recording { background: #ffe5e0; color: var(--danger); box-shadow: 0 0 0 5px #fff1ee; }
-@media (prefers-reduced-motion: reduce) {
-  .field--inline .field__label { transition: color var(--dur) var(--ease); }
-}
 
 /* --------------------------------------------------------------------------
    Success modal — mirrors "Submission Confirmation" (284:1900)
    -------------------------------------------------------------------------- */
+/* On a screen shorter than the panel (a phone on its side) the dialog
+   scrolls. The panel centres itself with auto margins: centred by the grid,
+   its top would run off screen where no scroll can reach. */
 .modal {
   position: fixed; inset: 0;
-  display: grid; place-items: center;
+  display: grid; justify-items: center; align-items: start;
+  overflow-y: auto; overscroll-behavior: contain;
   padding: var(--sp-6);
   background: rgba(28, 28, 30, .5);
   opacity: 0; visibility: hidden;
   transition: opacity var(--dur) var(--ease), visibility var(--dur);
   z-index: 200;
 }
-.modal.is-open { opacity: 1; visibility: visible; }
+/* Visible at once on opening, so the panel can take focus (forms.js). */
+.modal.is-open { opacity: 1; visibility: visible; transition: opacity var(--dur) var(--ease), visibility 0s; }
 
 /* Panels size against the viewport: the modal is a centring grid whose track
    is sized by the panel itself, so a percentage max-width never caps it. */
 .modal__panel {
   --panel-room: calc(100vw - 2 * var(--sp-6));
   position: relative;
+  margin-block: auto;
   background: var(--white);
   overflow: hidden;
   /* The design's 8px halo, carried on both dialogs. */
@@ -1113,11 +1152,12 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   transition: transform var(--dur-slow) var(--ease-out);
 }
 .modal.is-open .modal__panel { transform: none; }
+.modal__panel:focus { outline: 0; }   /* it holds focus only as the dialog's starting point */
 
 /* --------------------------------------------------------------------------
    Submission Confirmation (Figma 284:1900 — 337 x 320)
    -------------------------------------------------------------------------- */
-/* The frame's own 337px (body copy on three lines, as designed). The head is
+/* The frame's own 337px. The head is
    fixed - it carries the absolute-positioned tick and titles; everything
    under it flows on the design's offsets (88 / 169 / 196 / 256, 24 below),
    so the panel still fits its content if the copy changes. */
@@ -1149,18 +1189,17 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   transition: transform 460ms cubic-bezier(.34, 1.56, .64, 1) 160ms, opacity 200ms var(--ease-out) 160ms;
 }
 .sc__title {
-  position: absolute; left: 72px; top: 18px; width: 249px;
+  position: absolute; left: 72px; top: 18px; right: var(--sp-4);
   font-size: var(--fs-body-title); font-weight: 600; line-height: normal;
   letter-spacing: .4px; color: var(--text-1);
 }
 .sc__sub {
-  position: absolute; left: 72px; top: 46px; width: 175px;
+  position: absolute; left: 72px; top: 46px; right: var(--sp-4);
   font-size: var(--fs-xs); line-height: normal;
   letter-spacing: .24px; color: var(--cta-fill);
 }
 .sc__body,
 .sc__ref,
-.sc__fallback,
 .sc__close { position: relative; z-index: 2; margin-inline: var(--sp-4); }
 .sc__body {
   margin-top: var(--sp-2);
@@ -1198,28 +1237,11 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 }
 .sc__ref-id.is-copied .sc__ref-done { opacity: 1; transform: translate(0, -50%); }
 .sc__ref-id.is-copied .sc__ref-copy { opacity: 1; color: var(--success); }
-/* Placeholder while the send is in flight. */
-.sc__ref-id.is-pending .sc__ref-value {
-  color: transparent;
-  border-radius: var(--r-xs);
-  background: linear-gradient(90deg, #e8eef8 25%, #f5f8fd 50%, #e8eef8 75%) 0 0 / 200% 100%;
-  animation: ref-shimmer 1.2s linear infinite;
-}
-@keyframes ref-shimmer { to { background-position: -200% 0; } }
-
-.sc__fallback {
-  margin-top: var(--sp-2);
-  font-size: var(--fs-xs); color: var(--text-3);
-}
-.sc__fallback a { color: var(--brand-2); text-decoration: underline; }
 
 .sc__close { display: flex; width: calc(100% - var(--sp-8)); margin-top: 36px; --btn-lift: 0px; --btn-shadow-on: none; }
 @media (hover: hover) and (pointer: fine) {
   .sc__ref-id:not(:disabled):hover { background: var(--bg-2); }
   .sc__ref-id:not(:disabled):hover .sc__ref-copy { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sc__ref-id.is-pending .sc__ref-value { animation: none; }
 }
 
 /* Height is explicit: the source is landscape, so width alone collapsed these
@@ -1431,6 +1453,9 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   font-size: var(--fs-sm); font-weight: 400; line-height: 28px;
   color: var(--text-on-dark-muted); max-width: 244px;   /* Figma 437:1192 */
 }
+
+/* The QR code's stand-in on phones and tablets; responsive.css shows it. */
+.map-link { display: none; }
 
 .footer-qr { display: flex; align-items: center; gap: var(--sp-4); margin-top: auto; padding-top: var(--sp-6); }
 .footer-qr img { width: 80px; height: 80px; border-radius: var(--r-sm); background: var(--white); padding: 4px; }
@@ -1682,6 +1707,9 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   .wa-float:hover .wa-float__btn { transform: translateY(-2px); }
 }
 .wa-float:active .wa-float__btn { transform: scale(.97); }
+/* Over a form's controls both floats step aside (initFloatGuard). */
+.wa-float { transition: opacity 160ms var(--ease-out), visibility 0s; }
+.wa-float.is-aside { opacity: 0; visibility: hidden; transition: opacity 160ms var(--ease-out), visibility 0s linear 160ms; }
 .wa-float:focus-visible { outline-offset: 20px; border-radius: 34px; }
 @media (prefers-reduced-motion: reduce) {
   .wa-float__halo { animation: none; }
@@ -1703,6 +1731,7 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   z-index: 90;
 }
 .to-top.is-shown { opacity: 1; visibility: visible; transform: none; }
+.to-top.is-aside { opacity: 0; visibility: hidden; transform: none; }
 .to-top:hover { background: var(--brand-2); transform: translateY(-3px); }
 
 /* --------------------------------------------------------------------------
@@ -1828,16 +1857,9 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 
 /* ---- Step 3 fields ---- */
 .sf__fields { display: grid; gap: var(--sp-6); margin-top: var(--sp-6); }
-.form-card--steps .field--inline textarea.field__control { height: 124px; padding: 12px 16px 52px; resize: none; }
-.form-card--steps .field--inline .voice-btn { top: auto; bottom: 14px; right: 14px; }
-/* Any counted message box (stepped form, and the one-page test version):
-   Voice Input moves to the bottom corner, leaving the top right to the
-   counter. */
-.field--inline textarea[data-charcount] { height: 124px; padding: 12px 16px 52px; resize: none; }
-.field--inline textarea[data-charcount] ~ .voice-btn { top: auto; bottom: 14px; right: 14px; }
 
 /* The counter sits at the top right, as drawn, and lifts onto the border
-   with the label once the box is in use, so typing never runs under it. */
+   with the name once the box is in use, so typing never runs under it. */
 .field__count {
   position: absolute; top: 15px; right: 14px; z-index: 2;
   padding: 0 4px;
@@ -1849,7 +1871,7 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   transition: transform 180ms var(--ease-out), color var(--dur) var(--ease);
 }
 .field--inline:focus-within .field__count,
-.field--inline.is-filled .field__count { transform: translateY(-23px); }
+.field--inline.is-filled .field__count { transform: translateY(-24px); }
 .field__count.is-low { color: #c8400c; }
 
 .sf__status:empty { display: none; }
@@ -1857,6 +1879,7 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 
 @media (prefers-reduced-motion: reduce) {
   .sf__step, .sf__step.is-current, .sf__step.is-before { transform: none; }
+  .field--inline .field__label, .field__count { transition: color var(--dur) var(--ease); }
   .sf__fill, .opt, .opt__on { transition-duration: 0ms; }
 }
 

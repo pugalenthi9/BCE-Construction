@@ -120,6 +120,17 @@
       drawer.addEventListener('click', function (e) {
         if (e.target.closest('a')) setOpen(false);
       });
+      /* Tab stays in the menu while it is up, however it was opened. */
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab' || !drawer.classList.contains('is-open')) return;
+        var items = drawer.querySelectorAll('a[href], button');
+        var first = items[0], last = items[items.length - 1];
+        var at = document.activeElement;
+        if (e.shiftKey ? (at === first || !drawer.contains(at)) : (at === last || !drawer.contains(at))) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      });
     }
   }
 
@@ -130,37 +141,116 @@
     var panel = document.getElementById('search-results');
     if (!input || !panel) return;
 
-    function render(matches) {
-      if (!matches.length) {
-        panel.innerHTML = '<p class="search-results__empty">No services match that.</p>';
-        return;
-      }
-      panel.innerHTML = matches.map(function (s) {
-        return '<a class="search-results__item" href="service.html?s=' + s.slug + '">' +
-                 '<img src="' + (s.thumb || s.image) + '" alt="" loading="lazy">' +
-                 '<span><strong>' + s.title + '</strong></span>' +
-               '</a>';
-      }).join('');
+    var FILLER = (' a an the my our your of in on at to for and or is do i we me need want find get help with ' +
+                  'service services work works job jobs singapore company contractor ').split(' ');
+
+    /* Text to search words. "Air-Con", "air con" and "aircon" are one word,
+       and endings come off, so "tile", "tiles" and "tiling" match. */
+    function words(text, dropFiller) {
+      var list = String(text || '').toLowerCase()
+        .replace(/air[\s-]*con(d\w*)?\b/g, 'aircon ')
+        .replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+      var kept = dropFiller ? list.filter(function (w) { return FILLER.indexOf(w) < 0; }) : list;
+      return (kept.length ? kept : list).map(function (w) { return w.replace(/^(\w{3,}?)(ings?|ers?|es|s|e)$/, '$1'); });
     }
 
-    input.addEventListener('input', function () {
-      var q = input.value.trim().toLowerCase();
-      if (!q) { panel.classList.remove('is-open'); return; }
-      render(BCE.services.filter(function (s) {
-        return (s.title + ' ' + s.menuDesc).toLowerCase().indexOf(q) > -1;
-      }));
-      panel.classList.add('is-open');
+    /* Half-typed words count: "wat" finds "waterproofing". */
+    function hits(token, list) {
+      return list.some(function (w) {
+        return w.indexOf(token) === 0 || (w.length > 2 && token.indexOf(w) === 0);
+      });
+    }
+
+    /* What can be searched, per service: its name, the jobs on its page
+       (homes and commercial), then its keywords, menu line and job details. */
+    var index = BCE.services.map(function (s) {
+      var rows = (s.homes || []).concat(s.commercial || []);
+      return {
+        service: s,
+        title: words(s.title),
+        rows: rows.map(function (r) { return { name: r[0], words: words(r[0]) }; }),
+        more: words(s.keywords + ' ' + s.menuDesc + ' ' + rows.map(function (r) { return r[0] + ' ' + r[1]; }).join(' ')),
+        keys: words(s.keywords)
+      };
     });
 
+    /* The service's name counts most, then a job's name, then a keyword, then
+       the small print. Services holding every word typed come alone; if none
+       does, any that hold some of them. `job` is the best matching job, shown
+       under the service's name. */
+    function search(text) {
+      var tokens = words(text, true);
+      var found = index.map(function (e, order) {
+        var score = 0, got = 0, job = '', best = 0;
+        tokens.forEach(function (t) {
+          var pts = (hits(t, e.title) ? 8 : 0) +
+                    (e.rows.some(function (r) { return hits(t, r.words); }) ? 4 : 0) +
+                    (hits(t, e.keys) ? 2 : 0) + (hits(t, e.more) ? 1 : 0);
+          score += pts;
+          if (pts) got++;
+        });
+        e.rows.forEach(function (r) {
+          var n = tokens.filter(function (t) { return hits(t, r.words) && !hits(t, e.title); }).length;
+          if (n > best) { best = n; job = r.name; }
+        });
+        return { service: e.service, job: job, score: score, all: got === tokens.length, order: order };
+      }).filter(function (m) { return m.score; });
+      var full = found.filter(function (m) { return m.all; });
+      if (full.length) found = full;
+      found.sort(function (a, b) { return b.score - a.score || a.order - b.order; });
+      /* A passing mention next to a clear match is only noise. */
+      return found.filter(function (m) { return m.score >= found[0].score * .2; });
+    }
+
+    function close() { panel.classList.remove('is-open'); panel.innerHTML = ''; }
+
+    function render(matches) {
+      panel.innerHTML = matches.length
+        ? matches.map(function (m) {
+            var s = m.service;
+            return '<a class="search-results__item" href="service.html?s=' + s.slug + '">' +
+                     '<img src="' + (s.thumb || s.image) + '" alt="" loading="lazy">' +
+                     '<span><strong>' + s.title + '</strong>' +
+                       (m.job ? '<span class="search-results__job">' + m.job.replace(/&/g, '&amp;') + '</span>' : '') +
+                     '</span>' +
+                   '</a>';
+          }).join('')
+        : '<p class="search-results__empty">We couldn\u2019t find that service. ' +
+            '<a href="contact.html?service=other#enquiry">Ask us about it</a></p>';
+      panel.classList.add('is-open');
+    }
+
+    function update() {
+      if (!words(input.value).length) { close(); return; }
+      render(search(input.value));
+    }
+
+    input.addEventListener('input', update);
+    input.addEventListener('focus', function () { if (!panel.classList.contains('is-open')) update(); });
+
     input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { close(); return; }
       if (e.key !== 'Enter') return;
       e.preventDefault();
       var first = panel.querySelector('.search-results__item');
-      if (first) window.location.href = first.getAttribute('href');
+      if (!first) return;
+      var to = first.getAttribute('href');
+      input.value = '';
+      close();
+      window.location.href = to;
     });
 
+    /* Picked one, clicked elsewhere, or tabbed past the list: it closes. */
+    panel.addEventListener('click', function (e) {
+      if (!e.target.closest('a')) return;
+      input.value = '';
+      window.setTimeout(close, 0);
+    });
     document.addEventListener('click', function (e) {
-      if (!panel.contains(e.target) && e.target !== input) panel.classList.remove('is-open');
+      if (!panel.contains(e.target) && e.target !== input) close();
+    });
+    panel.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && e.relatedTarget !== input && !panel.contains(e.relatedTarget)) close();
     });
   }
 
@@ -2015,39 +2105,78 @@
     });
   }
 
+  /* ---- Floats step aside for the forms ------------------------------------
+
+     WhatsApp (bottom right) and back to top (bottom left) hover over the
+     page, and on a phone they sat on top of the forms' answers: a tap on
+     "Others" opened WhatsApp instead. While either one is over something to
+     tap or type in inside a form, it fades out and lets taps through, and
+     comes back once clear. Worked out at most once a frame. */
+  function initFloatGuard() {
+    var floats = document.querySelectorAll('.wa-float, .to-top');
+    var CONTROLS = 'label.opt, label.qchip, button, textarea, a[href], .combo__control, ' +
+                   'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])';
+    var PAD = 8;
+    var raf = 0;
+    if (!floats.length) return;
+
+    function frame() {
+      raf = 0;
+      var h = window.innerHeight;
+      var rects = [];
+      document.querySelectorAll('[data-enquiry-form], [data-quick-form]').forEach(function (form) {
+        var f = form.getBoundingClientRect();
+        if (!f.height || f.bottom < h - 160 || f.top > h) return;   /* not down where the floats are */
+        form.querySelectorAll(CONTROLS).forEach(function (el) {
+          if (el.closest('[inert]')) return;                        /* a step that is not on screen */
+          var r = el.getBoundingClientRect();
+          if (r.height) rects.push(r);
+        });
+      });
+      floats.forEach(function (el) {
+        /* From its resting place: back to top moves a little as it appears. */
+        var cs = getComputedStyle(el);
+        var b = h - parseFloat(cs.bottom), t = b - el.offsetHeight;
+        var l = el.offsetLeft, r = l + el.offsetWidth;
+        el.classList.toggle('is-aside', rects.some(function (c) {
+          return c.left < r + PAD && c.right > l - PAD && c.top < b + PAD && c.bottom > t - PAD;
+        }));
+      });
+    }
+    function schedule() { if (!raf) raf = window.requestAnimationFrame(frame); }
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('load', schedule);
+    window.addEventListener('hashchange', function () { window.setTimeout(schedule, 60); });
+    /* A new step, or a field's error line, moves what is underneath. */
+    document.addEventListener('click', function () { schedule(); window.setTimeout(schedule, 450); });
+    schedule();
+  }
+
   /* ---- Service page: service badge ----------------------------------------
 
-     Figma 734:1350. Top centre under the navbar, naming the service being
-     viewed. It is on screen whenever the hero is out of view and fades away
-     as the hero comes back. On phones the sub-service pills pin under the
-     navbar across the full width, so while they are stuck the badge sits
-     just below them. Checked once per frame at most while scrolling, and on
-     every view change in the single-file preview (where a hidden service
-     view must never show it). */
+     Figma 734:1350. Top centre, naming the service being viewed: just under
+     the navbar on desktop, and inside it on tablets and phones, where the
+     bar's middle is empty and anywhere else would cover the text (the CSS
+     places it). It is on screen whenever the hero is out of view and fades
+     away as the hero comes back. Checked once per frame at most while
+     scrolling, and on every view change in the single-file preview (where a
+     hidden service view must never show it). */
   function initSectionBadge() {
     var root  = document.querySelector('[data-service-page]');
     var badge = root && root.querySelector('[data-svc-badge]');
     var hero  = root && root.querySelector('[data-svc-hero]');
     if (!badge || !hero) return;
     var label = badge.querySelector('.svc-badge__label');
-    var bar   = root.querySelector('[data-subsvc-bar]');
     var nav   = document.querySelector('.navbar');
-    var phone = window.matchMedia('(max-width: 767px)');
     var raf   = 0;
 
     function update() {
       raf = 0;
       var edge = nav ? nav.getBoundingClientRect().bottom : 0;
       var show = !!hero.offsetParent && hero.getBoundingClientRect().bottom <= edge;
-      if (show) {
-        label.textContent = root.getAttribute('data-service-name') || '';
-        var top = '';
-        if (bar && phone.matches) {
-          var r = bar.getBoundingClientRect();
-          if (r.height && r.top <= edge + 1 && r.bottom > edge) top = Math.round(r.bottom + 8) + 'px';
-        }
-        badge.style.top = top;
-      }
+      if (show) label.textContent = root.getAttribute('data-service-name') || '';
       badge.classList.toggle('is-shown', show);
     }
     function schedule() { if (!raf) raf = window.requestAnimationFrame(update); }
@@ -2390,6 +2519,7 @@
     initSeo();
     initToTop();
     initWhatsApp();
+    initFloatGuard();
     initSectionBadge();
     initHeroExit();
     initFaq();

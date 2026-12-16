@@ -201,13 +201,12 @@
      -------------------------------------------------------------------------- */
 
   /* Icons exported from the design, not redrawn. The contact page's inline
-     form (Figma 734:1214) has its own chevron, location and mic exports. */
+     form (Figma 734:1214) has its own chevron and mic exports. */
   var CHEVRON = '<img class="field__chevron" src="images/icons/arrow-down.svg" alt="">';
   var MIC     = '<img src="images/icons/mic.svg" alt="">';
   var ICONS_INLINE = {
     chevron: '<img class="field__chevron" src="images/icons/chevron-up-20.svg" alt="">',
-    mic:     '<img src="images/icons/mic-ai.svg" alt="">',
-    geo:     'images/icons/location-target.svg'
+    mic:     '<img src="images/icons/mic-ai.svg" alt="">'
   };
 
   /* Placeholders are generic examples on purpose. They previously echoed BCE's
@@ -215,22 +214,21 @@
      pre-filled with the company's details instead of the visitor's. */
   var ENQUIRY_FIELDS = [
     { name: 'fullName', label: 'Full Name', type: 'text',
-      hint: 'e.g. Tan Wei Ming', autocomplete: 'name' },
+      hint: 'Tan Wei Ming', autocomplete: 'name' },
 
     { row: [
       { name: 'contactNumber', label: 'Contact Number', type: 'tel',
-        hint: 'e.g. +65 8123 4567', autocomplete: 'tel' },
+        hint: '+65 8123 4567', autocomplete: 'tel' },
       { name: 'email', label: 'Email ID', type: 'email',
-        hint: 'e.g. yourname@email.com', autocomplete: 'email' }
+        hint: 'yourname@email.com', autocomplete: 'email' }
     ] },
 
     { name: 'address', label: 'Address', type: 'text',
-      hint: 'e.g. Block 123, Ang Mo Kio Ave 6, #05-12', autocomplete: 'street-address',
-      geo: true },
+      hint: 'Block 123, Ang Mo Kio Ave 6, #05-12', autocomplete: 'street-address' },
 
     { row: [
       { name: 'postalCode', label: 'Postal Code', type: 'text',
-        hint: 'e.g. 560123', inputmode: 'numeric', autocomplete: 'postal-code' },
+        hint: '560123', inputmode: 'numeric', autocomplete: 'postal-code' },
       { name: 'country', label: 'Country', type: 'text', value: 'Singapore',
         readonly: true, optional: true }
     ] },
@@ -244,14 +242,17 @@
 
     { name: 'message', label: 'What is the issue you are facing?', textarea: true,
       inlineLabel: 'More about your problem',
-      hint: 'e.g. Ceiling leak in the master bathroom after heavy rain.',
+      hint: 'Ceiling leak in the master bathroom after heavy rain.',
       /* What happens after Submit, said where the visitor is about to commit. */
       note: 'Our team will reply within 24 hours and arrange a site visit before we quote.' }
   ];
 
-  /* `inline`: the label sits inside the field where the design shows it and
-     lifts onto the top border once the field is focused or filled (CSS);
-     the example hint only appears under it while the field has focus. */
+  /* `inline`: the label sits inside the field, with the example beside it, and
+     lifts onto the top border once the field is focused or filled (CSS). The
+     example there is for the eye only: the real placeholder takes over when the
+     label lifts, and is what a screen reader hears. Keep hints short, so name
+     and example fit on one line. The message box has room for a full sentence,
+     so its placeholder sits under the name (CSS) and needs no second copy. */
   function field(f, scope, inline) {
     var id  = 'f-' + scope + '-' + f.name;
     var eid = 'e-' + scope + '-' + f.name;
@@ -259,6 +260,7 @@
     var cls = 'field' + (f.textarea ? ' field--area' : '') + (f.combo ? ' field--combo' : '') +
               (inline ? ' field--inline' : '') + (inline && f.readonly ? ' field--fixed' : '');
     var label   = inline && f.inlineLabel ? f.inlineLabel : f.label;
+    var eg      = inline && !f.readonly && !f.textarea ? f.hint : '';
     var chevron = inline ? ICONS_INLINE.chevron : CHEVRON;
     var mic     = inline ? ICONS_INLINE.mic : MIC;
     var note    = inline ? '' : f.note;
@@ -299,7 +301,7 @@
                      on a pause rather than after every key. */
                   (f.max ? '<span class="field__count" id="' + cid + '" aria-live="polite">' +
                              f.max + ' characters left</span>' : '') +
-                  '<button class="voice-btn" type="button" aria-label="Dictate your message">' +
+                  '<button class="voice-btn" type="button">' +
                     mic + '<span>Voice Input</span></button>' +
                 '</div>';
 
@@ -312,17 +314,13 @@
                     (f.autocomplete ? ' autocomplete="' + f.autocomplete + '"' : '') +
                     (f.inputmode ? ' inputmode="' + f.inputmode + '"' : '') +
                     (f.readonly ? ' readonly' : '') + '>' +
-                  (f.geo
-                    ? '<button class="field__geo" type="button" data-geolocate' +
-                            ' aria-label="Use my current location">' +
-                        '<img src="' + (inline ? ICONS_INLINE.geo : 'images/icons/pin.svg') + '" alt="">' +
-                      '</button>'
-                    : '') +
                 '</div>';
     }
 
     return '<div class="' + cls + '">' +
-             '<label class="field__label" for="' + id + '">' + esc(label) + '</label>' +
+             '<label class="field__label" for="' + id + '">' + esc(label) +
+               (eg ? '<span class="field__eg" aria-hidden="true">' + esc(eg) + '</span>' : '') +
+             '</label>' +
              control +
              '<p class="field__error" id="' + eid + '" role="alert"></p>' +
              (note ? '<p class="field__note" id="' + nid + '">' +
@@ -338,21 +336,21 @@
      "Building Location" line instead, and the message is optional. Both test
      versions collect exactly the same data, so only the layout differs. */
   var F_NAME  = { name: 'fullName', label: 'Full Name', type: 'text',
-                  hint: 'e.g. Tan Wei Ming', autocomplete: 'name' };
+                  hint: 'Tan Wei Ming', autocomplete: 'name' };
   var F_PHONE = { name: 'contactNumber', label: 'Contact Number', type: 'tel',
-                  hint: 'e.g. +65 8123 4567', autocomplete: 'tel' };
+                  hint: '+65 8123 4567', autocomplete: 'tel' };
   var F_PLACE = { name: 'location', label: 'Building Location', type: 'text',
-                  hint: 'e.g. Blk 123 Ang Mo Kio Ave 6', autocomplete: 'street-address', geo: true };
+                  hint: 'Bedok', autocomplete: 'street-address' };
   var F_NOTE  = { name: 'message', label: 'More about your problem', textarea: true, optional: true,
                   inlineLabel: 'More about your problem (optional)', max: 500,
-                  hint: 'e.g. Ceiling leak in the master bathroom after heavy rain.' };
+                  hint: 'Water drips from the bedroom ceiling after heavy rain. It started last week.' };
 
   var LEAN_FIELDS = [
     F_NAME,
     { row: [F_PHONE, F_PLACE] },
     { row: [
-      { name: 'buildingType', label: 'Building Type', combo: 'building', hint: 'Select the type of property' },
-      { name: 'service', label: 'Choose Service', combo: 'service', multi: true, hint: 'Add one or more services' }
+      { name: 'buildingType', label: 'Building Type', combo: 'building', hint: 'Select Building Type' },
+      { name: 'service', label: 'Choose Service', combo: 'service', multi: true, hint: 'Select Service(s) Type' }
     ] },
     F_NOTE
   ];
@@ -399,6 +397,7 @@
                ? '<button class="btn btn--blue sf__submit" type="submit">' + BCE.buttonFace('Submit Service Request', 'send') + '</button>'
                : '<button class="btn btn--blue btn--block" type="submit">' + BCE.buttonFace('Submit Request', 'send') + '</button>') +
              '<p class="form-note" data-storage-note role="status"></p>' +
+             '<div class="form-alert" data-send-error role="alert" hidden></div>' +
            '</div>';
   };
 
@@ -474,6 +473,7 @@
              '<input type="hidden" name="service">' +
              '<input type="hidden" name="buildingType">' +
              '<p class="form-note sf__status" data-storage-note role="status"></p>' +
+             '<div class="form-alert" data-send-error role="alert" hidden></div>' +
            '</div>';
   };
 
