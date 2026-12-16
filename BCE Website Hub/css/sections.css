@@ -2247,7 +2247,7 @@ html:not(.intro-seen):not(.intro-exit) .quick__fill { animation-play-state: paus
   border-radius: var(--r-sm);
   background: var(--white);
   font-size: var(--fs-sm); line-height: 27px; font-weight: 400;
-  color: var(--text-2);
+  color: var(--text-1);          /* primary black, like the answer; weight stays 400 */
   text-align: left;
   cursor: pointer;
   transition: border-color var(--dur) var(--ease),
