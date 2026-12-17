@@ -113,9 +113,11 @@ BCE.nav = [
    heroImage is the service page's hero photo, at full resolution. The home
    hero's small photo cycles through the same files, so a click can grow the
    picture into the page it opens. heroPos is how far across that small
-   frame crops it (Figma 792:1752 holds the aircon one at 26%).
-   A service may add `thumb` to point the mega-menu at a smaller image; when
-   absent the card image is reused.
+   frame crops it (Figma 792:1752 holds the aircon one at 26%). The home
+   service cards show the same photo and open the same way; cardPos is their
+   own crop, where heroPos would cut a person in half.
+   thumb is the same photo as image, cropped square at 168px for the two menus
+   and the search results; when absent the full image is used.
    keywords are the everyday words people type in the site search for this
    service (initSearch in main.js). Its title, menu line and the rows below are
    searched as well, so only words missing from those need adding.
@@ -127,7 +129,9 @@ BCE.services = [
     slug: 'aircon',
     title: 'Aircon',
     image: 'images/services/aircon.webp',
+    thumb: 'images/services/thumb/aircon.webp',
     heroPos: '26%',
+    cardPos: '16%',
     heroImage: 'images/services/hero/aircon.webp',
     menuDesc: 'Servicing, installation and repairs for home and office units.',
     keywords: 'air conditioner ac cooling not cold dripping compressor split unit ducted refrigerant cleaning',
@@ -160,6 +164,7 @@ BCE.services = [
     slug: 'demolition',
     title: 'Demolition',
     image: 'images/services/demolition.webp',
+    thumb: 'images/services/thumb/demolition.webp',
     heroPos: '72%',
     heroImage: 'images/services/hero/demolition.webp',
     menuDesc: 'Controlled strip-out and structural demolition with full disposal.',
@@ -189,6 +194,7 @@ BCE.services = [
     slug: 'electrical',
     title: 'Electrical',
     image: 'images/services/electrical.webp',
+    thumb: 'images/services/thumb/electrical.webp',
     heroPos: '31%',
     heroImage: 'images/services/hero/electrical.webp',
     menuDesc: 'Licensed wiring, DB upgrades, lighting and fault finding.',
@@ -220,6 +226,7 @@ BCE.services = [
     slug: 'painting',
     title: 'Painting',
     image: 'images/services/painting.webp',
+    thumb: 'images/services/thumb/painting.webp',
     heroPos: '76%',
     heroImage: 'images/services/hero/painting.webp',
     menuDesc: 'Interior and exterior painting with proper surface prep.',
@@ -248,6 +255,7 @@ BCE.services = [
     slug: 'renovation',
     title: 'Renovation',
     image: 'images/services/renovation.webp',
+    thumb: 'images/services/thumb/renovation.webp',
     heroPos: '50%',
     heroImage: 'images/services/hero/renovation.webp',
     menuDesc: 'Full renovation managed from design through to handover.',
@@ -277,7 +285,9 @@ BCE.services = [
     slug: 'waterproofing',
     title: 'Waterproofing',
     image: 'images/services/waterproofing.webp',
+    thumb: 'images/services/thumb/waterproofing.webp',
     heroPos: '66%',
+    cardPos: '58%',
     heroImage: 'images/services/hero/waterproofing.webp',
     menuDesc: 'Leak tracing and membrane systems for wet areas and roofs.',
     keywords: 'water leak leaking seepage damp drip toilet bathroom roof balcony basement ceiling stain crack grout membrane wall window',

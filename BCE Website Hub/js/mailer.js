@@ -209,9 +209,12 @@
            '&body=' + encodeURIComponent(mail.text);
   };
 
-  /* Always resolves: { ok, via, mail }. A connection that neither answers nor
-     fails is given up on after SEND_TIMEOUT, so the visitor is never left
-     watching "Sending". */
+  /* Always resolves: { ok, refused, via, mail }. A connection that neither
+     answers nor fails is given up on after SEND_TIMEOUT, so the visitor is
+     never left watching "Sending". "refused" means the relay did answer and
+     said no (captcha switched on there, too many sends, a bad key): not the
+     visitor's connection, so forms.js must not blame it. The relay's own
+     reason goes to the browser console. */
   var SEND_TIMEOUT = 20000;
 
   BCE.sendEnquiry = function (record) {
@@ -224,7 +227,7 @@
     }
 
     if (!cfg.provider) {
-      return Promise.resolve({ ok: false, via: 'none', mail: mail });
+      return Promise.resolve({ ok: false, refused: true, via: 'none', mail: mail });
     }
 
     var url, payload;
@@ -250,7 +253,7 @@
       };
     }
 
-    if (!url) return Promise.resolve({ ok: false, via: 'misconfigured', mail: mail });
+    if (!url) return Promise.resolve({ ok: false, refused: true, via: 'misconfigured', mail: mail });
 
     var ctrl  = window.AbortController ? new AbortController() : null;
     var timer = ctrl && window.setTimeout(function () { ctrl.abort(); }, SEND_TIMEOUT);
@@ -264,13 +267,23 @@
       .then(function (r) {
         /* Web3Forms can also say no in the body ({ success: false }). */
         return r.json().catch(function () { return {}; }).then(function (body) {
-          return r.ok && !(body && body.success === false);
+          body = body || {};
+          var ok = r.ok && body.success !== false;
+          if (!ok) warn('refused, ' + r.status + ': ' + (body.message || body.error || 'no reason given'));
+          return { ok: ok, refused: !ok };
         });
       })
-      .catch(function () { return false; })
-      .then(function (ok) {
+      .catch(function (err) {
+        warn('no answer: ' + ((err && err.message) || err));
+        return { ok: false, refused: false };
+      })
+      .then(function (res) {
         window.clearTimeout(timer);
-        return { ok: ok, via: cfg.provider, mail: mail };
+        return { ok: res.ok, refused: res.refused, via: cfg.provider, mail: mail };
       });
+
+    function warn(why) {
+      if (window.console) console.warn('[BCE enquiry] Not sent - ' + cfg.provider + ' ' + why);
+    }
   };
 })(window.BCE);

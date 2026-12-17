@@ -468,15 +468,38 @@
 @media (hover: hover) and (pointer: fine) {
   .mobile-drawer__close:hover { background: var(--bg-2); }
 }
-.mobile-drawer__section + .mobile-drawer__section { margin-top: var(--sp-6); }
+/* The quote button, phone and email sit at the foot of the menu. On a screen
+   too short for everything they follow the links and scroll with them. */
+.mobile-drawer__links, .mobile-drawer__foot { flex: none; }
+.mobile-drawer__foot {
+  display: flex; flex-direction: column; gap: var(--sp-2);
+  margin-top: auto; padding-top: var(--sp-6);
+}
+.mobile-drawer__foot .btn { margin-bottom: var(--sp-2); }
+.mobile-drawer__foot .contact-chip { min-height: 44px; }
 .mobile-drawer__link {
-  display: block; padding: var(--sp-3) 0;
+  display: block; padding: var(--sp-4) 0;
   font-size: var(--fs-lead); font-weight: 400;
   border-bottom: 1px solid var(--stroke-1);
   transition: color var(--dur) var(--ease), padding-left var(--dur) var(--ease);
 }
 .mobile-drawer__link:hover { color: var(--brand-1); padding-left: var(--sp-2); }
-.mobile-drawer__sub { padding-left: var(--sp-4); }
+/* The services under "Services": a small photo beside each name, as in the
+   desktop menu. Lines part the menu's own items only, so the list has none
+   inside it and one under it. Each row is a 44px tap target with 8px clear
+   before the next, so a thumb does not catch two. */
+.mobile-drawer__sub {
+  display: grid; gap: var(--sp-2);
+  padding: var(--sp-3) 0 var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--stroke-1);
+}
+.mobile-drawer__sub .mobile-drawer__link {
+  display: flex; align-items: center; gap: var(--sp-3);
+  min-height: 44px;
+  padding-block: 0;
+  border-bottom: 0;
+}
+.mobile-drawer__thumb { flex: none; width: 32px; height: 32px; border-radius: var(--r-xs); object-fit: cover; background: var(--bg-2); }
 
 .scrim {
   position: fixed; inset: 0;
@@ -539,9 +562,11 @@
   width: 36px; height: 36px;
   display: grid; place-items: center;
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, .22);
+  /* Dark glass, not white: the white arrow has to show on a bright sky or
+     window (aircon, waterproofing) as well as on a dark photo. */
+  background: rgba(28, 28, 30, .5);
   backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, .35);
+  border: 1px solid rgba(255, 255, 255, .5);
   transition: background-color var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 .service-card:hover .service-card__badge { background: var(--white); color: var(--brand-1); }
@@ -1884,10 +1909,11 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 }
 
 /* --------------------------------------------------------------------------
-   Photo zoom into a service page (initHeroZoom / BCE.heroZoomLand in main.js)
+   Photo zoom into a service page (initHeroZoom, initCardZoom and
+   BCE.heroZoomLand in main.js)
 
    One fixed layer above everything. Its frame is clipped to the home hero's
-   photo, then opens to the whole screen while the picture inside grows far
+   photo, or to the service card that was clicked, then opens to the whole screen while the picture inside grows far
    less, so the frame seems to open over the photo; the page then changes
    underneath. On the service page the same layer starts full screen, two
    shutters (frame and inner) close onto the hero band as the picture slides
@@ -1909,6 +1935,8 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   transform-origin: 0 0;
   will-change: transform;
 }
+/* What lay over a service card's photo, placed on the card by main.js. */
+.zoom-layer__cover { position: absolute; transform-origin: 0 0; will-change: transform, opacity; }
 
 /* First paint of a service page reached by the zoom: the head script sets
    the photo here so the screen matches the frame the home page ended on,

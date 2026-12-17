@@ -425,17 +425,19 @@
 
   /* The send failed: say so under the button, plainly, and give three other
      ways through. WhatsApp and email open with the answers already typed. */
-  function showSendError(slot, record, mail) {
+  function showSendError(slot, record, mail, refused) {
     if (!slot) return;
     var C = BCE.company;
     var wa = BCE.enquiryWaUrl(record);
     slot.innerHTML =
       '<p class="form-alert__title">Your request was not sent</p>' +
-      '<p>' + (navigator.onLine === false
-        ? 'You are offline. Reconnect to the internet, then tap Submit again.'
-        : 'Check your internet connection, then tap Submit again.') +
-        ' Your answers are still here.</p>' +
-      '<p class="form-alert__ways"><span>Or reach us directly:</span>' +
+      '<p>' + (refused
+        ? 'Something went wrong on our side, not with your connection. Please use WhatsApp or Email below, where your answers are already filled in.'
+        : (navigator.onLine === false
+          ? 'You are offline. Reconnect to the internet, then tap Submit again.'
+          : 'Check your internet connection, then tap Submit again.') +
+          ' Your answers are still here.') + '</p>' +
+      '<p class="form-alert__ways"><span>' + (refused ? 'Reach us directly:' : 'Or reach us directly:') + '</span>' +
         '<a href="' + C.phoneHref + '">Call ' + C.phone + '</a>' +
         (wa ? '<a href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
         '<a href="' + BCE.enquiryMailtoUrl(mail) + '">Email</a></p>';
@@ -713,7 +715,7 @@
           if (!res.ok) {
             if (note) note.textContent = '';
             syncSubmit();
-            showSendError(failBox, record, res.mail);
+            showSendError(failBox, record, res.mail, res.refused);
             if (submit) submit.focus({ preventScroll: true });
             return;
           }

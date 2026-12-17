@@ -113,7 +113,7 @@
   .navbar .btn--sm { display: none; }
   .nav-toggle { display: grid; }
   .nav-actions { margin-left: auto; }
-  .mobile-drawer { display: block; }
+  .mobile-drawer { display: flex; flex-direction: column; }
 
   .utility-bar__region { display: none; }
   .utility-bar__inner { justify-content: center; }

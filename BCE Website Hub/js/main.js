@@ -716,13 +716,14 @@
     if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
   }
 
-  /* ---- Home hero photo -> service page: the zoom -----------------------------
-     A click on the photo grows it into the page it opens. A fixed layer takes
+  /* ---- Home photo -> service page: the zoom -----------------------------------
+     A click on the hero's photo, or on a service card further down, grows it
+     into the page it opens. A fixed layer takes
      the photo's place: its frame, clipped to the photo's rounded rect, opens
      to the whole screen while the picture inside grows far less, so the frame
      seems to open over the picture (parallax); the hero parts around it -
      words up, card right, drawings outward, each by its own distance - and
-     fades. Then the page changes underneath. The service page picks up from
+     fades. Around a service card the other cards move off, away from it. Then the page changes underneath. The service page picks up from
      that exact frame (BCE.heroZoomLand): its head script paints the same
      picture before any script runs, so the two documents meet without a seam.
      Rare and deliberate, and it shows where you are going, so it gets a
@@ -821,25 +822,108 @@
     return full;
   }
 
+  /* True when a click on one of the home photos should zoom. Modified clicks
+     and reduced motion keep the plain link. */
+  function zoomable(e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+    if (zoomLive) { e.preventDefault(); return false; }   /* already on its way */
+    return !reduceMotion && !!document.body.animate;
+  }
+  /* Moves el aside and fades it, and keeps it there until cancelled. */
+  function part(el, transform) {
+    return el && el.animate([{ transform: transform, opacity: 0 }],
+                            { duration: 560, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'forwards' });
+  }
+
   function initHeroZoom() {
     var photo = document.querySelector('[data-hero-reel]');
     if (!photo) return;
     var hero = photo.closest('.hero');
 
     photo.addEventListener('click', function (e) {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (zoomLive) { e.preventDefault(); return; }   /* already on its way */
-      if (reduceMotion || !document.body.animate) return;
+      if (!zoomable(e)) return;
       var slide = BCE.heroReel ? BCE.heroReel.freeze() : photo.querySelector('.hero__slide.is-current');
       if (!slide || !slide.naturalWidth) { if (BCE.heroReel) BCE.heroReel.resume(); return; }
       e.preventDefault();
-      zoomOut(photo, slide, hero, photo.href);
+      zoomOut(photo, slide, slide.getAttribute('data-slug'), photo.href, function () {
+        /* The hero parts around the photo: nearer layers travel further. */
+        return [
+          ['.hero__brand', 'translate3d(0,-72px,0)'], ['.hero__lead', 'translate3d(0,-52px,0)'],
+          ['.hero__actions', 'translate3d(0,-36px,0)'], ['.quick', 'translate3d(120px,0,0)'],
+          ['.hero__city--left', 'translate3d(-140px,0,0)'], ['.hero__city--right', 'translate3d(140px,0,0)']
+        ].map(function (p) { return part(hero.querySelector(p[0]), p[1]); });
+      });
     });
 
     window.addEventListener('pageshow', function (e) { if (e.persisted && zoomLive) zoomBack(); });
   }
 
-  function zoomOut(photo, slide, hero, href) {
+  /* The home service cards. Every link on a card that opens its service page
+     zooms (the card itself, its arrow, Know more); Book Now goes to the form
+     as usual. */
+  function initCardZoom() {
+    var grid = document.querySelector('.services-bento');
+    if (!grid) return;
+    grid.addEventListener('click', function (e) {
+      var link = e.target.closest('a[href]');
+      var card = link && link.closest('.service-card');
+      var hit = card && card.querySelector('.service-card__hit');
+      var img = card && card.querySelector('.service-card__img');
+      if (!hit || link.href !== hit.href || !zoomable(e) || !img.naturalWidth) return;
+      e.preventDefault();
+      zoomOut(card, img, card.getAttribute('data-slug'), hit.href, function () {
+        /* The title and the other cards on screen move straight away from
+           this one, so the photo seems to push them aside. */
+        var c = card.getBoundingClientRect(), cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+        var rest = [].slice.call(grid.querySelectorAll('.service-card'));
+        rest.push(grid.parentNode.querySelector('.section-head'));
+        return rest.map(function (el) {
+          if (!el || el === card) return null;
+          var r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > window.innerHeight) return null;
+          var dx = r.left + r.width / 2 - cx, dy = r.top + r.height / 2 - cy, d = Math.hypot(dx, dy) || 1;
+          return part(el, 'translate3d(' + (dx / d * 96).toFixed(1) + 'px,' + (dy / d * 96).toFixed(1) + 'px,0)');
+        });
+      }, cardCover(card));
+    });
+  }
+
+  /* A copy of what lies over a card's photo, for the layer: the shade (scrim
+     and hover wash) grows with the frame, and the words stay put; both fade
+     as the photo opens, so nothing on the card blinks out. Copied as it looks
+     at this moment, hover included, since the copy is never hovered itself. */
+  function cardCover(card) {
+    function copy(cls, selectors) {
+      var box = document.createElement('div');
+      box.className = cls;
+      selectors.forEach(function (sel) {
+        var from = card.querySelector(sel);
+        if (!from) return;
+        var to = from.cloneNode(true);
+        var a = [from].concat([].slice.call(from.querySelectorAll('*')));
+        var b = [to].concat([].slice.call(to.querySelectorAll('*')));
+        a.forEach(function (el, i) {
+          var s = getComputedStyle(el), t = b[i].style;
+          t.transition = 'none'; t.animation = 'none';
+          t.opacity = s.opacity; t.transform = s.transform; t.color = s.color;
+          t.backgroundColor = s.backgroundColor; t.borderColor = s.borderColor;
+          t.padding = s.padding;      /* some card rules hang on .service-card */
+        });
+        box.appendChild(to);
+      });
+      box.setAttribute('inert', '');
+      return box;
+    }
+    return {
+      shade: copy('zoom-layer__cover', ['.service-card__scrim', '.service-card__glow']),
+      words: copy('zoom-layer__cover', ['.service-card__badge', '.service-card__body'])
+    };
+  }
+
+  /* Grows `photo` (the rounded frame) showing `slide` (the img in it) into the
+     page at href. parts() moves the rest of the section aside; `cover` is what
+     lay over the photo, if anything (cardCover). */
+  function zoomOut(photo, slide, slug, href, parts, cover) {
     var frameRect = photo.getBoundingClientRect();
     var radius = parseFloat(getComputedStyle(photo).borderTopLeftRadius) || 0;
     var pos = (slide.style.objectPosition || '50% 0%').split(/\s+/);
@@ -847,7 +931,13 @@
                           share(pos[0], .5), share(pos[1], 0));
     var src = slide.currentSrc || slide.src;
     var z = makeLayer(src, slide.naturalWidth, slide.naturalHeight);
-    zoomLive = { z: z, parted: [], t: 0, stop: null, slug: slide.getAttribute('data-slug') };
+    z.cover = cover;
+    if (cover) [cover.shade, cover.words].forEach(function (el) {
+      el.style.left = frameRect.left + 'px'; el.style.top = frameRect.top + 'px';
+      el.style.width = frameRect.width + 'px'; el.style.height = frameRect.height + 'px';
+      z.frame.appendChild(el);
+    });
+    zoomLive = { z: z, parted: [], t: 0, stop: null, slug: slug };
     /* The same file is already decoded for the slide, so this is a frame at
        most; it keeps the layer from ever showing an empty frame. */
     decoded(z.img).then(function () { requestAnimationFrame(start); });
@@ -858,24 +948,22 @@
       var screen = { left: 0, top: 0, width: z.vw, height: z.vh };
       /* Progress 0 is the photo, 1 the whole screen. The picture's rect runs
          from its crop in the photo to its full-screen cover; it contains the
-         frame at both ends, so it does at every step in between. */
-      z.show = function (p) {
+         frame at both ends, so it does at every step in between. A card's
+         words go in the first fifth of the time, its shade in the first half. */
+      z.show = function (p, t) {
         var f = lerpRect(frameRect, screen, p), pic = lerpRect(small, full, p);
         z.frame.style.clipPath = insetOf(f, z.vw, z.vh, radius * (1 - p));
         z.img.style.transform = mapRect(full, pic);
+        if (!cover) return;
+        cover.words.style.opacity = Math.max(0, 1 - t / .2).toFixed(3);
+        cover.shade.style.opacity = Math.max(0, 1 - t / .5).toFixed(3);
+        cover.shade.style.transform = 'translate(' + (f.left - frameRect.left).toFixed(2) + 'px,' +
+          (f.top - frameRect.top).toFixed(2) + 'px) scale(' + (f.width / frameRect.width).toFixed(4) + ',' +
+          (f.height / frameRect.height).toFixed(4) + ')';
       };
-      z.show(0);
+      z.show(0, 0);
 
-      /* The hero parts around the photo: nearer layers travel further. */
-      zoomLive.parted = [
-        ['.hero__brand', 'translate3d(0,-72px,0)'], ['.hero__lead', 'translate3d(0,-52px,0)'],
-        ['.hero__actions', 'translate3d(0,-36px,0)'], ['.quick', 'translate3d(120px,0,0)'],
-        ['.hero__city--left', 'translate3d(-140px,0,0)'], ['.hero__city--right', 'translate3d(140px,0,0)']
-      ].map(function (p) {
-        var el = hero.querySelector(p[0]);
-        return el && el.animate([{ transform: p[1], opacity: 0 }],
-                                { duration: 560, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'forwards' });
-      }).filter(Boolean);
+      zoomLive.parted = parts().filter(Boolean);
       zoomLive.parted.push(photo.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'both' }));
 
       /* The service page's head script reads this to paint its first frame. A
@@ -888,7 +976,7 @@
         }));
       } catch (err) {}
 
-      zoomLive.stop = zoomTween(0, 1, 760, function (p, t) { zoomLive.t = t; z.show(p); },
+      zoomLive.stop = zoomTween(0, 1, 760, function (p, t) { zoomLive.t = t; z.show(p, t); },
                                 function () { window.location.href = href; });
     }
   }
@@ -902,7 +990,7 @@
     if (live.stop) live.stop();
     live.parted.forEach(function (a) { a.reverse(); });
     if (!live.z.show) { finish(); return; }
-    zoomTween(live.t, 0, 760, function (p) { live.z.show(p); }, finish);
+    zoomTween(live.t, 0, 760, function (p, t) { live.z.show(p, t); }, finish);
     function finish() {
       live.parted.forEach(function (a) { a.cancel(); });
       if (live.z.el.parentNode) live.z.el.parentNode.removeChild(live.z.el);
@@ -912,7 +1000,7 @@
   }
 
   /* ---- Service page: landing from the zoom ----------------------------------
-     Called by BCE.initServicePage with the page's service. If the home photo
+     Called by BCE.initServicePage with the page's service. If a home photo's
      zoom brought us here (this document's layer in the single-file preview,
      or the note it left in sessionStorage on a real page load), the full
      screen picture settles into the hero: its top edge comes down to the
@@ -955,7 +1043,10 @@
           drop(z); finishHome();
           return;
         }
-        if (live) { z.frame.style.clipPath = ''; z.img.style.transform = ''; }
+        if (live) {
+          z.frame.style.clipPath = ''; z.img.style.transform = '';
+          if (z.cover) { z.cover.shade.remove(); z.cover.words.remove(); }
+        }
         else document.body.appendChild(z.el);
         var full = placeFull(z);
         root.classList.remove('zoom-land');   /* the real layer now stands where the painted one was */
@@ -2503,6 +2594,7 @@
     initHeroTitle();
     initHeroReel();
     initHeroZoom();
+    initCardZoom();
     initTrusted();
     initReviews();
     initCompare();

@@ -190,7 +190,10 @@
           return '<a class="mobile-drawer__link" href="' + url('index.html#services') + '">Services</a>' +
                  '<div class="mobile-drawer__sub">' +
                    BCE.services.map(function (s) {
-                     return '<a class="mobile-drawer__link" href="' + url('service.html?s=' + s.slug) + '">' + esc(s.title) + '</a>';
+                     return '<a class="mobile-drawer__link" href="' + url('service.html?s=' + s.slug) + '">' +
+                              '<img class="mobile-drawer__thumb" src="' + url(s.thumb || s.image) + '" alt="" width="32" height="32" loading="lazy">' +
+                              esc(s.title) +
+                            '</a>';
                    }).join('') +
                  '</div>';
         }
@@ -205,13 +208,10 @@
                    '<img src="' + url('images/icons/close-line.svg') + '" alt="">' +
                  '</button>' +
                '</div>' +
-               '<div class="mobile-drawer__section">' + links + '</div>' +
-               '<div class="mobile-drawer__section">' +
+               '<div class="mobile-drawer__links">' + links + '</div>' +
+               '<div class="mobile-drawer__foot">' +
                  BCE.button({ label: 'Get a Free Quote', icon: 'pulse', href: url('contact.html'), extra: 'btn--md btn--block' }) +
-               '</div>' +
-               '<div class="mobile-drawer__section">' +
                  contactChip('phone.svg', C.phone, C.phoneHref) +
-                 '<div style="height:12px"></div>' +
                  contactChip('email.svg', C.email, C.emailHref) +
                '</div>' +
              '</aside>';

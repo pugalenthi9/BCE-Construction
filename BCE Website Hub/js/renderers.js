@@ -29,11 +29,15 @@
      opens the service page. It sits before the badge and body in the DOM, so
      those - being positioned - paint above it and keep their own behaviour
      untouched. It is hidden from assistive tech and the tab order because the
-     badge and "Know more" already offer this destination. */
+     badge and "Know more" already offer this destination.
+     The photo is the service page's own hero photo, so a click can grow the
+     card into that page as one continuous picture (initCardZoom in main.js). */
   function serviceCard(s, height, delay) {
     var href = 'service.html?s=' + s.slug;
-    return '<article class="service-card" style="--card-h:' + height + 'px;--reveal-delay:' + delay + 'ms" data-reveal>' +
-             '<img class="service-card__img" src="' + s.image + '" alt="' + esc(s.title) + ' service" loading="lazy">' +
+    return '<article class="service-card" data-slug="' + esc(s.slug) + '"' +
+                   ' style="--card-h:' + height + 'px;--reveal-delay:' + delay + 'ms" data-reveal>' +
+             '<img class="service-card__img" src="' + s.heroImage + '" alt="' + esc(s.title) + ' service" loading="lazy"' +
+                 ' style="object-position: ' + (s.cardPos || s.heroPos || '50%') + ' 0%">' +
              '<span class="service-card__scrim"></span>' +
              '<span class="service-card__glow"></span>' +
              '<a class="service-card__hit" href="' + href + '" aria-hidden="true" tabindex="-1"></a>' +
