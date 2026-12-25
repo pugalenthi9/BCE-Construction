@@ -52,6 +52,7 @@
   --stroke-card:        #f6f6f6;  /* form card outline */
   --stroke-filled:      rgba(0, 79, 191, .45);  /* hairline on a completed field */
   --grid-line:          #eef2f8;  /* background rules behind sections */
+  --grid-line-hero:     #dddee0;  /* rules on the About and Contact heroes (--bg-hero ground) */
   --grid-line-dark:     rgba(255, 255, 255, .07);
   --stroke-nav:         #f0f4fa;
   --stroke-hero:        #d9dee5;
@@ -104,6 +105,9 @@
   --values-bg:  #f8f8f8;   /* "Your reliable partner"  437:1221 */
   /* Darker than the design's #ff5b1b, so white text reads better on it. */
   --md-orange:  #de4104;   /* "Meet our MD"            437:1464 */
+  /* Two oranges (user, 18 Dec 2026): #de4104 above for text and filled
+     backgrounds; the brighter #ff5b1b for strokes, lines, bars and other decoration. */
+  --orange-line: #ff5b1b;
 
   /* Review cards (Figma 616:2590 home strip, 599:1511 Recent Work) */
   --reviews-bg:    #f8f8f8;
@@ -122,7 +126,7 @@
   --teal:            #047793;  /* commercial accent: pill, row hover    609:2189 */
   --subsvc-line:     #e1e5eb;  /* rule under each sub-service row       609:2171 */
   --subsvc-tab-line: #dce0e5;  /* idle pill outline                     609:2180 */
-  --steps-orange:    var(--md-orange);  /* How it works: lit step, rail fill 599:1405 */
+  --steps-orange:    var(--md-orange);  /* How it works: lit step text (the rail and squares use --orange-line) */
   --steps-line:      #f5d5c8;  /* How it works: rail                    599:1433 */
   --steps-dot:       #f5eeeb;  /* How it works: unlit square            599:1433 */
 

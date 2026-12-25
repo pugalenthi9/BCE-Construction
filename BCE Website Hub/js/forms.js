@@ -48,8 +48,6 @@
                   message: 'Please enter your address.' },
     postalCode: { required: true, test: function (v) { return /^\d{5,6}$/.test(v.trim()); },
                   message: 'Singapore postal codes are 6 digits.' },
-    location:   { required: true, test: function (v) { return v.trim().length >= 3; },
-                  message: 'Please enter the building location.' },
     buildingType: { required: true, test: function (v) { return !!v; },
                   message: 'Select a building type.' },
     service:    { required: true, test: function (v) { return !!v; },
@@ -503,8 +501,8 @@
      Next stays off until its step is answered; Back keeps every answer. The
      choice cards carry no form name: their picks are written into the hidden
      "service" (comma-separated slugs) and "buildingType" fields, which the
-     submit code below reads like any other field. All three steps share one
-     grid cell, so the card keeps one height and nothing below it jumps. */
+     submit code below reads like any other field. The card is as tall as the
+     step on show; on Next and Back it eases from one height to the other. */
   function initSteps(form) {
     var root = form.querySelector('[data-steps]');
     if (!root) return;
@@ -515,6 +513,8 @@
     var svcOpts = root.querySelectorAll('[data-opt="service"]');
     var btOpts  = root.querySelectorAll('[data-opt="buildingType"]');
     var now     = root.querySelector('.sf__now');
+    var stack   = root.querySelector('.sf__stack');
+    var calm    = window.matchMedia('(prefers-reduced-motion: reduce)');
     var LAST    = panels.length;
     var current = 1;
     var writing = false;
@@ -552,10 +552,35 @@
       syncNext();
     }
 
+    /* Height follows the step on show. On Next or Back it eases from where it
+       is (mid-way, if a second click interrupts) to the new step's height,
+       with the steps' own 420ms slide; on load, reset or a deep link it is
+       simply set. */
+    function resize(from) {
+      stack.classList.remove('is-resizing');
+      stack.style.height = '';
+      var to = stack.getBoundingClientRect().height;
+      if (!from || Math.abs(from - to) < 1 || calm.matches) return;
+      stack.style.height = from + 'px';
+      void stack.offsetHeight;                 /* start from here */
+      stack.classList.add('is-resizing');
+      stack.style.height = to + 'px';
+    }
+    function settle(e) {
+      if (e.target !== stack || e.propertyName !== 'height') return;
+      stack.classList.remove('is-resizing');
+      stack.style.height = '';
+    }
+    if (stack) {
+      stack.addEventListener('transitionend', settle);
+      stack.addEventListener('transitioncancel', settle);
+    }
+
     function go(n, focus) {
       n = Math.max(1, Math.min(LAST, n || 1));
       for (var k = 1; k < n; k++) { if (!ready(k)) { n = k; break; } }
       current = n;
+      var from = focus && stack ? stack.getBoundingClientRect().height : 0;
       root.setAttribute('data-step', n);
       root.style.setProperty('--sf-progress', (n / LAST).toFixed(4));
       panels.forEach(function (p) {
@@ -566,6 +591,7 @@
         if (i === n) { p.removeAttribute('inert'); p.removeAttribute('aria-hidden'); }
         else { p.setAttribute('inert', ''); p.setAttribute('aria-hidden', 'true'); }
       });
+      if (stack) resize(from);
       if (now) now.textContent = n;
       syncNext();
       if (focus) {
@@ -631,6 +657,50 @@
     });
   }
 
+  /* The boxed message field (Figma 797:2766) starts one line tall and grows a
+     line at a time with what is typed or dictated, up to six lines, then
+     scrolls (user, 24 Dec 2026: Submit stays in view on step 3). A hidden copy
+     beside it does the measuring, so the real box never collapses mid-typing
+     and the page never jumps. Empty, the copy holds the example instead, so
+     the example is never cut. It measures again whenever the box changes
+     width, which includes the moment a hidden step comes on show. */
+  var GROW_LINES = 6;
+  function initGrow(form) {
+    form.querySelectorAll('.field--inline textarea.field__control:not(.field__probe)').forEach(function (area) {
+      if (area.parentNode.querySelector('.field__probe')) return;   /* already set up */
+      var probe = area.cloneNode(false);
+      probe.classList.add('field__probe');
+      ['id', 'name', 'data-charcount', 'aria-describedby', 'aria-required', 'data-optional'].forEach(function (a) {
+        probe.removeAttribute(a);
+      });
+      probe.setAttribute('aria-hidden', 'true');
+      probe.tabIndex = -1;
+      probe.disabled = true;
+      probe.style.cssText = 'position:absolute;top:0;left:0;visibility:hidden;pointer-events:none;height:0;';
+      area.parentNode.insertBefore(probe, area);
+
+      var width = 0;
+      function fit() {
+        if (!area.clientWidth) return;              /* on a step that isn't laid out */
+        probe.value = area.value || area.placeholder;
+        var line = parseFloat(window.getComputedStyle(area).lineHeight) || 24;
+        var h = Math.min(Math.max(probe.scrollHeight, line), line * GROW_LINES);
+        area.style.height = h + 'px';
+      }
+      area.addEventListener('input', fit);
+      form.addEventListener('reset', function () { window.setTimeout(fit, 0); });
+      if (window.ResizeObserver) {
+        new ResizeObserver(function () {
+          if (area.clientWidth === width) return;    /* only its own growth */
+          width = area.clientWidth;
+          fit();
+        }).observe(area);
+      }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      fit();
+    });
+  }
+
   /* For callers that change the query without a page load (the single-file
      preview's hash router). `scope` keeps it to one view's form, so the
      Get in Touch modal is left alone. */
@@ -651,6 +721,7 @@
 
       initSteps(form);
       initCounters(form);
+      initGrow(form);
 
       var sending = false;
       function syncSubmit() { if (submit) submit.disabled = sending || !allFilled(fields); }
@@ -695,6 +766,12 @@
 
         var record = { submittedAt: new Date().toISOString() };
         fields.forEach(function (input) { record[input.name] = input.value.trim(); });
+        /* The code picked beside the number joins it: "+65 8123 4567". A number
+           typed with its own "+" keeps that one. */
+        var dial = form.querySelector('[data-dial]');
+        if (dial && record.contactNumber.charAt(0) !== '+') {
+          record.contactNumber = dial.value + ' ' + record.contactNumber;
+        }
 
         /* Nothing is claimed until the office's inbox has it. While it is on
            its way the button is off (so it can't go twice) and, past 0.4s,

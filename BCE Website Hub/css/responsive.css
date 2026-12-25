@@ -319,6 +319,7 @@
   .quick__bar { left: var(--sp-5); right: var(--sp-5); }
   .quick__head { flex-direction: column; gap: var(--sp-1); }
   .quick__chips { gap: var(--sp-2); }
+  .quick__next { margin-bottom: 0; }   /* no photo to stand level with: the card ends at its padding */
 
   /* Stepped form at phone width: one column of cards, smaller question,
      the submit takes the room beside Back. */
@@ -332,13 +333,15 @@
      row and Back sits under it (wrap-reverse stacks the rows upward). */
   .sf__step[data-step-panel="3"] .sf__nav { flex-wrap: wrap-reverse; row-gap: var(--sp-3); }
   .sf__submit { flex: 1 1 100%; }
-  .sf__fields, .sf__fields .form-row { gap: var(--sp-5); }
   .form-alert__ways > span { flex-basis: 100%; }
   /* Too narrow for the label and the counter on one line: the counter
-     moves down beside Voice Input and stays there. */
-  .field__count { top: auto; bottom: 22px; left: 8px; right: auto; }
-  .field--inline:focus-within .field__count,
-  .field--inline.is-filled .field__count { transform: none; }
+     moves down beside Voice Input, 12px in like the typing. So the message
+     box keeps a strip for the two under its text, which takes the full
+     width and still starts one line tall. */
+  .field__count { bottom: 22px; left: 12px; right: auto; }
+  .field--inline.field--area .field__wrap { --area-top: 14px; --area-bottom: 54px; }
+  .field--inline.field--area textarea.field__control { --area-aside: 0px; }
+  .field--inline .voice-btn { right: 14px; bottom: 14px; }
   /* One column makes step 1 far taller than step 3, so on phones each step
      takes its own height: only the current one is laid out, and it rises
      in as it appears. */
@@ -418,7 +421,7 @@
   .faq__title { font-size: var(--fs-title); line-height: 36px; }
   .faq__lead { line-height: 24px; }
   .faq__list { margin-top: var(--sp-8); gap: var(--sp-4); }
-  .faq-cta { margin-top: var(--sp-10); padding: var(--sp-5); border-radius: var(--r-lg); }
+  .faq-cta { margin-top: var(--sp-10); padding: var(--sp-5); }
   .faq-cta__title { font-size: var(--fs-subhead); line-height: 30px; }
   .faq-cta__text { line-height: 20px; }
   .reach { padding-block: var(--section-pad-y); }
@@ -479,14 +482,14 @@
   .work__meta { font-size: var(--fs-xs); }
 
   .other-svc__title { font-size: var(--fs-title); line-height: 38px; }
-  .cta-banner__inner { --cta-round: var(--r-md); padding: var(--sp-6); }
+  .cta-banner__inner { padding: var(--sp-6); }
   .connect__photo { height: 320px; }
   .connect__title { font-size: var(--fs-headline); }
-  .connect__quote { padding: var(--sp-6); font-size: var(--fs-body); line-height: 24px; }
+  /* Justified lines this short open wide gaps between words. */
+  .connect__quote { padding: var(--sp-6); font-size: var(--fs-body); line-height: 24px; text-align: left; }
   .visit__title { line-height: 36px; }
   /* The card leaves the map and follows it. */
   .mapview { --map-h: 320px; }
-  .mapview__map { border-radius: var(--r-md); }
   .mapview__card { position: static; width: auto; margin-top: var(--sp-4); padding-bottom: var(--sp-5); }
   .mapview__photo { height: 220px; }
   .mapview__address { max-width: none; }
@@ -541,28 +544,17 @@
   .sc__title { font-size: min(var(--fs-body-title), 5vw); letter-spacing: 0; }
 }
 @media (max-width: 374px) {
-  /* The longest name, "More about your problem (optional)", stays whole: it
-     starts at the 12px it lifts to. */
-  .field--inline.field--area .field__label { font-size: var(--fs-xs); letter-spacing: 0; }
-  .field--inline.field--area:focus-within .field__label,
-  .field--inline.field--area.is-filled .field__label { transform: translateY(calc(-50% - 24px)); }
   /* Submit stays inside the form, and the counter clear of Voice Input. */
   .sf__submit { padding-inline: 11px; }
   .field--inline .field__count { letter-spacing: 0; }
   .field--inline .voice-btn { right: 10px; }
 }
-/* The smallest phones (320 wide). The whole example shows, and Voice Input and
-   Submit drop what they can spare: the label stays for screen readers. */
+/* The smallest phones (320 wide). Voice Input and Submit drop what they can
+   spare: the label stays for screen readers. */
 @media (max-width: 350px) {
-  .field--inline.field--area:not(:focus-within) .field__control::placeholder { line-height: 16px; }
   .field--inline .voice-btn:not(.is-recording) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .sf__submit { gap: var(--sp-2); padding-inline: 7px; font-size: var(--fs-sm); letter-spacing: 0; }
   .sf__submit .btn__icon { width: 20px; height: 20px; }
-}
-/* The two dropdowns are a pair. Where the longer prompt has no room beside
-   its name, both wait for the click, rather than one showing without the other. */
-@media (max-width: 358px), (min-width: 1024px) and (max-width: 1438px) {
-  .field--inline.field--combo .field__eg { display: none; }
 }
 
 /* --------------------------------------------------------------------------
@@ -572,6 +564,7 @@
   /* iPhones zoom the whole page into any field set smaller than 16px. */
   .field__control,
   .combo__input,
+  .dial__q,
   .nav-search input { font-size: 16px; }
 
   /* No one can scan the screen they are holding: a link takes the QR's place. */

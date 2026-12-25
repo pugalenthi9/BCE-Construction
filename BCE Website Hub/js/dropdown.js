@@ -317,10 +317,160 @@
     this.sync();
   };
 
+  /* ---- Country code beside a phone number ---------------------------------
+     Closed, the button is the combobox. Open, focus moves to the search field,
+     which stays put while the countries scroll under it (on a phone only when
+     it is tapped, so the keyboard does not cover the list). Type to filter by
+     country or code, arrows to move, Enter to pick, Escape to close. */
+  function initDial(btn) {
+    var codes = BCE.dialCodes;
+    var box   = btn.parentNode;
+    var panel = box.querySelector('.dial__panel');
+    var q     = panel.querySelector('.dial__q');
+    var list  = panel.querySelector('.dial__list');
+    var empty = panel.querySelector('.dial__empty');
+    var chosen = 0, active = -1;
+    var finePointer = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+
+    list.innerHTML = codes.map(function (d, i) {
+      return '<li class="combo__option" id="' + list.id + '-' + i + '" role="option" data-index="' + i + '">' +
+               '<span class="combo__option-main">' +
+                 '<img class="dial__flag" src="' + d.flag + '" alt="">' +
+                 '<span>' + esc(d.name) + '</span>' +
+                 '<span class="dial__option-code">' + d.code + '</span>' +
+               '</span>' +
+               '<svg class="combo__check" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+                 '<path d="M3 8.5l3.5 3.5L13 5" stroke="currentColor" stroke-width="1.8"' +
+                      ' stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+             '</li>';
+    }).join('');
+    var opts = Array.prototype.slice.call(list.children);
+
+    function isOpen() { return !panel.hidden; }
+    function shown() { return opts.filter(function (o) { return !o.hidden; }); }
+    function highlight(o) {
+      opts.forEach(function (p) { p.classList.toggle('is-active', p === o); });
+      active = o ? opts.indexOf(o) : -1;
+      [btn, q].forEach(function (el) {
+        if (o) el.setAttribute('aria-activedescendant', o.id); else el.removeAttribute('aria-activedescendant');
+      });
+      if (o) o.scrollIntoView({ block: 'nearest' });
+    }
+    /* A name matches from the start of any of its words ("king" finds United
+       Kingdom, "i" finds India and Indonesia, not every name with an i in it);
+       short names such as "uk" and "usa" work too. Digits match the code. */
+    function matches(d, s, digits) {
+      if (digits && s.replace(/[\s+]/g, '') === digits) return d.code.slice(1).indexOf(digits) === 0;
+      return (' ' + d.name.toLowerCase() + ' ' + d.also).indexOf(' ' + s) > -1;
+    }
+    function filter() {
+      var s = q.value.trim().toLowerCase().replace(/\s+/g, ' '), digits = s.replace(/[^\d]/g, '');
+      opts.forEach(function (o, i) { o.hidden = !!s && !matches(codes[i], s, digits); });
+      var left = shown();
+      empty.hidden = left.length > 0;
+      highlight(left.indexOf(opts[chosen]) > -1 ? opts[chosen] : left[0] || null);
+    }
+    function open(seed) {
+      if (!isOpen()) {
+        panel.hidden = false;
+        box.classList.add('is-open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+      q.value = seed || '';
+      filter();
+      if (finePointer || seed) q.focus({ preventScroll: true });
+    }
+    function close(refocus) {
+      if (!isOpen()) return;
+      panel.hidden = true;
+      box.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      highlight(null);
+      if (refocus) btn.focus({ preventScroll: true });
+    }
+    function choose(i) {
+      var d = codes[i];
+      chosen = i;
+      btn.value = d.code;
+      btn.querySelector('.dial__code').textContent = d.code;
+      btn.querySelector('.dial__flag').src = d.flag;
+      btn.setAttribute('aria-label', 'Country code: ' + d.name + ' ' + d.code);
+      opts.forEach(function (o, j) {
+        o.classList.toggle('is-selected', j === i);
+        o.setAttribute('aria-selected', String(j === i));
+      });
+    }
+
+    /* Arrows, Home/End, Enter and Escape, from the button or the search field. */
+    var picked = false;   /* Enter just picked on the button: ignore the click some browsers still send */
+    function onKey(e) {
+      var k = e.key, left = shown(), at = left.indexOf(opts[active]);
+      if (k === 'ArrowDown' || k === 'ArrowUp') {
+        e.preventDefault();
+        if (!isOpen()) { open(); return; }
+        if (left.length) highlight(left[(at + (k === 'ArrowDown' ? 1 : -1) + left.length) % left.length]);
+      } else if ((k === 'Home' || k === 'End') && isOpen() && e.target !== q) {
+        e.preventDefault();
+        highlight(k === 'Home' ? left[0] : left[left.length - 1]);
+      } else if (k === 'Enter' && isOpen()) {
+        e.preventDefault();               /* never submits the form from here */
+        if (active < 0) return;           /* nothing matches: stay open to edit the search */
+        picked = e.target === btn;
+        choose(active);
+        close(true);
+      } else if (k === 'Escape' && isOpen()) {
+        e.preventDefault();
+        close(true);
+      }
+    }
+
+    btn.addEventListener('click', function () {
+      if (picked) { picked = false; return; }
+      if (isOpen()) close(); else open();
+    });
+    btn.addEventListener('keyup', function () { window.setTimeout(function () { picked = false; }, 0); });
+    btn.addEventListener('keydown', function (e) {
+      /* Typing on the button starts a search with that letter or digit. */
+      if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        open(e.key);
+        return;
+      }
+      onKey(e);
+    });
+    q.addEventListener('keydown', onKey);
+    q.addEventListener('input', filter);
+    /* Focus stays where it is while a country is picked with the pointer; the
+       search field itself still takes a tap or a click. */
+    panel.addEventListener('mousedown', function (e) { if (e.target !== q) e.preventDefault(); });
+    list.addEventListener('click', function (e) {
+      var o = e.target.closest('[role="option"]');
+      if (!o) return;
+      choose(+o.getAttribute('data-index'));
+      close(true);
+    });
+    /* Closes once focus leaves the button and the panel: Tab moves on to the number. */
+    box.addEventListener('focusout', function () {
+      window.setTimeout(function () {
+        var a = document.activeElement;
+        if (a !== btn && !panel.contains(a)) close();
+      }, 0);
+    });
+    document.addEventListener('click', function (e) { if (!box.contains(e.target)) close(); });
+    if (btn.form) btn.form.addEventListener('reset', function () { choose(0); });
+
+    choose(0);
+  }
+
   BCE.initCombos = function (scope) {
     (scope || document).querySelectorAll('[data-combo]').forEach(function (root) {
       if (root.__combo) return;
       root.__combo = new Combo(root);
+    });
+    (scope || document).querySelectorAll('[data-dial]').forEach(function (btn) {
+      if (btn.__dial) return;
+      btn.__dial = true;
+      initDial(btn);
     });
   };
 })(window.BCE);

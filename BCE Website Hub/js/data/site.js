@@ -82,6 +82,25 @@ BCE.whatsapp = {
 };
 
 /* --------------------------------------------------------------------------
+   Country codes offered beside Contact Number in the enquiry form. The first
+   one is already picked. Add a country by adding a line: code, name, a round
+   flag in images/flags, and (also) other words people may search for.
+   Singapore's flag is the one in the Figma design; all nine are from the
+   EmojiOne set, CC BY 4.0 - see images/flags/CREDITS.txt.
+   -------------------------------------------------------------------------- */
+BCE.dialCodes = [
+  { code: '+65', name: 'Singapore',      flag: 'images/flags/sg.svg', also: 'sg' },
+  { code: '+60', name: 'Malaysia',       flag: 'images/flags/my.svg', also: 'my' },
+  { code: '+62', name: 'Indonesia',      flag: 'images/flags/id.svg', also: 'id' },
+  { code: '+63', name: 'Philippines',    flag: 'images/flags/ph.svg', also: 'ph filipino' },
+  { code: '+91', name: 'India',          flag: 'images/flags/in.svg', also: 'in' },
+  { code: '+86', name: 'China',          flag: 'images/flags/cn.svg', also: 'cn prc' },
+  { code: '+61', name: 'Australia',      flag: 'images/flags/au.svg', also: 'au' },
+  { code: '+44', name: 'United Kingdom', flag: 'images/flags/gb.svg', also: 'uk gb britain england' },
+  { code: '+1',  name: 'United States',  flag: 'images/flags/us.svg', also: 'us usa america' }
+];
+
+/* --------------------------------------------------------------------------
    Where enquiry notifications go.
 
    A browser cannot send email by itself, so delivery needs a relay or a
@@ -367,48 +386,42 @@ BCE.recentWorks = [
     beforeAlt: 'Aircon condensing unit on a condo ledge, before the leak check',
     after: 'images/works/recent/aircon-after.webp', posAfter: '50% 27%',
     afterAlt: 'Condensing unit with pressure gauges and a vacuum pump connected for the gas top-up',
-    review: 'Our outdoor unit kept losing gas. The technician traced the leak, repaired the joint ' +
-            'and vacuumed the system before topping up. Cooling has been strong since.' },
+    review: 'Our aircon wasn\'t cooling for weeks. The technician found the leak and fixed it in one visit, and it has been cold ever since.' },
   { service: 'demolition', job: 'Floor & Tile Hacking', tag: 'Residential',
     name: 'Mr Jason', area: 'Tampines', date: 'Oct, 2026', rating: 4,
     before: 'images/works/recent/demolition-before.webp', pos: '50% 62%',
     beforeAlt: 'HDB kitchen with its old wall and floor tiles still in place',
     after: 'images/works/recent/demolition-after.webp',
     afterAlt: 'The same kitchen with the wall and floor tiles hacked off to the screed',
-    review: 'The old kitchen tiles were hacked out cleanly, with the HDB permit handled for us. ' +
-            'Cabinets were protected and debris was cleared every day. Very tidy crew.' },
+    review: 'The hacking was noisy, as expected, but the team was neat and cleared the debris every day. They also finished on schedule.' },
   { service: 'electrical', job: 'DB Box & RCCB Upgrade', tag: 'Residential',
     name: 'Mr Tajudeen', area: 'Bendemeer', date: 'Nov, 2026', rating: 5,
     before: 'images/works/recent/electrical-before.webp', pos: '50% 38%',
     beforeAlt: 'Exposed wires in the wall where the old distribution board was removed',
     after: 'images/works/recent/electrical-after.webp',
     afterAlt: 'A new distribution board with MCBs and an RCCB mounted on the same wall',
-    review: 'Our old DB box kept tripping. Their LEW installed a new board with an RCCB, labelled ' +
-            'every circuit and walked us through the test results. Safe, neat work.' },
+    review: 'Our power kept tripping at home. They changed the DB box in one day and explained everything clearly. The team was very professional.' },
   { service: 'painting', job: 'Interior Painting', tag: 'Residential',
     name: 'Mrs Annabel', area: 'Buona Vista', date: 'Sep, 2026', rating: 4,
     before: 'images/works/recent/painting-before.webp', pos: '50% 55%',
     beforeAlt: 'Living room wall with damp stains and peeling paint',
     after: 'images/works/recent/painting-after.webp',
     afterAlt: 'The same living room wall repainted in sage green',
-    review: 'The stained living room wall was patched, sealed and repainted in a lovely sage green. ' +
-            'Furniture stayed covered throughout and the finish is smooth and even.' },
+    review: 'The job took a day longer than planned, but the wall looks brand new. All our furniture was covered, and they cleaned up afterwards.' },
   { service: 'renovation', job: 'Office & Retail Fit-Out', tag: 'Commercial',
     name: 'Mrs Chris Long Chow Chien', area: 'Changi Village', date: 'Sep, 2026', rating: 5,
     before: 'images/works/recent/renovation-before.webp', pos: '50% 60%',
     beforeAlt: 'Office with stained walls and worn flooring',
     after: 'images/works/recent/renovation-after.webp',
     afterAlt: 'The same office with repainted walls and new vinyl flooring',
-    review: 'BCE refreshed our office with new vinyl flooring and repainted walls over two weekends. ' +
-            'No disruption to our staff, and the handover was right on schedule.' },
+    review: 'Our office was done over two weekends, so we never had to close. The work finished on time, with no surprise costs.' },
   { service: 'waterproofing', job: 'Balcony & Planter Boxes', tag: 'Residential',
     name: 'Mr Chng Sock Meng', area: 'Bedok', date: 'Oct, 2026', rating: 4,
     before: 'images/works/recent/waterproofing-before.webp', pos: '50% 70%',
     beforeAlt: 'Balcony with water stains on the walls and rainwater pooling on the floor',
     after: 'images/works/recent/waterproofing-after.webp',
     afterAlt: 'The same balcony with a new waterproofing coating laid to the floor trap',
-    review: 'Rainwater kept pooling and staining the walls. They laid a new membrane with proper ' +
-            'falls to the floor trap and tested it before handover. Dry ever since.' }
+    review: 'Our balcony flooded every time it rained. They fixed it and tested it before handover. It has stayed dry, even after last month\'s heavy rain.' }
 ];
 
 /* Building types - dark "We Provide For All Building Types" section.

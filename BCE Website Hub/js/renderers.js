@@ -251,20 +251,44 @@
       note: 'Our team will reply within 24 hours and arrange a site visit before we quote.' }
   ];
 
-  /* `inline`: the label sits inside the field, with the example beside it, and
-     lifts onto the top border once the field is focused or filled (CSS). The
-     example there is for the eye only: the real placeholder takes over when the
-     label lifts, and is what a screen reader hears. Keep hints short, so name
-     and example fit on one line. The message box has room for a full sentence,
-     so its placeholder sits under the name (CSS) and needs no second copy. */
+  /* Country code, at the start of the phone box. A native <select> cannot show
+     flags or a search box in its list, so the button opens the site's dropdown
+     panel instead. dropdown.js fills in the countries and runs it. The button
+     has no form name: forms.js joins the code to the number on submit. */
+  function dialPicker(scope) {
+    var d = BCE.dialCodes[0], lid = 'l-' + scope + '-dial';
+    return '<button class="dial" type="button" data-dial value="' + d.code + '" role="combobox"' +
+                  ' aria-haspopup="listbox" aria-expanded="false" aria-controls="' + lid + '">' +
+             '<img class="dial__flag" src="' + d.flag + '" alt="">' +
+             '<span class="dial__code">' + d.code + '</span>' +
+             '<img class="dial__chev" src="images/icons/chevron-up-20.svg" alt="">' +
+           '</button>' +
+           '<div class="combo__panel dial__panel" hidden>' +
+             '<div class="dial__search">' +
+               '<img class="dial__search-icon" src="images/icons/search.svg" alt="">' +
+               '<input class="dial__q" type="text" autocomplete="off" spellcheck="false"' +
+                     ' placeholder="Search country or code" aria-label="Search country or code"' +
+                     ' role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="' + lid + '">' +
+             '</div>' +
+             '<ul class="dial__list" id="' + lid + '" role="listbox" aria-label="Country code"></ul>' +
+             '<p class="combo__empty dial__empty" role="status" hidden>No country found</p>' +
+           '</div>';
+  }
+
+  /* `inline`: the boxes drawn for the contact form (Figma 734:1214). Since
+     23 Dec 2026 each name sits above its box, as on Form A, and the example
+     is the box's own placeholder. (The names used to sit inside the boxes,
+     hence the class name, field--inline.) */
   function field(f, scope, inline) {
     var id  = 'f-' + scope + '-' + f.name;
     var eid = 'e-' + scope + '-' + f.name;
     var lid = 'l-' + scope + '-' + f.name;
-    var cls = 'field' + (f.textarea ? ' field--area' : '') + (f.combo ? ' field--combo' : '') +
+    var cls = 'field' + (f.textarea ? ' field--area' : '') + (f.combo ? ' field--combo' : '') + (f.dial ? ' field--tel' : '') +
               (inline ? ' field--inline' : '') + (inline && f.readonly ? ' field--fixed' : '');
-    var label   = inline && f.inlineLabel ? f.inlineLabel : f.label;
-    var eg      = inline && !f.readonly && !f.textarea ? f.hint : '';
+    var label   = esc(inline && f.inlineLabel ? f.inlineLabel : f.label);
+    /* "(Optional)" after the name, smaller and muted, and it stays muted while
+       the name turns blue in use (Figma 797:2766; user, 24 Dec 2026). */
+    if (inline && f.optional && !f.readonly) label += '<span class="field__optional">(Optional)</span>';
     var chevron = inline ? ICONS_INLINE.chevron : CHEVRON;
     var mic     = inline ? ICONS_INLINE.mic : MIC;
     var note    = inline ? '' : f.note;
@@ -298,8 +322,9 @@
         '</div>';
 
     } else if (f.textarea) {
+      /* The boxed one starts one line tall and grows as it fills (forms.js). */
       control = '<div class="field__wrap">' +
-                  '<textarea' + common + ' placeholder="' + esc(f.hint) + '" rows="4"' +
+                  '<textarea' + common + ' placeholder="' + esc(f.hint) + '" rows="' + (inline ? 1 : 4) + '"' +
                     (f.max ? ' maxlength="' + f.max + '" data-charcount="' + cid + '"' : '') + '></textarea>' +
                   /* Counts down while typing; polite, so a screen reader hears it
                      on a pause rather than after every key. */
@@ -310,7 +335,7 @@
                 '</div>';
 
     } else {
-      control = '<div class="field__wrap">' +
+      control = '<div class="field__wrap">' + (f.dial ? dialPicker(scope) : '') +
                   '<input' + common +
                     ' type="' + f.type + '"' +
                     (f.hint ? ' placeholder="' + esc(f.hint) + '"' : '') +
@@ -322,9 +347,7 @@
     }
 
     return '<div class="' + cls + '">' +
-             '<label class="field__label" for="' + id + '">' + esc(label) +
-               (eg ? '<span class="field__eg" aria-hidden="true">' + esc(eg) + '</span>' : '') +
-             '</label>' +
+             '<label class="field__label" for="' + id + '">' + label + '</label>' +
              control +
              '<p class="field__error" id="' + eid + '" role="alert"></p>' +
              (note ? '<p class="field__note" id="' + nid + '">' +
@@ -334,24 +357,23 @@
            '</div>';
   }
 
-  /* ---- The lean field set (Figma 797:2766 / 811:1269) ---------------------
-     What the stepped form asks for in its last step, and what the one-page
-     test version asks for in full: no email, address or postal code - one
-     "Building Location" line instead, and the message is optional. Both test
-     versions collect exactly the same data, so only the layout differs. */
+  /* ---- The lean field set (Figma 797:2766) --------------------------------
+     What the stepped form asks for in its last step: a name, a number with its
+     country code, and, only if they want to, more about the problem. No email
+     or address; the building location went too on 21 Dec 2026. */
   var F_NAME  = { name: 'fullName', label: 'Full Name', type: 'text',
                   hint: 'Tan Wei Ming', autocomplete: 'name' };
-  var F_PHONE = { name: 'contactNumber', label: 'Contact Number', type: 'tel',
-                  hint: '+65 8123 4567', autocomplete: 'tel' };
-  var F_PLACE = { name: 'location', label: 'Building Location', type: 'text',
-                  hint: 'Bedok', autocomplete: 'street-address' };
-  var F_NOTE  = { name: 'message', label: 'More about your problem', textarea: true, optional: true,
-                  inlineLabel: 'More about your problem (optional)', max: 500,
-                  hint: 'Water drips from the bedroom ceiling after heavy rain. It started last week.' };
+  var F_PHONE = { name: 'contactNumber', label: 'Contact Number', type: 'tel', dial: true,
+                  hint: '8123 4567', autocomplete: 'tel-national', inputmode: 'tel' };
+  /* The example is short enough to stay on the box's one line on laptops from
+     1024px and phones from 360px, so the box starts at its drawn 64px
+     (24 Dec 2026; the longer one ran to two lines at 1280px). */
+  var F_NOTE  = { name: 'message', label: 'About your problem', textarea: true, optional: true, max: 500,
+                  hint: 'Our ceiling leaks when it rains.' };
 
   var LEAN_FIELDS = [
     F_NAME,
-    { row: [F_PHONE, F_PLACE] },
+    F_PHONE,
     { row: [
       { name: 'buildingType', label: 'Building Type', combo: 'building', hint: 'Select Building Type' },
       { name: 'service', label: 'Choose Service', combo: 'service', multi: true, hint: 'Select Service(s) Type' }
@@ -361,7 +383,7 @@
 
   /* Flat {name,label} list, so the email template labels its rows with exactly
      the same wording the visitor saw on screen. */
-  BCE.enquiryFields = ENQUIRY_FIELDS.concat([F_PLACE]).reduce(function (out, entry) {
+  BCE.enquiryFields = ENQUIRY_FIELDS.reduce(function (out, entry) {
     (entry.row || [entry]).forEach(function (f) {
       out.push({ name: f.name, label: f.label });
     });
@@ -405,7 +427,7 @@
            '</div>';
   };
 
-  /* ---- Stepped enquiry form (Figma 802:2879 / 797:2694 / 811:1269) -------
+  /* ---- Stepped enquiry form (Figma 802:2879 / 797:2694 / 797:2766) -------
      Three steps in one <form>: the services, the building type, then the
      visitor's details. The choice cards are real checkboxes / radios (so
      keyboard and screen readers work as for any form), but they carry no
@@ -455,7 +477,7 @@
 
     var details = '<div class="sf__fields">' +
                     field(F_NAME, scope, true) +
-                    '<div class="form-row">' + field(F_PHONE, scope, true) + field(F_PLACE, scope, true) + '</div>' +
+                    field(F_PHONE, scope, true) +
                     field(F_NOTE, scope, true) +
                   '</div>';
     var submit = '<button class="btn btn--blue sf__submit" type="submit">' +
@@ -463,8 +485,12 @@
 
     return '<div class="sf" data-steps>' +
              '<div class="sf__bar" aria-hidden="true"><span class="sf__fill"></span></div>' +
-             '<p class="sf__count"><span class="sr-only">Step </span><span class="sf__now">1</span>' +
-               '<span class="sr-only"> of </span><span aria-hidden="true">/</span>3</p>' +
+             '<div class="sf__head">' +
+               '<p class="sf__count"><span class="sr-only">Step </span><span class="sf__now">1</span>' +
+                 '<span class="sr-only"> of </span><span aria-hidden="true">/</span>3</p>' +
+               /* Form A's line, on every step (user, 23 Dec 2026). */
+               '<p class="sf__promise">Our team will contact you within 60 mins</p>' +
+             '</div>' +
              '<div class="sf__stack">' +
                stepPanel(1, scope, 'Select the services you need',
                          '<div class="sf__opts" role="group" aria-label="Services">' + services + '</div>',

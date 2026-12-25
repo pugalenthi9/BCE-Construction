@@ -70,7 +70,7 @@
   /* Rows grouped the way the office reads them, not the order of the form. */
   var GROUPS = [
     { title: 'Contact',       names: ['fullName', 'contactNumber', 'email'] },
-    { title: 'Site details',  names: ['location', 'address', 'postalCode', 'country', 'buildingType'] },
+    { title: 'Site details',  names: ['address', 'postalCode', 'country', 'buildingType'] },
     { title: 'Request',       names: ['service', 'message'] }
   ];
 

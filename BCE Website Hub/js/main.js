@@ -290,7 +290,7 @@
   }
   document.addEventListener('touchstart', function (e) {
     pressOff();
-    pressed = e.target.closest && e.target.closest('.btn, .sf__back');
+    pressed = e.target.closest && e.target.closest('.btn, .sf__back, .quick__next');
     if (!pressed) return;
     pressTimer = window.setTimeout(function () { pressed.classList.add('is-pressed'); }, 60);
   }, { passive: true });
@@ -2463,7 +2463,7 @@
   /* ---- Contact Us (home): pinned panel, the form scrolls inside -----------
      Figma 750:1234. When the screen is too short for the whole panel, the
      panel holds under the navbar and the right column (the stepped form,
-     which keeps one height across its steps) scrolls
+     as tall as its current step; the ResizeObserver below follows it) scrolls
      up through it 1:1 with the page, so it reads as scrolling the form
      itself. The two details columns on the left (title + lead, then the
      contact lines and QR) move as one and stay where they are. When the form's end

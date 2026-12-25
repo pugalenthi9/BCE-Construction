@@ -526,7 +526,7 @@
   position: relative;
   display: block;
   height: var(--card-h, 436px);
-  border-radius: var(--r-lg);
+  border-radius: var(--r-xs);
   overflow: hidden;
   background: var(--bg-2);
   transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
@@ -696,7 +696,7 @@
   margin: 0;
   padding: var(--sp-6);
   border: 1px solid var(--review-line);
-  border-radius: 16px;
+  border-radius: var(--r-xs);
   background: var(--bg-1);
   color: var(--text-1);
   box-shadow: 0 12px 13.5px rgba(148, 148, 148, .02), 0 49px 24.5px rgba(148, 148, 148, .02),
@@ -1016,12 +1016,10 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 .voice-btn img { width: 16px; height: 16px; }
 
 /* --------------------------------------------------------------------------
-   Inline-label form - contact page (Figma 734:1214)
-   At rest each field shows its name inside, as drawn, with an example beside
-   it. On focus or once filled the name lifts onto the top border (a small
-   white notch), so it stays readable while the visitor types, and the example
-   moves to where the typing starts. The name is a real <label> throughout -
-   nothing depends on the placeholder.
+   Boxed form - the stepped form's last step (boxes from Figma 734:1214)
+   Each name sits above its box, as on Form A (user, 2026-12-23): 14px,
+   12px clear of the box, and the example stays inside as the placeholder.
+   The class names keep "inline" from when the names sat inside the boxes.
    -------------------------------------------------------------------------- */
 .form-card--inline {
   padding: var(--sp-8);
@@ -1038,47 +1036,96 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 .form-card--inline [data-storage-note]:empty { position: absolute; }
 .form-card--inline .form-grid { gap: var(--sp-6); margin-top: var(--sp-4); }
 
+/* Name above the box, as Form A draws it. It turns blue while the box is in
+   use and red on an error (.field rules above). */
 .field--inline .field__label {
-  position: absolute; left: 9px; top: 24px; z-index: 2;
-  /* Name and example on one line. An example with no room beside the name
-     wraps to a second line, which the fixed height hides: it is never cut
-     mid-word, and still shows once the field is clicked. */
-  display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-2);
-  height: 18px; max-width: calc(100% - 18px); overflow: hidden;
-  margin: 0; padding: 0 4px;
-  font-size: var(--fs-sm); line-height: 18px; letter-spacing: .28px;
-  color: var(--text-2);         /* a step darker than the example beside it */
-  background: var(--white);
-  border-radius: 2px;
-  white-space: nowrap;
-  transform: translateY(-50%);
-  transform-origin: left center;
-  pointer-events: none;
-  transition: transform 180ms var(--ease-out), color var(--dur) var(--ease);
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-sm); line-height: 18px; font-weight: 500; letter-spacing: .28px;
+  color: var(--text-2);
 }
-.field__eg { font-size: var(--fs-xs); letter-spacing: 0; color: var(--text-3); }
-.field--inline.field--combo .field__label { max-width: calc(100% - 36px); }   /* clear of the chevron */
-/* Lifted: centred on the top border at 12px. Filled is read from the class
-   forms.js sets, and also from the control itself, so browser autofill
-   (which may not announce an input event) lifts it too. */
-.field--inline:focus-within .field__label,
-.field--inline.is-filled .field__label,
-.field--inline:has(.field__control:not(:placeholder-shown)) .field__label,
-.field--inline:has(.field__control:-webkit-autofill) .field__label {
-  transform: translateY(calc(-50% - 24px)) scale(.857);
-}
-.field--inline:focus-within .field__eg,
-.field--inline.is-filled .field__eg,
-.field--inline:has(.field__control:not(:placeholder-shown)) .field__eg,
-.field--inline:has(.field__control:-webkit-autofill) .field__eg { display: none; }
+/* Its own colour, so it stays muted while the name turns blue or red. */
+.field__optional { margin-left: 4px; font-size: var(--fs-xs); line-height: 1; font-weight: 400; letter-spacing: .24px; color: var(--text-3); }
 /* :where() keeps this at one class, so the shared hover, focus, filled and
    error borders still win over the design's resting grey. */
 .field--inline :where(.field__control, .combo__control) { border-color: #dadfe5; }
 .field--inline .field__control { padding-inline: 12px; }
 .field--inline .combo__control { padding-left: 12px; }
-/* At rest the name is where the placeholder would be. */
-.field--inline:not(.field--area):not(:focus-within) .field__control::placeholder,
-.field--inline:not(:focus-within) .combo__input::placeholder { color: transparent; }
+
+/* ---- Contact number with a country code ---------------------------------
+   Flag, code and chevron 12px in, a 32px rule at 83px, the number 12px after
+   it. The button covers the start of the box, up to the rule, and opens the
+   dropdown panel (dropdown.js). */
+.field--tel { --dial-w: 83px; }
+.field--tel .field__wrap::after {
+  content: ""; position: absolute; z-index: 1; left: var(--dial-w); top: 8px;
+  width: 1px; height: 32px;
+  background: var(--stroke-field);
+  pointer-events: none;
+}
+.field--tel .field__control { padding-left: calc(var(--dial-w) + 12px); }
+.dial {
+  position: absolute; z-index: 2; left: 0; top: 0;
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  width: var(--dial-w); height: 48px;
+  margin: 0; padding: 0 0 0 12px;
+  background: none; border: 0; border-radius: var(--r-sm) 0 0 var(--r-sm);
+  font: inherit; font-size: var(--fs-sm); line-height: 18px; letter-spacing: .28px;
+  color: var(--text-1);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dial:focus { outline: 0; }           /* the whole box shows focus, below */
+/* A hairline round the edge, so flags that are white at the bottom (Singapore,
+   Indonesia) still read as a full circle on the white box. */
+.dial__flag {
+  display: block; flex: none; width: 16px; height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(28, 28, 30, .14);
+}
+.dial__chev { width: 20px; height: 20px; margin-left: -2px; transform: rotate(180deg); transition: transform var(--dur) var(--ease); }
+.field__wrap.is-open .dial__chev { transform: none; }
+
+/* The search field stays put on top; the countries scroll under it. */
+.dial__panel { display: flex; flex-direction: column; gap: var(--sp-2); max-height: none; overflow: hidden; }
+.dial__search { position: relative; flex: none; }
+.dial__search-icon { position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; margin-top: -8px; pointer-events: none; }
+.dial__q {
+  display: block; width: 100%; height: 40px;
+  margin: 0; padding: 0 12px 0 36px;
+  background: var(--bg-field);
+  border: 1px solid #dadfe5; border-radius: var(--r-sm);
+  font: inherit; font-size: var(--fs-sm); line-height: 18px;
+  color: var(--text-1);
+  transition: border-color var(--dur) var(--ease);
+}
+.dial__q::placeholder { color: var(--text-3); font-size: var(--fs-xs); opacity: 1; }
+.dial__q:hover { border-color: var(--text-3); }
+.dial__q:focus { outline: 0; border-color: var(--brand-2); }
+/* 4.5 rows: the fifth country is cut through its name, so the list plainly scrolls. */
+.dial__list { flex: 0 1 auto; max-height: 230px; overflow-y: auto; overscroll-behavior: contain; }
+/* One row fewer on a short laptop screen, or the home page's Contact panel
+   would cut the list off at its bottom edge. */
+@media (max-height: 740px) { .dial__list { max-height: 179px; } }
+.dial__empty { margin: 0; }
+.dial__panel .dial__flag { width: 18px; height: 18px; }
+.dial__option-code { margin-left: -4px; font-weight: 400; color: var(--text-3); }
+.dial__panel .combo__option.is-selected .dial__option-code { color: inherit; }
+.dial__panel .combo__option:not(.is-selected) .combo__check { visibility: hidden; }
+
+/* The code area is part of the box: pointing at it or tabbing to it lights the
+   whole box. :where() keeps hover below a focus, answered or error stroke. */
+:where(.field--tel .dial:hover) ~ .field__control { border-color: var(--text-3); }
+.field--tel .dial:focus-visible ~ .field__control,
+.field--tel .is-open .field__control {
+  border: 1px solid var(--brand-2);
+  box-shadow: 0 0 0 3px rgba(0, 79, 191, .12);
+}
+.field--tel.has-error .dial:focus-visible ~ .field__control,
+.field--tel.has-error .is-open .field__control {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(217, 48, 37, .12);
+}
 
 /* The design's 20px chevron points up; it turns down at rest, up when open. */
 .field--inline .combo .field__chevron {
@@ -1088,28 +1135,23 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 }
 .field--inline .combo.is-open .field__chevron { transform: none; }
 
-/* Country is fixed: its name stays inside, with the value beside it. */
+/* Country is fixed: never asked, so it stays quiet. */
 .field--fixed { opacity: .75; }
-.field--fixed.field--inline .field__label,
-.field--fixed.field--inline.is-filled .field__label,
-.field--fixed.field--inline:focus-within .field__label,
-.field--fixed.field--inline:has(.field__control:not(:placeholder-shown)) .field__label {
-  transform: translateY(-50%);
-  color: var(--text-3);
-}
+.field--fixed.field--inline .field__label { color: var(--text-3); }
 .field--fixed .field__control[readonly] {
-  padding-left: 81px;
   border: 1px solid #dadfe5;     /* not the blue "answered" stroke - it was never asked */
   font-weight: 500; color: var(--text-1);
 }
 
-/* Message: the box is drawn on the wrapper, and the textarea sits inside it
-   above a strip kept for Voice Input. Long text scrolls in its own three
-   lines, so it never runs under the button or into the name on the border.
-   At rest the example starts on the line under the name. */
-.field--inline.field--area:not(:focus-within):not(.is-filled) textarea.field__control:placeholder-shown { padding-top: 24px; }
+/* Message (Figma 797:2766): a 64px box, one line of text in its middle and
+   Voice Input 12px in from the right. The box is drawn on the wrapper; the
+   textarea grows a line at a time as it fills, up to six lines, then scrolls
+   (forms.js). It stops short of Voice Input, by 12px plus what the wider
+   "Stop listening" needs, so text never runs under the button. Phones lay
+   it out with the button under the text (responsive.css). */
 .field--inline.field--area .field__wrap {
-  padding: 14px 0 54px;
+  --area-top: 19px; --area-bottom: 19px;
+  padding: var(--area-top) 0 var(--area-bottom);
   cursor: text;
   background: var(--bg-field);
   border: 1px solid #dadfe5;
@@ -1128,13 +1170,15 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 .field--inline.field--area textarea.field__control,
 .field--inline.field--area textarea.field__control:focus {
   display: block;
-  height: 72px; padding: 0 12px;
+  width: calc(100% - var(--area-aside, 132px));
+  height: 24px; padding: 0 12px;
   line-height: 24px;
   border: 0; background: none; box-shadow: none;
   resize: none;
+  overflow-y: auto;
 }
 .field--inline .voice-btn {
-  right: 14px; bottom: 14px;
+  right: 11px; bottom: 15px;           /* 12px and 16px from the box's outer edge */
   padding: 0 var(--sp-2);
   border-radius: 12px;
   background: #e1f5fa;
@@ -1761,10 +1805,11 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 
 /* --------------------------------------------------------------------------
    Stepped enquiry form - contact page and home (Figma 802:2879 · 797:2694
-   · 811:1269). 32px inside the card; the orange bar on the card's top edge
+   · 797:2766). 32px inside the card; the orange bar on the card's top edge
    grows a third per step; "n/3"; the question; the answers; Back / Next.
-   All three steps share one grid cell, so the card keeps the height of the
-   tallest and nothing below it moves between steps.
+   The card is as tall as the step on show, so Next sits 32px under the last
+   answer (user, 23 Dec 2026), and it eases to the next step's height
+   (forms.js).
    -------------------------------------------------------------------------- */
 .form-card--steps {
   position: relative;
@@ -1779,14 +1824,27 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
 .sf__bar { position: absolute; top: -33px; left: 0; right: 0; height: 4px; }
 .sf__fill {
   display: block; height: 100%;
-  background: var(--steps-orange);
+  background: var(--orange-line);
   transform: scaleX(var(--sf-progress, .3333)); transform-origin: left;
   transition: transform 650ms var(--ease-out);
 }
-.sf__count { font-size: var(--fs-sm); line-height: 26px; color: var(--text-2); }
+/* The step count, then the reply promise 16px to its right, as Form A's note. */
+.sf__head { display: flex; align-items: baseline; gap: var(--sp-4); }
+.sf__count { flex: none; font-size: var(--fs-sm); line-height: 26px; color: var(--text-2); }
 .sf__now { color: var(--steps-orange); }
+.sf__promise {
+  min-width: 0; margin: 0;
+  font-size: var(--fs-sm); line-height: 18px; letter-spacing: .28px;
+  color: var(--md-orange);
+}
 
-.sf__stack { display: grid; }
+/* All steps share one grid cell. The ones not on show are lifted out of the
+   flow, so only the current step sets the height. While the height eases
+   from one step to the next (forms.js), the cell clips top to bottom only,
+   so the sideways slide is not cut. */
+.sf__stack { position: relative; display: grid; }
+.sf__step.is-before, .sf__step.is-after { position: absolute; top: 0; left: 0; right: 0; }
+.sf__stack.is-resizing { overflow-y: clip; transition: height 420ms var(--ease-out); }
 .sf__step {
   grid-area: 1 / 1;
   display: flex; flex-direction: column;
@@ -1847,7 +1905,7 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   opacity: 0; transform: scale(.6);
   transition: opacity 160ms var(--ease-out), transform 220ms var(--ease-out);
 }
-.opt:has(.opt__input:checked) { border-color: var(--steps-orange); background: #fff8f5; }
+.opt:has(.opt__input:checked) { border-color: var(--orange-line); background: #fff8f5; }
 .opt:has(.opt__input:checked) .opt__label { font-weight: 600; }
 .opt:has(.opt__input:checked) .opt__on { opacity: 1; transform: none; }
 .opt:has(.opt__input:focus-visible) { outline: 2px solid var(--brand-2); outline-offset: 2px; }
@@ -1878,25 +1936,21 @@ textarea.field__control { height: 132px; padding: var(--sp-3) var(--sp-4); resiz
   .sf__back:hover { color: var(--text-1); font-weight: 600; }
 }
 .sf__back:focus-visible { outline: 2px solid var(--brand-2); outline-offset: 4px; border-radius: 4px; }
-.sf__submit { flex: 0 1 486px; }
+/* 48px, 16px sides and 8px to the icon, as Figma 797:2766 draws it. */
+.sf__submit { flex: 0 1 486px; height: 48px; gap: var(--sp-2); padding: 0 15px; }
 
 /* ---- Step 3 fields ---- */
-.sf__fields { display: grid; gap: var(--sp-6); margin-top: var(--sp-6); }
+.sf__fields { display: grid; gap: var(--sp-4); margin-top: var(--sp-6); }   /* 16px from a box to the next name, as on Form A */
 
-/* The counter sits at the top right, as drawn, and lifts onto the border
-   with the name once the box is in use, so typing never runs under it. */
+/* The counter sits on the name's line, at the right (as on Form A). 1px
+   lower than the name's line box, so the smaller type shares its baseline. */
 .field__count {
-  position: absolute; top: 15px; right: 14px; z-index: 2;
-  padding: 0 4px;
-  border-radius: 2px;
-  background: var(--white);
-  font-size: var(--fs-xs); line-height: 16px; letter-spacing: .24px;
+  position: absolute; right: 0; bottom: calc(100% + 12px); z-index: 2;
+  font-size: var(--fs-xs); line-height: 18px; letter-spacing: .24px;
   color: var(--text-3);
   pointer-events: none;
-  transition: transform 180ms var(--ease-out), color var(--dur) var(--ease);
+  transition: color var(--dur) var(--ease);
 }
-.field--inline:focus-within .field__count,
-.field--inline.is-filled .field__count { transform: translateY(-24px); }
 .field__count.is-low { color: #c8400c; }
 
 .sf__status:empty { display: none; }

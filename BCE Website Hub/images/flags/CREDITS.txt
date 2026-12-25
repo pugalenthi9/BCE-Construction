@@ -1,0 +1,7 @@
+Country flags in this folder
+
+From the EmojiOne (v2) emoji set by EmojiOne / JoyPixels, taken through
+Iconify (https://icon-sets.iconify.design/emojione/) and the BCE Figma file.
+Licence: Creative Commons Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+The drawings are unchanged.
