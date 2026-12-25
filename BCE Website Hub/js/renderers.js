@@ -248,7 +248,7 @@
       inlineLabel: 'More about your problem',
       hint: 'Ceiling leak in the master bathroom after heavy rain.',
       /* What happens after Submit, said where the visitor is about to commit. */
-      note: 'Our team will reply within 24 hours and arrange a site visit before we quote.' }
+      note: 'Our team will reply within 1 hour and arrange a site visit before we quote.' }
   ];
 
   /* Country code, at the start of the phone box. A native <select> cannot show
@@ -489,7 +489,7 @@
                '<p class="sf__count"><span class="sr-only">Step </span><span class="sf__now">1</span>' +
                  '<span class="sr-only"> of </span><span aria-hidden="true">/</span>3</p>' +
                /* Form A's line, on every step (user, 23 Dec 2026). */
-               '<p class="sf__promise">Our team will contact you within 60 mins</p>' +
+               '<p class="sf__promise">Our team will contact you within 1 hour</p>' +
              '</div>' +
              '<div class="sf__stack">' +
                stepPanel(1, scope, 'Select the services you need',

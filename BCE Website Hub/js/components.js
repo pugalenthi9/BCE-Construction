@@ -420,7 +420,7 @@
             '<p class="sc__sub">We have received your request.</p>' +
           '</div>' +
 
-          '<p class="sc__body">Our team will contact you within 24 hours.</p>' +
+          '<p class="sc__body">Our team will contact you within 1 hour.</p>' +
 
           /* Filled in by forms.js (showReference). Clicking it copies it. */
           '<div class="sc__ref">' +

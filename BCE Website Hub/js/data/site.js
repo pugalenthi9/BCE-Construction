@@ -494,7 +494,7 @@ BCE.faqs = [
     a: 'You can reach us through our contact form, phone number, or email for service ' +
        'enquiries and assistance.' },
   { q: 'How soon can I expect to hear back from your team after submitting an enquiry?',
-    a: 'Our team will review your enquiry and get back to you within 24 hours. ' +
+    a: 'Our team will review your enquiry and get back to you within 1 hour. ' +
        'We\u2019ll discuss your requirements and guide you through the next steps.' },
   { q: 'Do you provide free quotations?',
     a: 'Yes, we will provide you with a free quotation before starting the work. ' +
