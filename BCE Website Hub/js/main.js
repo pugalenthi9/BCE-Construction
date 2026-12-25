@@ -2066,7 +2066,7 @@
      because each trade is its own page.
 
      Structured data - the business written out as facts (name, address,
-     phone, hours, area served) for Google's business panel and Maps, and a
+     phone, area served) for Google's business panel and Maps, and a
      breadcrumb trail ("Home > Aircon") on the pages below the home page.
      All of it comes from site.js, so it cannot drift from what the page says.
 
@@ -2114,9 +2114,6 @@
       identifier: { '@type': 'PropertyValue', propertyID: 'UEN', value: C.uen }
     };
     if (C.geo) business.geo = { '@type': 'GeoCoordinates', latitude: C.geo.lat, longitude: C.geo.lng };
-    if (C.open) business.openingHoursSpecification = [{
-      '@type': 'OpeningHoursSpecification', dayOfWeek: C.open.days, opens: C.open.from, closes: C.open.to
-    }];
     business.hasOfferCatalog = {
       '@type': 'OfferCatalog',
       name: 'Building services',

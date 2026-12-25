@@ -22,19 +22,16 @@ BCE.company = {
   regNo:     'UEN NO: 202413369H',   /* shown in the footer only, under the company name */
   uen:       '202413369H',
   tagline:   'Quality - Innovation - Teamwork - Passion',
-  /* Shown on the contact page's location card (Figma 637:1556). Taken from
-     the design - confirm with the office before launch. */
-  hours:     'MON - SAT 9:00 AM - 7:00 PM',
   /* The live map on the contact page (initGoogleMap): the place it searches
      and the office's position, so it can frame the pin beside the card. */
   mapsQuery: 'Suntec Tower One, 7 Temasek Boulevard, Singapore 038987',
   geo:       { lat: 1.29532, lng: 103.85855 },
   /* The same details in the parts search engines read (initSeo writes them
-     into the page as structured data). Keep them matching `address` and
-     `hours` above, and the Google Business Profile, word for word. */
+     into the page as structured data). Keep them matching `address` above
+     and the Google Business Profile, word for word. No opening hours: the
+     MD asked for no office times anywhere on the site (Dec 2026). */
   street:    '7 Temasek Boulevard, #12-07 Suntec Tower One',
   postal:    '038987',
-  open:      { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], from: '09:00', to: '19:00' },
   /* Footer blurb - kept short; no year count by owner request. */
   blurb:     'Proven experience delivering residential, commercial and industrial ' +
              'projects across Singapore.'
