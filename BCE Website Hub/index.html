@@ -65,19 +65,19 @@
        (initHeroZoom). -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__scene">
-      <!-- Desktop scroll only: fades in over the buildings, under the card (initHeroScene). -->
+      <!-- Desktop and phone scroll: fades in over the buildings, under the card (initHeroScene). -->
       <div class="hero__veil" aria-hidden="true"></div>
       <div class="hero__canvas">
-        <div class="hero__sky" aria-hidden="true">
+        <div class="hero__skybox"><div class="hero__sky" aria-hidden="true">
           <img class="hero__city hero__city--left"  src="images/hero/city-left.webp"  alt="" width="316" height="408">
           <img class="hero__city hero__city--right" src="images/hero/city-right.webp" alt="" width="190" height="448">
-          <!-- The loading screen's skyline, cut out and shortened: on desktop it
-               rises from the hero's foot with the scroll, in front of the
-               drawings above (initHeroScene). Hidden, so not fetched, elsewhere. -->
+          <!-- The loading screen's skyline, cut out and shortened: on desktop and
+               phones it rises from the hero's foot with the scroll, in front of
+               the drawings above (initHeroScene). Hidden, so not fetched, on tablets. -->
           <img class="hero__near hero__near--a" src="images/hero/near-a.webp" alt="" width="1200" height="972" loading="lazy" decoding="async">
           <img class="hero__near hero__near--b" src="images/hero/near-b.webp" alt="" width="485" height="859" loading="lazy" decoding="async">
           <img class="hero__near hero__near--c" src="images/hero/near-c.webp" alt="" width="830" height="1015" loading="lazy" decoding="async">
-        </div>
+        </div></div>
         <div class="container hero__inner">
           <!-- Each word sits in a mask (.hw) and rises into it: once as the page
                opens, then with the scroll (initHeroTitle). -->
@@ -177,7 +177,7 @@
     <div class="container">
       <div class="section-head section-head--center" data-reveal>
         <span class="eyebrow">Our Services</span>
-        <h2 class="section-title"><span class="title-lead">The services that</span> we&rsquo;ve prepared for you</h2>
+        <h2 class="section-title"><span class="title-lead">The services that<span class="phone-only"> we&rsquo;ve</span></span><span class="phone-hide"> we&rsquo;ve</span> prepared for you</h2>
       </div>
       <div class="services-bento" data-render="service-cards"></div>
     </div>
@@ -302,7 +302,7 @@
         <!-- Figma 495:1320 - the MD's card, as on the service pages. -->
         <div class="faq-cta faq-cta--md" data-reveal>
           <p class="faq-cta__kicker">Still Need Assistance?</p>
-          <h3 class="faq-cta__title">Hi, I&rsquo;m Bala, MD of Bala Construction &amp; Engineering.</h3>
+          <h3 class="faq-cta__title">Hi, I&rsquo;m Balamurugan, <span class="faq-cta__role">MD of Bala Construction &amp; Engineering.</span></h3>
           <p class="faq-cta__text">
             Can&rsquo;t find the answer you&rsquo;re looking for? Share your requirements with us, and our team will be happy to help.
           </p>

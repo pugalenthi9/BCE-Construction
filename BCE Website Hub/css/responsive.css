@@ -612,3 +612,498 @@
 
 @keyframes sf-rise { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .sf__step.is-current { animation: none; } }
+
+/* ==========================================================================
+   Phones and tablets: the stronger type scale, and phones a screen at a time
+   (Figma Hi-Fi phone frames, December 2026)
+
+                              tablet 768-1023   phone <=767
+   Home name, page titles            66              52   (phone titles in normal case: capitals can't fit 52)
+   Section headings                  48              48
+   Service card titles               36              36
+   Big figures (100+)                52              52
+   Step and building type titles      -              32
+   Intro / body / captions        16 / 14 / 12    16 / 14 / 12
+
+   A heading still too wide for its column eases down 1px at a time, and
+   --top-chrome (the contact bar and navbar, for --first) is measured, by
+   initFitHeadings in main.js.
+   ========================================================================== */
+
+/* ======================= Fonts: tablet + phone ======================= */
+@media (max-width: 1023px) {
+  :root {
+    --fs-headline: 66px;                 /* home name, page titles */
+    --fs-title: 48px;                    /* section headings, as on desktop */
+    --fs-lead: 16px;  --lh-lead: 24px;   /* intro text */
+  }
+
+  :is(.section-title, .steps__title, .cta-banner__title, .reviews__title,
+                  .visit__title, .subsvc__title, .why__title, .work__title,
+                  .other-svc__title, .about-intro__title, .faq__title, .reach__title) {
+    font-size: var(--fs-title); line-height: 1.15; text-wrap: balance;
+  }
+
+  :is(.about-hero__title, .connect__title, .service-hero__title) {
+    font-size: var(--fs-headline); line-height: 1.08; text-wrap: balance;
+  }
+
+  /* Home name: too wide for one line here, so it takes the phone's centred stack. */
+  .hero__brand { --run-y: 14px; font-size: var(--fs-headline); padding: var(--sp-2) 0 0; }
+  .hero__bizsafe { left: 50%; margin-left: -29.5px; }
+  .hero__title { display: block; line-height: 1.08; letter-spacing: .005em; white-space: normal; text-align: center; text-wrap: balance; }
+  .hero__suffix { display: block; margin: var(--sp-2) 0 0; font-size: var(--fs-sm); line-height: 20px; }
+
+  .service-card__title { font-size: 36px; line-height: 1.15; }
+
+  :is(.hero__lead, .service-hero__lead) { font-size: var(--fs-body); line-height: 26px; }
+  :is(.steps__desc, .trusted__name) { font-size: var(--fs-sm); }
+  :is(.facts__label, .facts--dark .facts__label, .ba__chip, .subsvc__num) { font-size: var(--fs-xs); }
+}
+
+/* ======================= Fonts: phone ======================= */
+@media (max-width: 767px) {
+  :root {
+    --fs-headline: 52px;
+    --fs-hero: 44px;       /* big figures */
+  }
+
+  /* Page titles: 52 in normal case. A word that still can't fit (Waterproofing)
+     is eased by the fit script, only on that page. */
+  :is(.about-hero__title, .connect__title, .service-hero__title) {
+    font-size: var(--fs-headline); text-transform: none; letter-spacing: 0; text-indent: 0;
+  }
+
+  /* Every button at least 44px with a 16px label, as the form's Next; round
+     arrow buttons 40px. The hero's 56px buttons stay as they are. */
+  .btn--sm { height: 44px; font-size: var(--fs-body); }
+  .faq-cta__ask { font-size: var(--fs-body); }
+  .mapview__open { height: 44px; }
+  :is(.service-card__badge, .subsvc__go) { width: 40px; height: 40px; }
+}
+
+/* ======================= Phone: home hero (Figma 1078:1657) =======================
+   Measured from the top of the hero, under the header:
+     16  bizSAFE STAR, 81 x 51, 24 from the left
+     67  the name, 52 bold on 64px lines, three lines, no "Pte Ltd"
+         guide lines 6 outside it, the top one 4 into the first line,
+         the bottom one 16.7 under the last; the uprights run 14 / 8.3 past
+     +28 the quote, 18 on 28px lines, 342 wide
+     +32 Get in Touch, +27 Book Your Service Now (56 tall)
+   The drawings stand at the foot of the first screen: the left one shows
+   215 x 242, the right one 201 x 214. The photo and the card wait just
+   below it and rise as the page scrolls, as on desktop (initHeroScene). */
+@media (max-width: 767px) {
+  .hero__canvas { padding-block: 16px 0; }
+  .hero__inner {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  }
+  .hero__inner::before { content: ""; grid-area: 1 / 1 / 5 / 2; min-height: calc(var(--first) - 16px); }
+  .hero__head    { grid-area: 1 / 1; padding-top: 51px; }
+  .hero__lead    { grid-area: 2 / 1; }
+  .hero__actions { grid-area: 3 / 1; }
+  .hero__stage   { grid-area: 5 / 1; }
+
+  .hero__brand {
+    --guide-y: 16.7px; --run-y: 14px;
+    font-size: min(52px, calc((100vw - 2 * var(--page-margin)) / 6.85));
+    padding: 0;
+  }
+  .hero__title { line-height: 1.231; letter-spacing: -.59px; }
+  .hero__suffix { display: none; }
+  .hero__guide { inset: 4px -6px -16.7px; }
+  :is(.hero__rule--t, .hero__rule--b) { left: 0; right: 0; }
+  :is(.hero__rule--l, .hero__rule--r) { top: -14px; bottom: -8.3px; }
+  .hero__bizsafe { left: 8px; bottom: 100%; width: 81px; margin-left: 0; }
+
+  .hero__lead {
+    max-width: 342px; margin: 28px auto 0;
+    font-size: 18px; line-height: 28px; letter-spacing: .62px;
+  }
+  .hero__actions { margin-top: 32px; gap: 27px; }
+
+  /* The drawings keep the frame's distance below the quote's top - the
+     left one 77px under it, the right one 105px (Figma y 602 / 630, quote
+     y 525) - whatever the screen's height, instead of standing on the
+     screen's foot (on a phone with its browser bars showing, that put them
+     over the quote). main.js reads --city-at; a drawing still drops lower if
+     its ground line would otherwise show. */
+  .hero__city--left  { --city-at: 77px;  --city-top: calc(100% - 242px); --city-rise: 242px; left: 0; right: auto; width: 215px; }
+  .hero__city--right { --city-at: 105px; --city-top: calc(100% - 214px); --city-rise: 214px; left: auto; right: 0; width: 201px; }
+  /* They grow from their ground lines, at these widths. */
+  .hero.is-pinned .hero__city--left  { transform-origin: 50% calc(379px * 215 / 316); }
+  .hero.is-pinned .hero__city--right { transform-origin: 50% calc(416px * 201 / 190); }
+
+  /* The name, the quote and the buttons stand in front of the drawings, as
+     the frame layers them, so the buildings' white bodies never cover a word.
+     They still fade out as the card comes up over them. */
+  .hero.is-pinned :is(.hero__head, .hero__lead, .hero__actions) { position: relative; z-index: 2; }
+
+  /* The stage: the service photo over the step-1 card, the two rising as one,
+     to 16px under the header (main.js). It runs from there to just above the
+     WhatsApp button on the screen as the phone first shows it (bars showing),
+     so the card's Next is never under the button, and the photo takes
+     whatever the card leaves, so no empty band sits over it. */
+  .hero__stage { flex-direction: column; align-items: stretch; gap: 16px; margin-top: 0; padding-bottom: 24px; }
+  .hero__photo { display: block; width: auto; height: clamp(160px, calc(var(--scr) - 480px), 240px); }
+  .hero.is-pinned .hero__stage { height: calc(var(--scr-s) - 16px - var(--float)); padding-bottom: 0; }
+  .hero.is-pinned .hero__photo { flex: 1 1 auto; height: auto; min-height: 160px; }
+  .hero.is-pinned .hero__stage > .quick { flex: none; }
+}
+
+/* ======================= Phone layout =======================
+   A photo or a card takes the screen; text keeps its own height.
+   - Stacked cards (services, building types, other services, recent work,
+     the map, contact details, the form) are each 548 tall (--card), or the
+     screen under the header on a phone too short for that, and the scroll
+     stops each 12px under the header.
+   - A section heading shares the first screen with the photo or card under
+     it, which grows to fill what is left.
+   - Text-only blocks (the figures, the steps, why us, the questions,
+     reviews, the MD's words) keep their natural height and the site's
+     spacing.
+   - Photos and cards run under the floating buttons and the browser's
+     bottom bar; their own text and buttons stay above both (--clear). */
+@media (max-width: 767px) {
+  :root {
+    --scr:   calc(100vh - var(--nav-h));                /* the full screen under the header */
+    --first: calc(100vh - var(--top-chrome, 138px));    /* the first screen, under contact bar + header */
+    --scr-x: 0px;                                       /* what the browser bars cover when showing */
+    --scr-s: calc(100vh - var(--nav-h));                /* the screen under the header with the browser bars showing */
+    --edge:  12px;                                      /* a card's distance from the header */
+    --float: 84px;                                      /* the WhatsApp button's corner: 24 + 48 + 12 */
+    /* A stacked card is 548 tall (Figma 1078:1657), as the frame draws
+       the service cards and the before-and-after photo. On a phone too short
+       for that it still fits the screen as the phone first shows it (bars
+       showing), 12px under the header, so photo, words and buttons are on
+       screen at once. */
+    --card:  clamp(380px, calc(var(--scr-s) - var(--edge)), 548px);
+    --stack: 32px;                                      /* between stacked cards, as the frame */
+    --clear: calc(var(--scr-x) + 72px);                 /* a full-screen panel's foot that the bar or the floats may cover */
+    scroll-snap-type: y proximity;
+    scroll-padding-top: var(--nav-h);
+  }
+  @supports (height: 100lvh) {
+    :root {
+      --scr:   calc(100lvh - var(--nav-h));
+      --first: calc(100lvh - var(--top-chrome, 138px));
+      --scr-x: calc(100lvh - 100svh);
+      --scr-s: calc(100svh - var(--nav-h));
+    }
+  }
+
+  /* -- 48px of the page between one section and the next, on every page
+     (Figma 1078:1657). Each section keeps its own padding inside. -- */
+  main > section + section,
+  .site-footer { margin-top: 48px; }
+
+  /* -- Stacked cards stop 12px under the header -- */
+  :is(.service-card, .type-card, .other-buildings, .work__item, .mapview, .direct, .connect .form-card) {
+    scroll-snap-align: start; scroll-margin-top: var(--edge);
+  }
+
+  /* -- A stack: the section heading as text, then the cards, each the same
+     height (--card). The first card does not share the
+     heading's screen - at 48px the heading runs to four or five lines, which
+     left the first card (Aircon) too short for its title and buttons. -- */
+  /* The heading 48 above the first card, 32 between cards, 24 under the last. */
+  :is([id="services"], .other-svc, .section--dark) { padding-block: 0 24px; }
+  :is([id="services"], .other-svc, .section--dark) > .container { padding-top: 24px; }
+  :is([id="services"], .other-svc, .section--dark) .section-head { margin: 0; }
+  :is(.services-bento, .other-svc .grid-3, .type-grid) {
+    display: flex; flex-direction: column; align-items: stretch; gap: var(--stack); margin-top: 48px;
+  }
+  .services-bento__col { display: contents; }
+
+  /* -- An opener (How it works): the heading, then the photo filling the
+     screen. The container is a grid; ::before holds the screen's height
+     across the heading's row and the photo's, so the photo takes what is left. -- */
+  .steps > .container {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-top: 24px; scroll-snap-align: start;
+  }
+  .steps > .container::before {
+    content: ""; grid-area: 1 / 1 / 3 / 2; min-height: calc(var(--scr) - 24px - var(--edge));
+  }
+
+  /* Service cards: photo full bleed; the title and buttons 32px off the
+     card's foot, as on desktop. */
+  :is([id="services"], .other-svc) .service-card { height: var(--card); margin: 0; }
+  .service-card__body { padding: 24px 24px 32px; }
+
+  /* ---------- How it works: the heading and the photo, then the steps ---------- */
+  .steps { padding-block: 0 48px; }
+  .steps__head { grid-area: 1 / 1; margin: 0; }
+  .steps__body { display: contents; }
+  .steps__photo { grid-area: 2 / 1; height: auto; min-height: 200px; margin: 24px 0 0; }
+  .steps__photo img { height: 100%; }
+  .steps__track { grid-area: 3 / 1; margin-top: calc(var(--edge) + 48px); }
+
+  /* ---------- Before & After: the heading and the slider ---------- */
+  /* The photo is a stacked card's height (548, Figma 1078:1657) instead of
+     what the screen left under the heading, and it is the stopping point. */
+  .ba { padding-block: 0; }
+  .ba > .container { padding-block: 24px; }
+  .ba .ba__slider {
+    height: var(--card); margin-top: 24px;
+    scroll-snap-align: start; scroll-margin-top: var(--edge);
+  }
+  .ba .ba__zoom { position: absolute; inset: 0; height: auto; }
+
+  /* ---------- Building types: the photo, then the type, its line and the link ----------
+     (Figma 1134:7323): the photo 356 tall, 24 to the title (32 medium),
+     8 to the line (14 on 24), 16 to the link (48 tall with 8 above its
+     words) - 564 in all, every card the same. The photo takes what the words
+     leave, so a title on two lines (High-Rise & Mixed-Use) costs the photo,
+     not the screen; a phone too short for 564 eases the photo too. */
+  .type-card { height: min(564px, calc(var(--scr-s) - var(--edge))); margin: 0; }
+  .type-card__media {
+    position: relative; flex: 1 1 auto; aspect-ratio: auto; height: auto; min-height: 200px;
+  }
+  .type-card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .type-card__body { margin: 24px 0 0; }
+  .type-card__title { font-size: 32px; line-height: normal; letter-spacing: .5px; text-wrap: balance; }
+  .type-card__desc { margin-top: 8px; line-height: 24px; }
+  .type-card__link { align-items: center; min-height: 48px; margin-top: 16px; padding-top: 8px; }
+  /* Other Buildings & Spaces (1134:7452): 516 tall, 32 / 24 / 72 inside, 32
+     from the icon to the words and 32 from the words to the button. */
+  .other-buildings {
+    margin-top: var(--stack); min-height: 516px;
+    justify-content: flex-start; gap: 32px; padding: 32px 24px 72px;
+  }
+  .other-buildings__cta { margin-top: 32px; }
+
+  /* ---------- The orange banner: the card fills the screen, its copy centred ---------- */
+  .cta-banner { padding-block: 0; }
+  .cta-banner > .container {
+    min-height: var(--scr); padding-block: var(--edge);
+    display: flex; flex-direction: column; scroll-snap-align: start;
+  }
+  .cta-banner__inner {
+    flex: 1 1 auto; height: auto; padding: 32px 24px var(--clear);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .cta-banner__title { margin-top: 16px; }
+  .cta-banner__actions { margin-top: 40px; }
+
+  /* ---------- Reviews: the strip moves on its own; its cards are not stopping points ---------- */
+  .reviews.is-marquee .reviews__item { scroll-snap-align: none; }
+
+  /* ---------- FAQ: the pinned skyline as on the live site; the MD's card ----------
+     (Figma 1134:7518): its own height (at least 300), 32 / 24 / 72
+     inside. The kicker 14, then 16 to the greeting at 24 semibold, a line
+     break after the name, 16 to the line (14 on 20), 32 to the button. */
+  .faq-cta { min-height: 300px; justify-content: flex-start; padding: 32px 24px 72px; }
+  .faq-cta--md .faq-cta__title {
+    max-width: 310px; margin-top: 16px;
+    font-size: 24px; line-height: normal; font-weight: 600; letter-spacing: -.25px;
+  }
+  .faq-cta__role { display: block; }
+  .faq-cta__text { margin-top: 16px; font-size: var(--fs-sm); line-height: 20px; }
+  .faq-cta .btn { margin-top: 32px; }
+
+  /* ---------- Service page ---------- */
+  /* The hero fills the first screen, its words centred above the floats. */
+  .service-hero { min-height: var(--first); align-items: stretch; grid-template-columns: minmax(0, 1fr); }
+  .service-hero__inner {
+    display: flex; flex-direction: column; justify-content: center; min-width: 0;
+    padding-block: 40px calc(var(--clear) + 12px);
+  }
+  .service-hero__title { margin-top: 0; }
+  .service-hero__lead { margin-top: 24px; }
+  .service-hero__actions { margin-top: 32px; }
+
+  /* Recent work: the heading as text, then each job a screen - the caption
+     on top, the photo filling below with the review card on it. */
+  .work { padding-bottom: var(--edge); }
+  .works { row-gap: var(--stack); margin-top: 32px; }
+  .work__item { display: flex; flex-direction: column; min-height: var(--card); }
+  .work__foot { order: -1; margin: 0 0 16px; }
+  .work__stage {
+    flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr); min-height: 440px;
+  }
+  .work__media { grid-area: 1 / 1; align-self: stretch; position: relative; height: auto; min-height: 0; }
+  .work__media .ba__zoom { position: absolute; inset: 0; height: auto; }
+  .work__card-slot { grid-area: 1 / 1; align-self: end; width: auto; margin: 0 16px var(--clear); }
+
+  /* ---------- About page ---------- */
+  /* The first screen: the heading, then the two photos side by side filling it. */
+  /* (Figma 1138:8390): the hero takes its own height - the title, 32 to
+     the button, 48 to the two photos (173 x 267 at 390, 12 apart), 24 under
+     them - instead of squeezing the photos into the first screen. */
+  .about-hero { padding-block: 0; }
+  .about-hero > .container { display: flex; flex-direction: column; padding-block: 24px; }
+  .about-hero__cta { margin-top: 32px; }
+  .about-hero__photos {
+    flex: none; grid-template-columns: 1fr 1fr; grid-template-rows: auto;
+    gap: 12px; height: auto; min-height: 0; margin-top: 48px;
+  }
+  .about-hero__photo { position: relative; height: auto; min-height: 0; aspect-ratio: 173 / 267; }
+  .about-hero__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+  /* Words from our MD: the quote 24 on 44 lines, the figures 72 under the
+     name, 32 from each line to its label, 36 between the rows, the figures
+     52 (as on the home page), the bizSAFE frame level with the 10+. */
+  .md-words { padding-bottom: 56px; }
+  .md-words__quote { font-size: 24px; line-height: 44px; }
+  .md-words .facts { margin-top: 72px; row-gap: 36px; }
+  .md-words .facts__item { padding-top: 32px; }
+  .md-words .facts__license { margin-top: 28px; }
+
+  /* ---------- Contact page ---------- */
+  /* The title and the photo fill the first screen; the form card is the next. */
+  .connect { padding-block: 24px var(--edge); }
+  .connect__grid {
+    grid-template-areas: none; grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto; row-gap: 0;
+  }
+  .connect__grid::before { content: ""; grid-area: 1 / 1 / 3 / 2; min-height: calc(var(--first) - 24px - var(--edge)); }
+  .connect__title { grid-area: 1 / 1; }
+  .connect__photo { grid-area: 2 / 1; align-self: stretch; height: auto; min-height: 240px; aspect-ratio: auto; margin-top: 24px; }
+  .connect__quote { padding-bottom: var(--clear); }
+  /* The step's buttons sit at the card's foot, where a thumb reaches. */
+  .connect .form-card { grid-area: 3 / 1; min-height: var(--card); margin-top: var(--stack); display: flex; flex-direction: column; }
+  .connect .form-card > form,
+  .connect .form-card > form > div,
+  .connect .form-card .sf,
+  .connect .form-card .sf__step.is-current { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .connect .form-card .sf__step.is-current .sf__nav { margin-top: auto; padding-bottom: var(--scr-x); }
+
+  /* Visit: the heading as text, then the map card (place on top, the map
+     filling below) and the contact card, a screen each. */
+  .visit { padding-block: 48px var(--edge); }
+  .visit__body { row-gap: var(--stack); margin-top: 24px; }
+  .mapview { --map-h: auto; min-height: var(--card); display: flex; flex-direction: column; }
+  .mapview__card { order: 1; }
+  .mapview__map { order: 2; flex: 1 1 auto; height: auto; min-height: 200px; }
+  .direct { min-height: var(--card); margin-top: 0; justify-content: center; padding-bottom: var(--clear); }
+}
+
+/* ======================= Services heading, top bar, menu, Get in Touch =======================
+   The services heading on phones (Figma 1134:7155): "The services that we've"
+   in grey, "prepared for you" in dark. The word is in the markup twice; only
+   one copy shows, and the hidden one is display:none, so it is read once. */
+.phone-only { display: none; }
+@media (max-width: 767px) {
+  .phone-only { display: inline; }
+  .phone-hide { display: none; }
+
+  /* The phone number and email in the top bar sit at the left edge, in line
+     with the logo under them (Figma 1078:1657), not centred. */
+  .utility-bar__inner { justify-content: flex-start; }
+  .utility-bar__contacts { align-items: flex-start; }
+}
+
+/* The menu (Figma 1119:4648): the services line up with the other links,
+   with no indent; "Services" has no line under it, 4px above its list, and
+   the list runs 8 from the top and 16 above its line. */
+@media (max-width: 1023px) {
+  .mobile-drawer__link:has(+ .mobile-drawer__sub) { padding-bottom: 4px; border-bottom: 0; }
+  .mobile-drawer__sub { padding: 8px 0 16px; }
+}
+
+/* Get in Touch on phones (Figma 1137:7997): a sheet that rises from the
+   foot of the screen, 24px in from each side, rounded at the top only, its
+   foot on the screen's edge. At least 626 tall, as the frame draws it (its
+   top just under the bizSAFE mark on an 844 screen), never closer than 24
+   to the top; its own content scrolls if a screen is too short.
+   It goes back down the way it came: up in 420ms on the site's ease-out,
+   down in 240ms easing in. The backdrop fades on its own, so the sheet stays
+   solid all the way down. Reduced motion: the site's rule makes both instant. */
+@media (max-width: 767px) {
+  .modal--gt {
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch;
+    padding: 24px 24px 0; overflow: hidden;
+    opacity: 1; background-color: rgba(28, 28, 30, 0);
+    transition: background-color var(--dur) var(--ease), visibility var(--dur);
+  }
+  .modal--gt.is-open {
+    background-color: rgba(28, 28, 30, .5);
+    transition: background-color var(--dur) var(--ease), visibility 0s;
+  }
+  .modal--gt .gt {
+    flex: none; width: auto; margin: 0;
+    min-height: min(626px, 100%); max-height: 100%;
+    padding: 20px 20px calc(32px + env(safe-area-inset-bottom, 0px));
+    border-radius: 16px 16px 0 0;
+    overflow-y: auto; overscroll-behavior: contain;
+    transform: translateY(calc(100% + 24px));
+    transition: transform 240ms cubic-bezier(.32, 0, .67, 0);
+  }
+  .modal--gt.is-open .gt {
+    transform: none;
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+  /* Inside, as the frame: the band 206 tall; the title 32 on 44, 12 to the
+     line; Call at 226, Email 32 under it, Location 40 under that. */
+  .gt__grid { height: 206px; }
+  .gt__head { min-height: 96px; }
+  .gt__title { font-size: 32px; line-height: 44px; letter-spacing: .64px; }
+  .gt__sub { margin-top: 12px; }
+  .gt__contacts { gap: 32px; margin-top: 46px; }
+  .gt__item--location { margin-top: 40px; }
+}
+
+/* ======================= Burger, logo, figures, steps ======================= */
+@media (max-width: 1023px) {
+  /* The burger: its three lines 8px apart (6 clear) in the middle of the
+     40px button, instead of spread over all of it; each line keeps its
+     20 x 2. The open state crosses at the middle line. */
+  .nav-toggle { align-content: center; }
+  .nav-toggle.is-open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .nav-toggle.is-open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+}
+@media (max-width: 767px) {
+  /* The logo a size up beside it: 56 x 54 in the 64px bar (was 44 x 42). */
+  .brand__mark { width: 56px; height: 54px; }
+
+  /* Every big figure 52, the home page's as the About page's. */
+  .facts__value { font-size: 52px; }
+
+  /* Book your service: step titles 32 (Figma 1134:7280). The number is a
+     column of its own, 16 from the title, so a title too long for one line
+     (Request a Service, Get Confirmation) wraps under itself, not under the
+     number. 36px lines, the square level with the first. */
+  .steps__name { display: flex; align-items: baseline; gap: 16px; font-size: 32px; line-height: 36px; }
+  .steps__n { flex: none; }
+  .steps__desc { margin-top: 18px; }
+  :is(.steps__dot, .steps__rail) { top: 10px; }
+}
+
+/* ======================= The menu marks the page; the hero's drawings ======================= */
+/* The menu shows the page on screen (Figma 1143:8702): its name SemiBold in
+   brand blue, with a 6px brand-blue bar on the drawer's own left edge, 47
+   tall, 8px below the row's top (.is-active and aria-current, set by
+   BCE.templates.drawer). On a service page "Services" carries the bar and the
+   service itself is blue too. */
+@media (max-width: 1023px) {
+  .mobile-drawer__links > .mobile-drawer__link { position: relative; }
+  .mobile-drawer__link.is-active { color: var(--brand-1); font-weight: 600; }
+  .mobile-drawer__links > .mobile-drawer__link.is-active::before {
+    content: ""; position: absolute; left: calc(var(--sp-6) * -1); top: 8px;
+    width: 6px; height: 47px; background: var(--brand-1);
+  }
+  /* The list starts 24px down, Home level with the close button (the frame);
+     the close row no longer takes a band of its own: it lets taps through
+     and only the button, white, sits over a link scrolling under it. */
+  .mobile-drawer__head { margin-bottom: -32px; background: none; pointer-events: none; }
+  .mobile-drawer__close { pointer-events: auto; background-color: var(--white); }
+  /* The quote button, phone and email follow the links, 29px under Contact
+     Us, rather than sitting at the drawer's foot. */
+  .mobile-drawer__foot { margin-top: 0; padding-top: 29px; }
+}
+@media (max-width: 1023px) and (hover: hover) and (pointer: fine) {
+  .mobile-drawer__close:hover { background-color: var(--bg-2); }
+}
+
+/* The home hero's drawings sit in .hero__skybox (sections.css), the
+   canvas's size unless main.js sets it. On a phone the hero first scrolls as a page
+   does until the buttons' top reaches the screen's middle; the drawings hold
+   still meanwhile (sticky in a box that much taller than them), so they stay
+   where the first screen shows them, then leave with the hero as before. */
+@media (max-width: 767px) {
+  .hero.is-pinned .hero__sky { position: sticky; top: var(--sky-pin, 0px); }
+}

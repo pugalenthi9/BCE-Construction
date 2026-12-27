@@ -184,20 +184,26 @@
       '</header>';
     },
 
-    drawer: function () {
+    /* The page on screen is marked, as in the navbar: its link (and on a
+       service page, that service too) gets .is-active and aria-current. */
+    drawer: function (active) {
+      var slug = active === 'Services' ? (new URLSearchParams(window.location.search).get('s') || '') : '';
+      function link(href, on, inner) {
+        return '<a class="mobile-drawer__link' + (on ? ' is-active' : '') + '" href="' + href + '"' +
+               (on ? ' aria-current="page"' : '') + '>' + inner + '</a>';
+      }
       var links = BCE.nav.map(function (item) {
         if (item.children) {
-          return '<a class="mobile-drawer__link" href="' + url('index.html#services') + '">Services</a>' +
+          return link(url('index.html#services'), active === 'Services', 'Services') +
                  '<div class="mobile-drawer__sub">' +
                    BCE.services.map(function (s) {
-                     return '<a class="mobile-drawer__link" href="' + url('service.html?s=' + s.slug) + '">' +
+                     return link(url('service.html?s=' + s.slug), s.slug === slug,
                               '<img class="mobile-drawer__thumb" src="' + url(s.thumb || s.image) + '" alt="" width="32" height="32" loading="lazy">' +
-                              esc(s.title) +
-                            '</a>';
+                              esc(s.title));
                    }).join('') +
                  '</div>';
         }
-        return '<a class="mobile-drawer__link" href="' + url(item.href) + '">' + esc(item.label) + '</a>';
+        return link(url(item.href), active === item.label, esc(item.label));
       }).join('');
 
       return '<div class="scrim" id="drawer-scrim"></div>' +
@@ -524,7 +530,7 @@
       switch (name) {
         /* Replaced, not filled: the navbar must be a body-level sibling or its
            sticky positioning would be trapped inside the header's own box. */
-        case 'site-header':   host.outerHTML = BCE.templates.header(active) + BCE.templates.drawer(); break;
+        case 'site-header':   host.outerHTML = BCE.templates.header(active) + BCE.templates.drawer(active); break;
         case 'cta-banner':    host.outerHTML = BCE.templates.ctaBanner(); break;
         case 'site-footer':   host.outerHTML = BCE.templates.footer(); break;
         /* Both dialogs mount from this one host so no page markup has to change. */

@@ -48,6 +48,10 @@
 
 /* Cut where the hero stops being visible (main.js sets its height), and the
    drawings placed so their ground lines fall just past that edge. */
+/* The sky's box: the canvas's size, unless main.js makes it taller on a
+   phone so the sticky sky can hold still through the first scroll
+   (responsive.css). */
+.hero__skybox { position: absolute; inset: 0; pointer-events: none; }
 .hero__sky { position: absolute; left: 0; right: 0; top: 0; height: 100%; overflow: hidden; z-index: 0; pointer-events: none; }
 .hero__city { position: absolute; top: var(--city-top); max-width: none; height: auto; }
 /* x 0-313 and 1250-1440 of the frame; past 1920 wide they stay on the screen's own edges. */

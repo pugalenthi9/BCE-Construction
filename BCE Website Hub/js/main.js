@@ -385,9 +385,19 @@
      design place or lower, low enough that its ground line falls just past
      the edge, and the skyline has its line cropped off. So no ground line is
      ever on screen, and when the hero leaves, the buildings leave standing
-     on its edge with the next section right under them. Unpinned, the edge
-     is the hero's bottom; on a phone only the drawings' tops show, rising
-     from behind the card. */
+     on its edge with the next section right under them. Unpinned (tablets,
+     reduced motion), the edge is the hero's bottom.
+
+     Phones play it too, with three differences. The hero first scrolls as a
+     page does, pre px, until the buttons' top reaches the middle of the
+     screen (and never less than whole above the WhatsApp button); only then
+     does the scene stick and the photo and card rise, to 16px under the
+     navbar. Through that first scroll the drawings hold still: the sky
+     sticks inside .hero__skybox, a box pre px taller than it (CSS), so they
+     stay where the first screen shows them. Each drawing keeps the frame's
+     distance (--city-at) below the quote's top, or lower if its ground line
+     would show, and they grow a little more (GROW_PHONE). The buttons stay
+     whole until the card reaches them. */
   function initHeroScene() {
     var hero = document.querySelector('.hero');
     var scene = hero && hero.querySelector('.hero__scene');
@@ -398,9 +408,12 @@
     var lead = hero.querySelector('.hero__lead');
     var inner = hero.querySelector('.hero__inner');
     var sky = hero.querySelector('.hero__sky');
-    /* [element, design px from its top to its ground line (Figma export rows 1138 / 1248 at 3x)] */
-    var cities = [['.hero__city--left', 379], ['.hero__city--right', 416]]
-      .map(function (c) { return { el: hero.querySelector(c[0]), line: c[1] }; })
+    var skybox = hero.querySelector('.hero__skybox');
+    var actions = hero.querySelector('.hero__actions');
+    /* [element, design px from its top to its ground line (Figma export rows
+       1138 / 1248 at 3x), at this width (the line scales with the drawing)] */
+    var cities = [['.hero__city--left', 379, 316], ['.hero__city--right', 416, 190]]
+      .map(function (c) { return { el: hero.querySelector(c[0]), line: c[1], w: c[2] }; })
       .filter(function (c) { return c.el; });
     /* The back layer: [element, blurs as it goes, leaves the tab order once covered, recedes] */
     var parts = [['.hero__brand', false, false, true], ['.hero__lead', true, false, false], ['.hero__actions', false, true, false]]
@@ -420,8 +433,8 @@
     var HOLD = 160, LEAD = 32, CLEAR = 2;
     /* Depth, at the end of the runway: the back layer has sunk SINK px and
        shrunk by RECEDE; the drawings stand GROW taller (height only). */
-    var SINK = 140, RECEDE = .08, GROW = .32;
-    var on = false, from = 0, rise = 0, run = 1, pin = 0, sink = SINK, cur = 0, target = 0, raf = 0, last = 0;
+    var SINK = 140, RECEDE = .08, GROW = .32, GROW_PHONE = .45;
+    var on = false, from = 0, rise = 0, run = 1, pin = 0, pre = 0, sink = SINK, cur = 0, target = 0, raf = 0, last = 0;
 
     function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function smooth(v) { v = clamp(v); return v * v * (3 - 2 * v); }
@@ -433,8 +446,10 @@
       if (reel) reel.style.transform = p ? 'translate3d(0,' + (-40 * p).toFixed(2) + 'px,0)' : '';
       parts.forEach(function (q) {
         /* 0 while the card is more than LEAD px below the part (where it has
-           sunk to); 1 once the card's top reaches the part's top. */
-        var f = smooth((q.bottom + d + LEAD - top) / (q.bottom + LEAD - q.top));
+           sunk to); 1 once the card's top reaches the part's top. On a phone
+           the card starts right under the buttons, so they wait for it. */
+        var lead0 = q.hide && phone.matches ? 0 : LEAD;
+        var f = smooth((q.bottom + d + lead0 - top) / (q.bottom + lead0 - q.top));
         q.el.style.opacity = f ? (1 - f).toFixed(3) : '';
         q.el.style.transform = p ? 'translate3d(0,' + d.toFixed(2) + 'px,0)' + (q.shrink ? ' scale(' + (1 - RECEDE * p).toFixed(4) + ')' : '') : '';
         q.el.style.filter = q.blur && f ? 'blur(' + (6 * f).toFixed(2) + 'px)' : '';
@@ -443,7 +458,7 @@
       });
       /* Height only, from the foot: no lean, no change of width. */
       cities.forEach(function (c) {
-        c.el.style.transform = p ? 'scale(1,' + (1 + GROW * p).toFixed(4) + ')' : '';
+        c.el.style.transform = p ? 'scale(1,' + (1 + (phone.matches ? GROW_PHONE : GROW) * p).toFixed(4) + ')' : '';
       });
       /* Each panel slides up out of the cut by its own height, settling
          (ease-out) as it lands; at 0 it waits just below the edge. */
@@ -465,7 +480,7 @@
     }
     function read() {
       if (!on) return;
-      target = clamp((pin - hero.getBoundingClientRect().top) / run);
+      target = clamp((pin - pre - hero.getBoundingClientRect().top) / run);
       if (!raf && target !== cur) raf = requestAnimationFrame(tick);
     }
 
@@ -478,23 +493,29 @@
       cities.forEach(function (c) {
         c.el.style.top = '';
         var cs = getComputedStyle(c.el);
-        if (phone.matches) {                                        /* only its top shows, over the card */
+        if (phone.matches && !hero.classList.contains('is-pinned')) {   /* only its top shows, over the card */
           c.el.style.top = (edge - parseFloat(cs.getPropertyValue('--city-rise'))).toFixed(1) + 'px';
           return;
         }
         var base = parseFloat(cs.top) || 0;                         /* the design place (CSS) */
-        c.el.style.top = Math.max(base, edge - c.line + CLEAR).toFixed(1) + 'px';
+        if (phone.matches) {                                        /* the frame's distance below the quote's top */
+          var at = 0;
+          for (var q = lead; q && q !== scene; q = q.offsetParent) at += q.offsetTop;
+          base = at + (parseFloat(cs.getPropertyValue('--city-at')) || 0);
+        }
+        c.el.style.top = Math.max(base, edge - c.line * c.el.offsetWidth / c.w + CLEAR).toFixed(1) + 'px';
       });
     }
 
     function measure() {
       heroZoom();
       var z = parseFloat(getComputedStyle(canvas).zoom) || 1;
-      var want = desk.matches && !reduceMotion && hero.getClientRects().length > 0;
+      var want = (desk.matches || phone.matches) && !reduceMotion && hero.getClientRects().length > 0;
       if (!want) {
         if (on) {
           on = false;
           hero.classList.remove('is-pinned'); hero.style.height = ''; scene.style.height = ''; hero.style.removeProperty('--hero-pin');
+          if (skybox) skybox.style.height = '';
           cur = target = 0; apply(0);
         }
         /* Cut at the hero's own bottom edge; on a phone, at the top of the card. */
@@ -509,27 +530,49 @@
       parts.forEach(function (q) { q.top = topIn(q.el); q.bottom = q.top + q.el.offsetHeight; });
       /* Up to the quote's place, or higher to sit midway between the navbar's
          foot and the bottom of the screen, but never above the title's place. */
-      var nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72;
+      var rootStyle = getComputedStyle(document.documentElement);
+      var nav = parseFloat(rootStyle.getPropertyValue('--nav-h')) || 72;
       var ch = document.documentElement.clientHeight;
+      /* Phone: the plain scroll first, until the buttons' top is at the
+         screen's middle and the buttons are whole above the WhatsApp button
+         (--float from the foot). Read through the offsets: no transforms,
+         and not through the sticky scene, whose offset moves. */
+      pre = 0;
+      if (phone.matches && actions) {
+        var bt = 0, q;
+        for (q = actions; q && q !== canvas; q = q.offsetParent) bt += q.offsetTop;
+        var bb = (bt + actions.offsetHeight) * z, c0 = pin;
+        bt *= z;
+        for (q = canvas; q && q !== scene; q = q.offsetParent) c0 += q.offsetTop;
+        var dock = parseFloat(rootStyle.getPropertyValue('--float')) || 84;
+        pre = Math.max(0, Math.ceil(Math.max(c0 + bt - ch / 2, c0 + bb + dock - ch)));
+      }
       var mid = ((nav - pin) + (ch - pin)) / (2 * z) - inner.offsetTop - stage.offsetHeight / 2;
       from = topIn(stage);
-      var end = Math.min(topIn(lead), Math.max(parts[0].top, mid));
+      /* Desktop: up to the quote's place or the middle. Phone: 16px under
+         the navbar, above the scene's own top. */
+      var end = phone.matches ? (nav + 16 - pin + pre) / z - inner.offsetTop
+                              : Math.min(topIn(lead), Math.max(parts[0].top, mid));
       rise = end - from;
       /* The title sinks at least far enough to end under the card. */
       sink = Math.max(SINK, end + 16 - parts[0].top);
       run = Math.max(1, Math.round(-rise * z * 1.3));
-      hero.style.setProperty('--hero-pin', pin + 'px');
+      hero.style.setProperty('--hero-pin', (pin - pre) + 'px');
       hero.classList.add('is-pinned');
       if (veil) dim = parseFloat(getComputedStyle(veil).getPropertyValue('--dim')) || dim;
       /* The scene is the hero on screen, from its pin to the window's foot
          (the canvas may run on below it; nothing visible is left there by
          the time the scene moves). */
-      var vis = Math.max(1, ch - pin);
+      var vis = Math.max(1, ch - pin + pre);
       scene.style.height = vis + 'px';
       hero.style.height = (vis + run + HOLD) + 'px';
-      placeSky(vis / z);                            /* the scene's, and so the screen's, foot */
+      placeSky((vis - pre) / z);                    /* the scene's, and so the screen's, foot */
+      if (skybox) {                                 /* phone: the drawings hold still for pre px */
+        skybox.style.height = phone.matches ? (vis / z).toFixed(1) + 'px' : '';
+        hero.style.setProperty('--sky-pin', pin + 'px');
+      }
       on = true;
-      target = clamp((pin - hero.getBoundingClientRect().top) / run);
+      target = clamp((pin - pre - hero.getBoundingClientRect().top) / run);
       cur = target; apply(cur);                     /* place it at once after a layout change */
     }
 
@@ -596,7 +639,13 @@
       var start = r.top - scene.getBoundingClientRect().top;
       for (var el = hero; el; el = el.offsetParent) start += el.offsetTop;
       var nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72;
-      target = Math.max(0, Math.min(1, (start - r.top) / Math.max(1, start - nav + r.height * .8)));
+      /* On a phone the hero first scrolls plainly (initHeroScene's pre, read
+         back from --hero-pin): the words wait for that to end, so the name
+         scrolls up as text does instead of emptying its frame early. */
+      var top = 0, hp = parseFloat(hero.style.getPropertyValue('--hero-pin'));
+      for (el = hero; el; el = el.offsetParent) top += el.offsetTop;
+      var pre = isNaN(hp) ? 0 : Math.max(0, top - hp);
+      target = Math.max(0, Math.min(1, (start - pre - r.top) / Math.max(1, start - pre - nav + r.height * .8)));
       if (!raf && target !== cur) raf = requestAnimationFrame(tick);
     }
 
@@ -2572,6 +2621,50 @@
     }
   }
 
+  /* ---- Phones and tablets: the first screen, and headings that fit ---------
+     --top-chrome is the contact bar and navbar over the first section, so
+     the first screen (--first, responsive.css) is what shows under them.
+     Up to 1023px a heading whose longest word is wider than its column steps
+     down 1px at a time (to 60% at most) until it fits: only that heading, at
+     that width (Waterproofing as a page title, say). Layout sizes only
+     (offset/scroll/client), so an entrance that slides a heading sideways
+     never reads as overflow. */
+  function initFitHeadings() {
+    var root = document.documentElement;
+    var FIT = '.about-hero__title, .connect__title, .service-hero__title, .section-title, .steps__title, ' +
+              '.cta-banner__title, .reviews__title, .visit__title, .subsvc__title, .why__title, .work__title, ' +
+              '.other-svc__title, .about-intro__title, .faq__title, .reach__title, .service-card__title';
+
+    function chrome() {
+      var bar = document.querySelector('.utility-bar'), nav = document.querySelector('.navbar');
+      var h = (bar ? bar.offsetHeight : 0) + (nav ? nav.offsetHeight : 0);
+      if (h) root.style.setProperty('--top-chrome', h + 'px');
+    }
+    function over(el) {
+      var p = el.parentElement, ps = getComputedStyle(p);
+      var room = p.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+      return el.scrollWidth > el.clientWidth + 1 || el.offsetWidth > room + 1;
+    }
+    function fit() {
+      var on = window.innerWidth <= 1023;
+      document.querySelectorAll(FIT).forEach(function (el) {
+        el.style.fontSize = '';
+        if (!on || !el.getClientRects().length) return;
+        var size = parseFloat(getComputedStyle(el).fontSize), min = size * .6, n = 0;
+        while (over(el) && size > min && n++ < 40) { size -= 1; el.style.fontSize = size + 'px'; }
+      });
+    }
+    function run() { chrome(); fit(); }
+    function soon() { run(); setTimeout(run, 120); setTimeout(run, 700); }
+
+    var timer = 0;
+    window.addEventListener('resize', function () { clearTimeout(timer); timer = setTimeout(run, 150); });
+    window.addEventListener('hashchange', soon);   /* the single-file preview's views */
+    window.addEventListener('load', soon);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+    soon();
+  }
+
   /* ---- Boot -------------------------------------------------------------- */
 
   function boot() {
@@ -2583,6 +2676,7 @@
     /* After every render, so injected markup gets its glyphs too. */
     if (BCE.paintIcons) BCE.paintIcons(document);
 
+    initFitHeadings();        /* before the hero measures: it sets --top-chrome */
     initNav();
     initSearch();
     initMarquee();
